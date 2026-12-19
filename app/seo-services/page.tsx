@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { SiteHeader } from '@/components/site-header'
+import { AgencyFooter } from '@/components/agency/agency-footer'
+import { AgencyHeader } from '@/components/agency/agency-header'
 import { Hero } from '@/components/hero'
 import { QuestionToInventory } from '@/components/question-to-inventory'
 import {
@@ -11,16 +12,25 @@ import {
   ManagedFramework,
   SignalArchitecture,
 } from '@/components/home-sections'
-import { SiteFooter } from '@/components/site-footer'
+import { isPubliclyIndexable } from '@/lib/site-url'
+
+const allowIndexing = isPubliclyIndexable()
+const title = 'Dealership SEO | Authomotive'
+const description =
+  'Authomotive SEO services for dealership websites: search-ready authority content, measurement, and conversion.'
 
 export const metadata: Metadata = {
-  title: 'SEO Services',
-  description:
-    'Authomotive SEO services for dealership websites: search-ready authority content, measurement, and conversion.',
+  title,
+  description,
   alternates: {
     canonical: '/seo-services',
   },
-  robots: { index: false, follow: false },
+  robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: {
+    title,
+    description,
+    url: '/seo-services',
+  },
 }
 
 export default function SeoServicesPage() {
@@ -32,7 +42,7 @@ export default function SeoServicesPage() {
       >
         Skip to main content
       </a>
-      <SiteHeader />
+      <AgencyHeader />
       <main id="main-content">
         <Hero />
         <QuestionToInventory />
@@ -44,7 +54,7 @@ export default function SeoServicesPage() {
         <ManagedFramework />
         <FinalCta />
       </main>
-      <SiteFooter />
+      <AgencyFooter />
     </>
   )
 }

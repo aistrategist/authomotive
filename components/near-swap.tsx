@@ -88,10 +88,23 @@ export function NearSwap({
     const onClick = (event: MouseEvent) => {
       const node = event.target
       if (!(node instanceof Element)) return
-      const anchor = node.closest('a[href^="#"]')
+      const anchor = node.closest('a[href]')
       if (!(anchor instanceof HTMLAnchorElement)) return
-      const id = decodeURIComponent((anchor.getAttribute('href') || '#').slice(1))
-      if (hashes.includes(id)) start()
+      const raw = anchor.getAttribute('href') || ''
+      let id = ''
+      if (raw.startsWith('#')) {
+        id = decodeURIComponent(raw.slice(1))
+      } else {
+        try {
+          const url = new URL(raw, window.location.origin)
+          if (url.pathname === window.location.pathname) {
+            id = decodeURIComponent(url.hash.replace(/^#/, ''))
+          }
+        } catch {
+          id = ''
+        }
+      }
+      if (id && hashes.includes(id)) start()
     }
 
     window.addEventListener('hashchange', onHash)
