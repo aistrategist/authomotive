@@ -2,9 +2,9 @@ import { AgencyAbout } from '@/components/agency/agency-about'
 import { AgencyFooter } from '@/components/agency/agency-footer'
 import { AgencyHeader } from '@/components/agency/agency-header'
 import { AgencyHero } from '@/components/agency/agency-hero'
-import { AgencyJourney } from '@/components/agency/agency-journey'
 import { AgencyReview } from '@/components/agency/agency-review'
 import { AgencyServices } from '@/components/agency/agency-services'
+import { AgencyShopperDemo } from '@/components/agency/agency-shopper-demo'
 import '@/app/agency.css'
 
 export function AgencyHome() {
@@ -19,7 +19,7 @@ export function AgencyHome() {
       <AgencyHeader />
       <main id="main-content" className="agency-main">
         <AgencyHero />
-        <AgencyJourney />
+        <AgencyShopperDemo />
         <AgencyServices />
         <AgencyAbout />
         <AgencyReview />

@@ -4,9 +4,16 @@ export const REVIEW_CTA_CLICK = 'opportunity_review_cta_click'
 export const REVIEW_FORM_START = 'opportunity_review_form_start'
 export const REVIEW_SUBMIT_SUCCESS = 'opportunity_review_submit_success'
 
-export type ReviewCtaLocation = 'hero' | 'header' | 'mobile_nav' | 'footer' | '404'
+export type ReviewCtaLocation = 'hero' | 'header' | 'mobile_nav' | 'footer' | '404' | 'journey'
 
-const locations = new Set<ReviewCtaLocation>(['hero', 'header', 'mobile_nav', 'footer', '404'])
+const locations = new Set<ReviewCtaLocation>([
+  'hero',
+  'header',
+  'mobile_nav',
+  'footer',
+  '404',
+  'journey',
+])
 
 let formStartSent = false
 let submitSuccessSent = false

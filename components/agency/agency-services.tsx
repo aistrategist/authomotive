@@ -28,8 +28,9 @@ export function AgencyServices() {
         </p>
         <h2 id="services-heading">Work that connects discovery, inventory, and proof.</h2>
         <p className="agency-section-copy">
-          Authomotive works alongside the website, agency, and vendors a dealership already has.
-          The current service experience lives on the Dealership SEO page.
+          Authomotive works alongside the dealership website, agency, and technology providers you
+          already use, connecting discovery, inventory engagement, and measurement without replacing
+          the systems already in place.
         </p>
         <ul className="agency-service-list">
           {services.map((service) => (

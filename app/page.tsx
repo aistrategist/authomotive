@@ -72,7 +72,20 @@ const structuredData = {
 export default function Home() {
   return (
     <>
-      <link rel="preload" as="image" href="/hero/featured-suv.png" />
+      <link
+        rel="preload"
+        as="image"
+        href="/hero/dealership-analytics-handoff.avif"
+        type="image/avif"
+        media="(min-width: 900px)"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/hero/dealership-analytics-handoff-mobile.avif"
+        type="image/avif"
+        media="(max-width: 899px)"
+      />
       <AgencyHome />
       <script
         type="application/ld+json"

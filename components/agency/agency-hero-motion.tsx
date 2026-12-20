@@ -16,7 +16,7 @@ export function AgencyHeroMotion() {
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const photo = hero.querySelector('.agency-hero-media img')
-      const lines = hero.querySelectorAll('.agency-hero h1 span')
+      const lines = hero.querySelectorAll('.agency-hero h1 > span')
       const copyBits = hero.querySelectorAll(
         '.agency-hero .agency-kicker, .agency-hero .agency-lede, .agency-hero .agency-actions, .agency-hero .agency-hero-note',
       )
@@ -29,29 +29,24 @@ export function AgencyHeroMotion() {
       const tl = gsap.timeline({ defaults: { ease: 'power2.out' } })
 
       if (photo) {
-        tl.fromTo(
-          photo,
-          { scale: 1.045 },
-          { scale: 1, duration: 1.45, ease: 'power1.out' },
-          0,
-        )
+        tl.fromTo(photo, { autoAlpha: 0.72 }, { autoAlpha: 1, duration: 0.9 }, 0)
       }
 
       if (lines.length) {
         tl.fromTo(
           lines,
-          { y: 16, autoAlpha: 0.72 },
-          { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 },
-          0.12,
+          { y: 14, autoAlpha: 0.78 },
+          { y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.07 },
+          0.08,
         )
       }
 
       if (copyBits.length) {
         tl.fromTo(
           copyBits,
-          { y: 10, autoAlpha: 0.78 },
-          { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.06 },
-          0.38,
+          { y: 8, autoAlpha: 0.82 },
+          { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.05 },
+          0.28,
         )
       }
     },

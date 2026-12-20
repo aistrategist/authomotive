@@ -308,6 +308,7 @@ export function AgencyHeader() {
                     <path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </AgencyLink>
+                <p className="agency-nav-sheet-tagline">Get found. Guide buyers. Prove what works.</p>
               </nav>
             </div>,
             document.body,
