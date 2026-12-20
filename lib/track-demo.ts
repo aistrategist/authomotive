@@ -5,6 +5,7 @@ export const SHOPPER_DEMO_STARTED = 'shopper_demo_started'
 export const SHOPPER_DEMO_INVENTORY = 'shopper_demo_inventory'
 export const SHOPPER_DEMO_VEHICLE = 'shopper_demo_vehicle'
 export const SHOPPER_DEMO_COMPLETED = 'shopper_demo_completed'
+export const SHOPPER_DEMO_AVAILABILITY = 'shopper_demo_availability'
 
 const sent = new Set<string>()
 
@@ -32,4 +33,8 @@ export function trackShopperDemoVehicle() {
 
 export function trackShopperDemoCompleted() {
   trackOnce(SHOPPER_DEMO_COMPLETED)
+}
+
+export function trackShopperDemoAvailability() {
+  trackOnce(SHOPPER_DEMO_AVAILABILITY)
 }

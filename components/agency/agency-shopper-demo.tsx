@@ -6,11 +6,12 @@ export function AgencyShopperDemo() {
       <div className="agency-demo-inner">
         <div className="agency-demo-intro">
           <p className="agency-demo-kicker">Discovery → Action → Evidence</p>
-          <h2 id="shopper-demo-heading">Which pages actually send shoppers to your inventory?</h2>
-          <p className="agency-demo-lede">
-            Explore a dealership website as a shopper and watch what becomes measurable with
-            Authomotive.
-          </p>
+          <div className="agency-demo-intro-row">
+            <h2 id="shopper-demo-heading">From a search to a stock number.</h2>
+            <p className="agency-demo-lede">
+              Step into a shopper&apos;s shoes. See what your dealership could be measuring.
+            </p>
+          </div>
         </div>
         <AgencyShopperDemoClient />
       </div>

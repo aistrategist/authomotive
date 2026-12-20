@@ -6,6 +6,7 @@ import { AgencyReview } from '@/components/agency/agency-review'
 import { AgencyServices } from '@/components/agency/agency-services'
 import { AgencyShopperDemo } from '@/components/agency/agency-shopper-demo'
 import '@/app/agency.css'
+import '@/app/agency-demo.css'
 
 export function AgencyHome() {
   return (
