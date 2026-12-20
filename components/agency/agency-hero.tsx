@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { AgencyHeroMotion } from '@/components/agency/agency-hero-motion'
-import { AgencyJourney } from '@/components/agency/agency-journey'
 
 export function AgencyHero() {
   return (
@@ -21,26 +20,30 @@ export function AgencyHero() {
         <div className="agency-hero-copy">
           <p className="agency-kicker">Automotive digital marketing</p>
           <h1 id="agency-hero-heading">
-            <span>Get found.</span>
-            <span>Guide buyers.</span>
-            <span className="agency-hero-close">Prove what works.</span>
+            <span>
+              Get found<span className="agency-hero-stop">.</span>
+            </span>
+            <span>
+              Guide buyers<span className="agency-hero-stop">.</span>
+            </span>
+            <span>
+              Prove what works<span className="agency-hero-stop">.</span>
+            </span>
           </h1>
           <p className="agency-lede">
-            We help dealerships get discovered on Google, Maps and AI search, turn shopper questions
-            into inventory visits, and measure what happens next.
+            Help more local shoppers discover your dealership, explore your inventory and take the
+            next step. We show you what’s working along the way.
           </p>
           <div className="agency-actions">
             <a href="#opportunity-review" className="agency-btn" data-review-cta="hero">
               Request My Opportunity Review
             </a>
-            <Link href="/seo-services" className="agency-btn-secondary">
-              See How It Works
+            <Link href="/seo-services#authority-experiences" className="agency-btn-secondary">
+              See It in Action
             </Link>
           </div>
           <p className="agency-hero-note">Works with your existing dealership website.</p>
         </div>
-        <div className="agency-hero-reveal" aria-hidden="true" />
-        <AgencyJourney />
       </div>
     </section>
   )

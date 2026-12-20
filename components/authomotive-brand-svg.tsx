@@ -14,11 +14,11 @@ import {
  * colours only hold up on Ink; on light backgrounds use the deep stops.
  */
 const AGENCY_WORDMARK: Record<string, string> = {
-  A: '#C6A875',
-  U: '#C6A875',
-  T: '#C6A875',
-  H: '#C6A875',
-  rest: '#FAF8F2',
+  A: '#FFFFFF',
+  U: '#FFFFFF',
+  T: '#FFFFFF',
+  H: '#FFFFFF',
+  rest: '#FFFFFF',
 }
 
 export function AuthomotiveWordmark({

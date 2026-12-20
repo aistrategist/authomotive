@@ -209,10 +209,14 @@ export function AgencyHeader() {
               </AgencyLink>
             )
           })}
-          <AgencyLink href={reviewCta.href} className="agency-cta" data-review-cta="header">
-            {reviewCta.label}
-          </AgencyLink>
         </nav>
+
+        <AgencyLink href={reviewCta.href} className="agency-cta" data-review-cta="header">
+          Get a Review
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </AgencyLink>
 
         <button
           ref={triggerRef}
@@ -299,7 +303,10 @@ export function AgencyHeader() {
                   data-review-cta="mobile_nav"
                   onClick={closeMenu}
                 >
-                  {reviewCta.label}
+                  Get a Review
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </AgencyLink>
               </nav>
             </div>,

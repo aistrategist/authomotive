@@ -23,7 +23,7 @@ export function AgencyServices() {
   return (
     <section id="services" className="agency-section" aria-labelledby="services-heading">
       <div className="agency-section-inner">
-        <p className="agency-kicker" style={{ color: 'var(--ag-forest)' }}>
+        <p className="agency-kicker" style={{ color: 'var(--ag-carbon)' }}>
           Services
         </p>
         <h2 id="services-heading">Work that connects discovery, inventory, and proof.</h2>
