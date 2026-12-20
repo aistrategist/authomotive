@@ -84,67 +84,139 @@ const events = [
 
 const supportingResults = [
   {
-    mark: 'AT',
-    source: 'Autotrader',
-    domain: 'autotrader.com',
-    title: 'Family SUVs shoppers compare before a winter purchase',
-    snippet: 'Local listings often get narrowed by seating, cargo room and all-wheel drive before a lot visit.',
-  },
-  {
     mark: 'E',
     source: 'Edmunds',
     domain: 'edmunds.com',
-    title: 'What winter shoppers compare before choosing an AWD SUV',
-    snippet: 'Cabin space, traction and everyday drivability usually matter more than appearance packages.',
+    path: 'edmunds.com › car-buying',
+    title: 'Do You Need an All-Wheel-Drive or Four-Wheel-Drive Car?',
+    snippet:
+      'AWD and 4WD can help a vehicle accelerate in slippery conditions. They do not improve braking, and proper tires remain essential for winter driving.',
   },
   {
     mark: 'CD',
     source: 'Car and Driver',
     domain: 'caranddriver.com',
-    title: 'Family SUVs that stay composed on untreated winter streets',
-    snippet: 'A practical look at seating, cargo room and all-weather confidence for growing households.',
+    path: 'caranddriver.com › features',
+    title: 'AWD vs. 4WD Explained',
+    snippet:
+      'All-wheel drive is built for on-road use and can help a vehicle keep moving on snow-covered or rain-slicked pavement.',
+  },
+  {
+    mark: 'E',
+    source: 'Edmunds',
+    domain: 'edmunds.com',
+    path: 'edmunds.com › car-reviews',
+    title: 'Testing the Benefits of Winter Tires',
+    snippet:
+      'Measured snow testing showed winter tires improving acceleration and braking compared with the vehicle’s all-season tires.',
+  },
+  {
+    mark: 'CD',
+    source: 'Car and Driver',
+    domain: 'caranddriver.com',
+    path: 'caranddriver.com › news',
+    title: 'Your Annual Reminder That Winter Tires Are a Good Idea',
+    snippet:
+      'Winter tires improved braking and cornering compared with all-season tires on the same vehicles in ice-rink testing.',
+  },
+  {
+    mark: 'AT',
+    source: 'Autotrader',
+    domain: 'autotrader.com',
+    path: 'autotrader.com',
+    title: 'Family SUV listings shoppers often compare',
+    snippet:
+      'Local listings are often narrowed by seating, cargo room and all-wheel drive before a dealership visit.',
   },
   {
     mark: 'KBB',
     source: 'Kelley Blue Book',
     domain: 'kbb.com',
-    title: 'How all-wheel drive changes winter ownership costs',
-    snippet: 'Shoppers often weigh traction, tires and long-term value before they visit a dealership lot.',
+    path: 'kbb.com',
+    title: 'Winter SUV ownership questions shoppers still ask',
+    snippet:
+      'Shoppers often weigh traction, tires and long-term value before they visit a dealership lot.',
   },
   {
     mark: 'C',
     source: 'Cars.com',
     domain: 'cars.com',
+    path: 'cars.com',
     title: 'Family SUVs worth comparing before a winter test drive',
-    snippet: 'Local shoppers often narrow seating, cargo room and all-wheel drive before they check availability.',
+    snippet:
+      'Local shoppers often narrow seating, cargo room and all-wheel drive before they check availability.',
   },
 ] as const
 
 const considerations = [
   {
     id: 'weather',
-    title: 'All-weather capability',
-    copy: 'AWD and winter traction matter once Cleveland streets are wet, slushy or only partly cleared.',
+    index: '01',
+    title: 'All-wheel drive',
+    copy: 'AWD helps a vehicle accelerate on wet, slushy or partly cleared Cleveland streets. It does not replace careful winter driving.',
+  },
+  {
+    id: 'tires',
+    index: '02',
+    title: 'Winter tires',
+    copy: 'Tires do the braking and cornering. Winter tires matter on an AWD SUV as much as they do on any other vehicle.',
   },
   {
     id: 'space',
+    index: '03',
     title: 'Passenger space',
     copy: 'Five seats can cover daily driving. Three-row seating helps when the household travels together.',
   },
   {
     id: 'cargo',
-    title: 'Cargo requirements',
+    index: '04',
+    title: 'Cargo flexibility',
     copy: 'Winter gear, groceries and family trips compete for cargo room. Compare the space you actually use.',
   },
   {
     id: 'daily',
+    index: '05',
     title: 'Daily driving',
     copy: 'A compact footprint and higher seating position can make everyday winter errands easier.',
   },
   {
     id: 'comfort',
+    index: '06',
     title: 'Cold-weather comfort',
     copy: 'Heated front seats and a cabin that warms quickly help on early Cleveland mornings.',
+  },
+] as const
+
+const faqs = [
+  {
+    id: 'awd-winter',
+    question: 'Is all-wheel drive necessary for Cleveland winters?',
+    answer:
+      'AWD helps with acceleration on slippery roads. It is useful in Cleveland winters, but it is not a substitute for appropriate tires, following distance or careful driving. Many households still choose AWD for extra confidence when streets are wet or only partly cleared.',
+  },
+  {
+    id: 'winter-tires',
+    question: 'How important are winter tires on an AWD SUV?',
+    answer:
+      'Very important. AWD can help a vehicle get moving. Winter tires improve grip for braking and cornering in cold weather. An AWD SUV on worn all-season tires can still struggle to stop or turn on snow and ice.',
+  },
+  {
+    id: 'compact-or-three-row',
+    question: 'Is a compact or three-row SUV better for my family?',
+    answer:
+      'A compact SUV is often easier for daily driving and parking. A three-row SUV is the better fit when more people travel together or cargo space is used regularly. The right choice depends on passengers, gear and the trips you actually take.',
+  },
+  {
+    id: 'cold-features',
+    question: 'Which SUV features are useful during cold-weather driving?',
+    answer:
+      'Heated front seats, a cabin that warms quickly, a higher seating position and all-weather traction are practical winter features. Confirm equipment on the specific vehicle you are considering, and pair any drivetrain with tires suited to the season.',
+  },
+  {
+    id: 'compare-northline',
+    question: 'How can I compare available AWD SUVs at Northline Motors?',
+    answer:
+      'Open the matching AWD inventory, compare seating, cargo needs and price, then view a vehicle for the stock number and availability. This example keeps the same two vehicles, prices and stock numbers from the guide through the listing.',
   },
 ] as const
 
@@ -181,6 +253,15 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d="M3.2 8.2 6.4 11.3 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="3.4" y="7.1" width="9.2" height="6.2" rx="1.1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M5.4 7.1V5.4a2.6 2.6 0 0 1 5.2 0v1.7" fill="none" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   )
 }
@@ -223,6 +304,15 @@ function TileIcon({ id }: { id: string }) {
     return (
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <path d="M4 12.4c.4-2.4 2.2-4 4.5-4 1.5 0 2.8.7 3.6 1.8 1.8.2 3.1 1.6 3.1 3.4H4.8A2.4 2.4 0 0 1 4 12.4Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    )
+  }
+  if (id === 'tires') {
+    return (
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="6.1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="10" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 3.9v2.2M10 13.9v2.2M3.9 10h2.2M13.9 10h2.2" fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
     )
   }
@@ -291,6 +381,42 @@ function discoveryPhrase(path: DiscoveryPath | null) {
   return 'search'
 }
 
+function DealerMasthead({
+  active,
+  onResearch,
+  onInventory,
+}: {
+  active: 'research' | 'inventory' | 'vehicle'
+  onResearch: () => void
+  onInventory: () => void
+}) {
+  return (
+    <header className="agency-demo-dealer-bar">
+      <div>
+        <p className="agency-demo-site-name">Northline Motors</p>
+        <p className="agency-demo-site-market">Cleveland</p>
+      </div>
+      <nav aria-label="Dealership">
+        {active === 'research' ? (
+          <span className="is-active">Research</span>
+        ) : (
+          <button type="button" onClick={onResearch}>
+            Research
+          </button>
+        )}
+        {active === 'inventory' ? (
+          <span className="is-active">Inventory</span>
+        ) : (
+          <button type="button" onClick={onInventory}>
+            Inventory
+          </button>
+        )}
+        {active === 'vehicle' ? <span className="is-active">Vehicle</span> : null}
+      </nav>
+    </header>
+  )
+}
+
 export function AgencyShopperDemoClient() {
   const [stage, setStage] = useState<DemoStage>('search')
   const [direction, setDirection] = useState<Direction>('forward')
@@ -306,6 +432,7 @@ export function AgencyShopperDemoClient() {
   const [sortKey, setSortKey] = useState<SortKey>('price-asc')
   const [awdOnly, setAwdOnly] = useState(true)
   const [threeRowOnly, setThreeRowOnly] = useState(false)
+  const [openFaq, setOpenFaq] = useState<string | null>(null)
   const [signal, setSignal] = useState(false)
   const [payoffPulse, setPayoffPulse] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(0)
@@ -321,6 +448,7 @@ export function AgencyShopperDemoClient() {
   const historyRef = useRef<HistoryEntry[]>([{ stage: 'search', vehicleId: null, scrollTop: 0 }])
   const indexRef = useRef(0)
   const liveId = useId()
+  const faqPrefix = useId()
   const selected = vehicles.find((vehicle) => vehicle.id === vehicleId) ?? null
   const observed = vehicles.find((vehicle) => vehicle.id === observedVehicleId) ?? null
   const completedCount = [reachedGuide, reachedInventory, reachedVehicle, reachedAvailability].filter(
@@ -476,7 +604,7 @@ export function AgencyShopperDemoClient() {
       `Availability checked for ${selected.name}, stock ${selected.stock}. This is not a completed lead.`,
     )
     trackShopperDemoAvailability()
-                    pulseSignal()
+    pulseSignal()
     pulsePayoff()
     window.requestAnimationFrame(() => {
       const site = siteNode()
@@ -550,6 +678,7 @@ export function AgencyShopperDemoClient() {
     setSortKey('price-asc')
     setAwdOnly(true)
     setThreeRowOnly(false)
+    setOpenFaq(null)
     setPayoffPulse(false)
     setAnnouncement('Journey restarted. Search results are showing. No website activity yet.')
     const site = siteNode()
@@ -577,6 +706,14 @@ export function AgencyShopperDemoClient() {
     const label =
       next === 'price-desc' ? 'price high to low' : next === 'stock' ? 'stock number' : 'price low to high'
     setAnnouncement(`Inventory sorted by ${label}.`)
+  }
+
+  function toggleFaq(id: string, question: string) {
+    setOpenFaq((current) => {
+      const next = current === id ? null : id
+      setAnnouncement(next ? `${question} expanded.` : `${question} collapsed.`)
+      return next
+    })
   }
 
   function eventComplete(id: (typeof events)[number]['id']) {
@@ -642,8 +779,18 @@ export function AgencyShopperDemoClient() {
         : stage === 'inventory'
           ? 'Open a vehicle to continue the journey.'
           : 'Check availability to complete the example.'
+  const callout = reachedAvailability
+    ? { kicker: 'Connect the action.', line: 'Your dealership could understand this journey.' }
+    : stage === 'search'
+      ? { kicker: 'Earn discovery.', line: 'Your dealership could be here.' }
+      : stage === 'guide'
+        ? { kicker: 'Answer the question.', line: 'Be part of the answer.' }
+        : stage === 'inventory'
+          ? { kicker: 'Turn research into shopping.', line: 'Matching inventory is the next step.' }
+          : { kicker: 'Make the interest specific.', line: 'A stock number is now in play.' }
   const title = pageTitle(stage, selected)
   const address = pageAddress(stage, selected)
+  const researchPath = discoveryPath ?? 'organic'
 
   return (
     <div
@@ -656,7 +803,6 @@ export function AgencyShopperDemoClient() {
       data-path={discoveryPath ?? 'none'}
     >
       <div className="agency-demo-progress" aria-label="Current shopper stage">
-        <p className="agency-demo-label">Now viewing</p>
         <ol>
           <li className={stage === 'search' ? 'is-current' : reachedGuide ? 'is-complete' : ''}>
             Search
@@ -694,8 +840,21 @@ export function AgencyShopperDemoClient() {
 
       <div className="agency-demo-frame">
         <div className="agency-demo-shopper">
+          <div className="agency-demo-callout" data-stage={reachedAvailability ? 'availability' : stage}>
+            <span className="agency-demo-callout-rule" aria-hidden="true" />
+            <p>
+              <span>{callout.kicker}</span>
+              {callout.line}
+            </p>
+          </div>
+
           <div className={`agency-demo-browser is-${stage}`}>
             <div className="agency-demo-browser-bar">
+              <div className="agency-demo-browser-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
               <div className="agency-demo-browser-nav">
                 <button
                   type="button"
@@ -727,7 +886,8 @@ export function AgencyShopperDemoClient() {
               <div className="agency-demo-browser-meta">
                 <p className="agency-demo-browser-title">{title}</p>
                 <p className="agency-demo-browser-address" aria-label={`Address ${address}`}>
-                  {address}
+                  <LockIcon />
+                  <span>{address}</span>
                 </p>
               </div>
             </div>
@@ -741,7 +901,7 @@ export function AgencyShopperDemoClient() {
                 <section className="agency-demo-search" aria-labelledby="demo-search-heading">
                   <div className="agency-demo-search-brand">
                     <strong>Search</strong>
-                    <span>Cleveland</span>
+                    <span>Cleveland, OH</span>
                   </div>
                   <div className="agency-demo-search-bar">
                     <SearchIcon />
@@ -754,6 +914,7 @@ export function AgencyShopperDemoClient() {
                     <span>Images</span>
                     <span>News</span>
                     <span>Maps</span>
+                    <span>Shopping</span>
                   </div>
                   <h3 ref={stageHeadingRef} tabIndex={-1} id="demo-search-heading">
                     Search results
@@ -765,28 +926,32 @@ export function AgencyShopperDemoClient() {
                         <SparkIcon />
                         AI Overview
                       </p>
-                      <h4 id="demo-aio-heading">What matters for a family SUV in a Cleveland winter</h4>
+                      <h4 id="demo-aio-heading">
+                        For a Cleveland winter, start with <strong>tires</strong>, then{' '}
+                        <strong>all-wheel drive</strong>, seating and cargo room.
+                      </h4>
                       <p>
-                        Shoppers usually compare <strong>all-wheel drive</strong>,{' '}
-                        <strong>winter traction</strong>, passenger space and cold-weather comfort
-                        before visiting a lot. Three-row seating helps family travel. A compact AWD
-                        SUV can be easier for daily driving.
+                        AWD helps a vehicle accelerate on slippery roads. Winter tires matter more
+                        for braking and cornering. Three-row seating helps family travel. A compact
+                        AWD SUV can be easier for daily driving.
+                        <sup>1</sup>
+                        <sup>2</sup>
                       </p>
-                      <div className="agency-demo-aio-inline" aria-hidden="true">
-                        <span>Edmunds</span>
-                        <span>Car and Driver</span>
-                        <span>Northline Motors</span>
-                      </div>
+                      <p>
+                        Northline Motors answers the same shopper question with a local buying
+                        guide, then matching AWD inventory.
+                        <sup>3</sup>
+                      </p>
                     </div>
                     <div className="agency-demo-aio-rail">
                       <p className="agency-demo-aio-sources-label">Sources</p>
                       <div className="agency-demo-aio-sources">
                         <span>
-                          <i>E</i>
+                          <i>1</i>
                           Edmunds
                         </span>
                         <span>
-                          <i>CD</i>
+                          <i>2</i>
                           Car and Driver
                         </span>
                         <button type="button" className="agency-demo-aio-source" onClick={() => openGuide('ai')}>
@@ -797,7 +962,7 @@ export function AgencyShopperDemoClient() {
                             height={1067}
                           />
                           <span>
-                            <small>northlinemotors.example</small>
+                            <small>3 · northlinemotors.example</small>
                             Choosing the Right SUV for Cleveland Winters
                             <em>Northline Motors · Buyer research</em>
                           </span>
@@ -822,8 +987,8 @@ export function AgencyShopperDemoClient() {
                           Choosing the Right SUV for Cleveland Winters
                         </span>
                         <span className="agency-demo-serp-desc">
-                          Compare all-wheel-drive options, passenger space and winter-ready features
-                          for your family&apos;s next SUV.
+                          Compare all-wheel drive, winter tires, passenger space and the AWD SUVs
+                          currently available at Northline Motors in Cleveland.
                         </span>
                       </span>
                       <img
@@ -835,14 +1000,14 @@ export function AgencyShopperDemoClient() {
                     </span>
                   </button>
                   {supportingResults.map((result) => (
-                    <article key={result.domain} className="agency-demo-serp-quiet">
+                    <article key={`${result.domain}-${result.title}`} className="agency-demo-serp-quiet">
                       <p className="agency-demo-serp-source">
                         <span className="agency-demo-favicon" aria-hidden="true">
                           {result.mark}
                         </span>
                         <span>
                           {result.source}
-                          <small>{result.domain}</small>
+                          <small>{result.path}</small>
                         </span>
                       </p>
                       <h4>{result.title}</h4>
@@ -854,41 +1019,12 @@ export function AgencyShopperDemoClient() {
 
               {stage === 'guide' ? (
                 <article className="agency-demo-guide">
-                  <header className="agency-demo-dealer-bar">
-                    <div>
-                      <p className="agency-demo-site-name">Northline</p>
-                      <p className="agency-demo-site-market">Northline USA · Cleveland</p>
-                    </div>
-                    <nav aria-label="Dealership">
-                      <span className="is-active">Research</span>
-                      <button type="button" onClick={openInventory}>
-                        Inventory
-                      </button>
-                      <span>Cleveland</span>
-                    </nav>
-                  </header>
-                  <p className="agency-demo-guide-utility">
-                    <span>2026 buyer guide</span>
-                    <span>Family SUV research</span>
-                    <span>Cleveland winters</span>
-                  </p>
+                  <DealerMasthead
+                    active="research"
+                    onResearch={() => undefined}
+                    onInventory={openInventory}
+                  />
                   <div className="agency-demo-guide-hero">
-                    <div className="agency-demo-guide-hero-copy">
-                      <p>Winter SUV guide</p>
-                      <h3 ref={stageHeadingRef} tabIndex={-1}>
-                        Choosing the Right SUV for Cleveland Winters
-                      </h3>
-                      <div className="agency-demo-guide-answer">
-                        <p className="agency-demo-guide-kicker">The short answer</p>
-                        <p className="agency-demo-guide-lede">
-                          Start with all-weather capability, passenger space and cargo needs. Then
-                          compare the two AWD SUVs on the Northline lot.
-                        </p>
-                        <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
-                          Shop Available AWD SUVs
-                        </button>
-                      </div>
-                    </div>
                     <figure className="agency-demo-guide-hero-visual">
                       <img
                         src="/images/northline-family-suv.webp"
@@ -896,25 +1032,55 @@ export function AgencyShopperDemoClient() {
                         width={1600}
                         height={1067}
                       />
-                      <figcaption>Family SUV research</figcaption>
                     </figure>
+                    <div className="agency-demo-guide-hero-copy">
+                      <p>Winter SUV guide</p>
+                      <h3 ref={stageHeadingRef} tabIndex={-1}>
+                        Choosing the Right SUV for Cleveland Winters
+                      </h3>
+                      <p className="agency-demo-guide-lede">
+                        A practical Northline guide for families comparing all-wheel drive, winter
+                        tires, seating and the AWD SUVs on the lot.
+                      </p>
+                      <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
+                        Shop Available AWD SUVs
+                      </button>
+                    </div>
                   </div>
+                  <section className="agency-demo-guide-answer" aria-labelledby="demo-answer-heading">
+                    <p className="agency-demo-guide-kicker" id="demo-answer-heading">
+                      The short answer
+                    </p>
+                    <p>
+                      For Cleveland winters, start with winter tires, then all-wheel drive,
+                      passenger space and cargo needs. Compare the compact AWD SUV and the
+                      three-row AWD SUV on the Northline lot before you visit.
+                    </p>
+                  </section>
                   <section className="agency-demo-consider" aria-labelledby="demo-consider-heading">
                     <h4 id="demo-consider-heading">What matters most for this winter?</h4>
-                    <div className="agency-demo-consider-grid">
+                    <ol className="agency-demo-consider-list">
                       {considerations.map((item) => (
-                        <article key={item.id}>
+                        <li key={item.id}>
+                          <span className="agency-demo-consider-index">{item.index}</span>
                           <span className="agency-demo-consider-icon" aria-hidden="true">
                             <TileIcon id={item.id} />
                           </span>
-                          <h5>{item.title}</h5>
-                          <p>{item.copy}</p>
-                        </article>
+                          <div>
+                            <h5>{item.title}</h5>
+                            <p>{item.copy}</p>
+                          </div>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
                   </section>
                   <section className="agency-demo-guide-compare" aria-labelledby="demo-compare-heading">
-                    <h4 id="demo-compare-heading">Two AWD options on the Northline lot</h4>
+                    <div className="agency-demo-section-head">
+                      <h4 id="demo-compare-heading">Two AWD options on the Northline lot</h4>
+                      <button type="button" className="agency-demo-text-action" onClick={openInventory}>
+                        Shop Available AWD SUVs
+                      </button>
+                    </div>
                     <div className="agency-demo-compare">
                       {vehicles.map((vehicle) => (
                         <figure key={vehicle.id}>
@@ -927,9 +1093,59 @@ export function AgencyShopperDemoClient() {
                             </span>
                             <span>Stock {vehicle.stock}</span>
                             <span>{vehicle.distinction}</span>
+                            <button
+                              type="button"
+                              className="agency-demo-text-action"
+                              onClick={() => openVehicle(vehicle.id)}
+                            >
+                              View Vehicle
+                            </button>
                           </figcaption>
                         </figure>
                       ))}
+                    </div>
+                  </section>
+                  <section className="agency-demo-faq" aria-labelledby="demo-faq-heading">
+                    <h4 id="demo-faq-heading">Questions Cleveland shoppers ask</h4>
+                    <div className="agency-demo-faq-list">
+                      {faqs.map((item) => {
+                        const expanded = openFaq === item.id
+                        const buttonId = `${faqPrefix}-${item.id}-button`
+                        const panelId = `${faqPrefix}-${item.id}-panel`
+                        return (
+                          <div key={item.id} className={`agency-demo-faq-item${expanded ? ' is-open' : ''}`}>
+                            <h5>
+                              <button
+                                type="button"
+                                id={buttonId}
+                                aria-expanded={expanded}
+                                aria-controls={panelId}
+                                onClick={() => toggleFaq(item.id, item.question)}
+                              >
+                                {item.question}
+                                <span aria-hidden="true">{expanded ? '–' : '+'}</span>
+                              </button>
+                            </h5>
+                            <div
+                              id={panelId}
+                              role="region"
+                              aria-labelledby={buttonId}
+                              hidden={!expanded}
+                            >
+                              <p>{item.answer}</p>
+                              {item.id === 'compare-northline' ? (
+                                <button
+                                  type="button"
+                                  className="agency-demo-site-btn is-primary"
+                                  onClick={openInventory}
+                                >
+                                  Shop Available AWD SUVs
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                        )
+                      })}
                     </div>
                   </section>
                   <section className="agency-demo-guide-close">
@@ -950,21 +1166,13 @@ export function AgencyShopperDemoClient() {
 
               {stage === 'inventory' ? (
                 <div className="agency-demo-inventory">
-                  <header className="agency-demo-dealer-bar">
-                    <div>
-                      <p className="agency-demo-site-name">Northline</p>
-                      <p className="agency-demo-site-market">Northline USA · Cleveland</p>
-                    </div>
-                    <nav aria-label="Dealership">
-                      <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
-                        Research
-                      </button>
-                      <span className="is-active">Inventory</span>
-                      <span>Cleveland</span>
-                    </nav>
-                  </header>
+                  <DealerMasthead
+                    active="inventory"
+                    onResearch={() => openGuide(researchPath)}
+                    onInventory={openInventory}
+                  />
                   <p className="agency-demo-crumb">
-                    <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
+                    <button type="button" onClick={() => openGuide(researchPath)}>
                       Research
                     </button>
                     <span> / Inventory / AWD SUVs</span>
@@ -977,10 +1185,6 @@ export function AgencyShopperDemoClient() {
                       {visibleVehicles.length} matching vehicle{visibleVehicles.length === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <p className="agency-demo-inventory-lede">
-                    These example listings match the winter guide: all-wheel drive, in stock, and
-                    ready for a closer look.
-                  </p>
                   <div className="agency-demo-filters">
                     <button
                       type="button"
@@ -1023,11 +1227,21 @@ export function AgencyShopperDemoClient() {
                             loading="lazy"
                             decoding="async"
                           />
-                          <div>
-                            <p className="agency-demo-badge">AWD</p>
+                          <div className="agency-demo-listing-copy">
                             <p className="agency-demo-stock">Stock {vehicle.stock}</p>
                             <h4>{vehicle.name}</h4>
                             <p className="agency-demo-price">{formatPrice(vehicle.price)}</p>
+                            <p className="agency-demo-availability">{vehicle.availability}</p>
+                            <p>
+                              {vehicle.drivetrain} · {vehicle.seating}
+                            </p>
+                            <ul className="agency-demo-listing-features">
+                              {vehicle.features.map((feature) => (
+                                <li key={feature}>{feature}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="agency-demo-listing-action">
                             <button
                               type="button"
                               className="agency-demo-site-btn is-primary"
@@ -1035,15 +1249,6 @@ export function AgencyShopperDemoClient() {
                             >
                               View Vehicle
                             </button>
-                            <p>
-                              {vehicle.drivetrain} · {vehicle.seating}
-                            </p>
-                            <p className="agency-demo-availability">{vehicle.availability}</p>
-                            <ul className="agency-demo-listing-features">
-                              {vehicle.features.map((feature) => (
-                                <li key={feature}>{feature}</li>
-                              ))}
-                            </ul>
                           </div>
                         </li>
                       ))}
@@ -1056,21 +1261,11 @@ export function AgencyShopperDemoClient() {
 
               {stage === 'vehicle' && selected ? (
                 <article className="agency-demo-vdp">
-                  <header className="agency-demo-dealer-bar">
-                    <div>
-                      <p className="agency-demo-site-name">Northline</p>
-                      <p className="agency-demo-site-market">Northline USA · Cleveland</p>
-                    </div>
-                    <nav aria-label="Dealership">
-                      <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
-                        Research
-                      </button>
-                      <button type="button" onClick={openInventory}>
-                        Inventory
-                      </button>
-                      <span className="is-active">Vehicle</span>
-                    </nav>
-                  </header>
+                  <DealerMasthead
+                    active="vehicle"
+                    onResearch={() => openGuide(researchPath)}
+                    onInventory={openInventory}
+                  />
                   <p className="agency-demo-crumb">
                     <button type="button" onClick={openInventory}>
                       Inventory
@@ -1089,13 +1284,13 @@ export function AgencyShopperDemoClient() {
                       height={640}
                       decoding="async"
                     />
-                    <div>
-                      <p className="agency-demo-badge">AWD · {selected.availability}</p>
+                    <div className="agency-demo-vdp-buy">
                       <p className="agency-demo-stock">Stock {selected.stock}</p>
                       <h3 ref={stageHeadingRef} tabIndex={-1}>
                         {selected.name}
                       </h3>
                       <p className="agency-demo-price">{formatPrice(selected.price)}</p>
+                      <p className="agency-demo-availability">{selected.availability}</p>
                       <dl className="agency-demo-specs">
                         <div>
                           <dt>Drivetrain</dt>
@@ -1123,21 +1318,17 @@ export function AgencyShopperDemoClient() {
                           <p>No personal information is collected. This is not a completed lead.</p>
                         </div>
                       ) : null}
-                      <ul className="agency-demo-features">
-                        {selected.features.map((feature) => (
-                          <li key={feature}>{feature}</li>
-                        ))}
-                      </ul>
-                      <p>{selected.summary}</p>
-                      <p>{selected.distinction}</p>
                     </div>
                   </div>
                   <section className="agency-demo-vdp-more">
-                    <h4>Winter shopping notes</h4>
-                    <p>
-                      This example listing stays tied to the same stock number, price and equipment
-                      shown in inventory. {selected.distinction}
-                    </p>
+                    <h4>Vehicle details</h4>
+                    <ul className="agency-demo-features">
+                      {selected.features.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                    <p>{selected.summary}</p>
+                    <p>{selected.distinction}</p>
                     <p>
                       Checking availability records interest in this vehicle. It does not create a
                       lead or collect personal information.
@@ -1168,87 +1359,53 @@ export function AgencyShopperDemoClient() {
           <h3 id="demo-measure-heading">{insightHeadline}</h3>
           <p className="agency-demo-insight-body">{insightBody}</p>
 
-          <ol className="agency-demo-map" aria-label="Observed journey">
-            <li className="is-complete" data-tone="discovery">
-              <span>00</span>
-              <p>Search</p>
-            </li>
-            {events.map((event) => (
-              <li
-                key={event.id}
-                className={eventComplete(event.id) ? 'is-complete' : ''}
-                data-tone={event.id}
-              >
-                <span>{eventComplete(event.id) ? <CheckIcon /> : event.index}</span>
-                <p>{event.short}</p>
-              </li>
-            ))}
-          </ol>
+          {reachedVehicle && observed ? (
+            <figure className="agency-demo-observed">
+              <img src={observed.image} alt="" width={960} height={640} />
+              <figcaption>
+                <strong>{observed.name}</strong>
+                <span>
+                  {observed.stock} · {formatPrice(observed.price)}
+                </span>
+              </figcaption>
+            </figure>
+          ) : null}
 
-          <div className="agency-demo-tiles">
-            <article className="agency-demo-tile is-complete" data-tone="discovery">
-              <span className="agency-demo-tile-icon">
+          <ol className="agency-demo-journey" aria-label="Observed journey">
+            <li className="is-visible" data-tone="discovery">
+              <span className="agency-demo-journey-mark" aria-hidden="true">
                 <TileIcon id="discovery" />
               </span>
               <div>
-                <p>AI and organic visibility</p>
+                <p>Search visibility</p>
                 <strong>AI answer and organic presence</strong>
-                <span>{QUERY}</span>
+                <span>Example visibility · no website visit implied</span>
               </div>
-              <span className="agency-demo-tile-check" aria-hidden="true">
-                <CheckIcon />
-              </span>
-            </article>
-
-            <article
-              className={`agency-demo-tile${reachedGuide ? ' is-complete' : ''}`}
-              data-tone="research"
-            >
-              <span className="agency-demo-tile-icon">
-                <TileIcon id="research" />
+            </li>
+            <li className={reachedGuide ? 'is-complete' : ''} data-tone="research">
+              <span className="agency-demo-journey-mark" aria-hidden="true">
+                {reachedGuide ? <CheckIcon /> : '01'}
               </span>
               <div>
                 <p>Research engagement</p>
                 <strong>{reachedGuide ? 'Winter SUV Guide' : 'Waiting for a website visit'}</strong>
                 <span>{reachedGuide ? discoveryLabel(discoveryPath) : 'Discovery pathway not selected'}</span>
               </div>
-              {reachedGuide ? (
-                <span className="agency-demo-tile-check" aria-hidden="true">
-                  <CheckIcon />
-                </span>
-              ) : null}
-            </article>
-
-            <article
-              className={`agency-demo-tile${reachedInventory ? ' is-complete' : ''}`}
-              data-tone="inventory"
-            >
-              <span className="agency-demo-tile-icon">
-                <TileIcon id="inventory" />
+            </li>
+            <li className={reachedInventory ? 'is-complete' : ''} data-tone="inventory">
+              <span className="agency-demo-journey-mark" aria-hidden="true">
+                {reachedInventory ? <CheckIcon /> : '02'}
               </span>
               <div>
                 <p>Inventory engagement</p>
                 <strong>{reachedInventory ? 'AWD SUV inventory' : 'Still in research'}</strong>
                 <span>{reachedInventory ? 'Research led to shopping' : 'Inventory not opened yet'}</span>
               </div>
-              {reachedInventory ? (
-                <span className="agency-demo-tile-check" aria-hidden="true">
-                  <CheckIcon />
-                </span>
-              ) : null}
-            </article>
-
-            <article
-              className={`agency-demo-tile${reachedVehicle && observed ? ' is-complete' : ''}`}
-              data-tone="vehicle"
-            >
-              {reachedVehicle && observed ? (
-                <img src={observed.image} alt="" width={960} height={640} />
-              ) : (
-                <span className="agency-demo-tile-icon">
-                  <TileIcon id="vehicle" />
-                </span>
-              )}
+            </li>
+            <li className={reachedVehicle && observed ? 'is-complete' : ''} data-tone="vehicle">
+              <span className="agency-demo-journey-mark" aria-hidden="true">
+                {reachedVehicle && observed ? <CheckIcon /> : '03'}
+              </span>
               <div>
                 <p>Vehicle consideration</p>
                 <strong>{reachedVehicle && observed ? observed.name : 'No vehicle selected'}</strong>
@@ -1258,19 +1415,10 @@ export function AgencyShopperDemoClient() {
                     : 'Open a listing to capture consideration'}
                 </span>
               </div>
-              {reachedVehicle && observed ? (
-                <span className="agency-demo-tile-check" aria-hidden="true">
-                  <CheckIcon />
-                </span>
-              ) : null}
-            </article>
-
-            <article
-              className={`agency-demo-tile${reachedAvailability ? ' is-complete' : ''}`}
-              data-tone="availability"
-            >
-              <span className="agency-demo-tile-icon">
-                <TileIcon id="availability" />
+            </li>
+            <li className={reachedAvailability ? 'is-complete' : ''} data-tone="availability">
+              <span className="agency-demo-journey-mark" aria-hidden="true">
+                {reachedAvailability ? <CheckIcon /> : '04'}
               </span>
               <div>
                 <p>Availability interest</p>
@@ -1281,13 +1429,8 @@ export function AgencyShopperDemoClient() {
                     : 'Completes only after Check Availability'}
                 </span>
               </div>
-              {reachedAvailability ? (
-                <span className="agency-demo-tile-check" aria-hidden="true">
-                  <CheckIcon />
-                </span>
-              ) : null}
-            </article>
-          </div>
+            </li>
+          </ol>
 
           <div className="agency-demo-now">
             <p>Shopper is viewing</p>
@@ -1297,7 +1440,8 @@ export function AgencyShopperDemoClient() {
           <div className="agency-demo-payoff-slot">
             {reachedAvailability && observed ? (
               <div className="agency-demo-payoff">
-                <p>Can your reporting show you the whole journey?</p>
+                <p>From a question to a stock number.</p>
+                <p>Your dealership could understand this journey.</p>
                 <div className="agency-demo-payoff-actions">
                   <a href="#opportunity-review" className="agency-btn" data-review-cta="journey">
                     Review My Dealership →
