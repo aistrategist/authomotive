@@ -5,11 +5,12 @@ export function AgencyShopperDemo() {
     <section id="shopper-demo" className="agency-demo" aria-labelledby="shopper-demo-heading">
       <div className="agency-demo-inner">
         <div className="agency-demo-intro">
-          <p className="agency-demo-kicker">Discovery → Action → Evidence</p>
+          <p className="agency-demo-kicker">One shopper. Two perspectives.</p>
           <div className="agency-demo-intro-row">
-            <h2 id="shopper-demo-heading">From a search to a stock number.</h2>
+            <h2 id="shopper-demo-heading">See what happens between search and sale.</h2>
             <p className="agency-demo-lede">
-              Step into a shopper&apos;s shoes. See what your dealership could be measuring.
+              Explore the journey from search to showroom. Watch the shopper move. Watch the
+              dealership learn.
             </p>
           </div>
         </div>
