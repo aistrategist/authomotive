@@ -6,6 +6,7 @@ import {
   trackShopperDemoInventory,
   trackShopperDemoStarted,
   trackShopperDemoVehicle,
+  trackShopperDemoViewed,
 } from '@/lib/track-demo'
 
 type DemoStep = 'research' | 'inventory' | 'vehicle'
@@ -75,7 +76,7 @@ export function AgencyShopperDemoClient() {
   )
   const rootRef = useRef<HTMLDivElement>(null)
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
-  const startedRef = useRef(false)
+  const viewedRef = useRef(false)
   const liveId = useId()
   const selected = vehicles.find((vehicle) => vehicle.id === vehicleId) ?? null
   const inventoryDone = reachedInventory
@@ -87,9 +88,9 @@ export function AgencyShopperDemoClient() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting) || startedRef.current) return
-        startedRef.current = true
-        trackShopperDemoStarted()
+        if (!entries.some((entry) => entry.isIntersecting) || viewedRef.current) return
+        viewedRef.current = true
+        trackShopperDemoViewed()
       },
       { threshold: 0.35 },
     )
@@ -100,7 +101,10 @@ export function AgencyShopperDemoClient() {
 
   useEffect(() => {
     if (step === 'research') return
-    stageHeadingRef.current?.focus()
+    const heading = stageHeadingRef.current
+    heading?.focus()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    heading?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
   }, [step, vehicleId])
 
   function pulseSignal() {
@@ -114,6 +118,7 @@ export function AgencyShopperDemoClient() {
     setVehicleId(null)
     setReachedInventory(true)
     setAnnouncement('Inventory clicked. All-wheel-drive SUVs are now listed.')
+    trackShopperDemoStarted()
     trackShopperDemoInventory()
     pulseSignal()
   }
@@ -212,6 +217,7 @@ export function AgencyShopperDemoClient() {
                     {vehicles.map((vehicle) => (
                       <li key={vehicle.id}>
                         <img
+                          className="agency-demo-listing-photo"
                           src={vehicle.image}
                           alt={vehicle.alt}
                           width={960}
@@ -243,11 +249,9 @@ export function AgencyShopperDemoClient() {
                     <button type="button" className="agency-demo-back" onClick={goBack}>
                       ← Back to inventory
                     </button>
-                    <button type="button" className="agency-demo-back" onClick={restart}>
-                      Restart demo
-                    </button>
                   </div>
                   <img
+                    className="agency-demo-vdp-photo"
                     src={selected.image}
                     alt={selected.alt}
                     width={960}

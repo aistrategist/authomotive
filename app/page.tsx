@@ -75,15 +75,17 @@ export default function Home() {
       <link
         rel="preload"
         as="image"
-        href="/hero/dealership-analytics-handoff.avif"
         type="image/avif"
+        imageSrcSet="/hero/car-dealership-marketing-768.avif 768w, /hero/car-dealership-marketing-1024.avif 1024w, /hero/car-dealership-marketing-1440.avif 1440w, /hero/car-dealership-marketing-1838.avif 1838w"
+        imageSizes="100vw"
         media="(min-width: 900px)"
       />
       <link
         rel="preload"
         as="image"
-        href="/hero/dealership-analytics-handoff-mobile.avif"
         type="image/avif"
+        imageSrcSet="/hero/car-dealership-marketing-mobile-640.avif 640w, /hero/car-dealership-marketing-mobile-860.avif 860w, /hero/car-dealership-marketing-mobile-1066.avif 1066w"
+        imageSizes="100vw"
         media="(max-width: 899px)"
       />
       <AgencyHome />

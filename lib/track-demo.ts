@@ -1,5 +1,6 @@
 import { track } from '@vercel/analytics'
 
+export const SHOPPER_DEMO_VIEWED = 'shopper_demo_viewed'
 export const SHOPPER_DEMO_STARTED = 'shopper_demo_started'
 export const SHOPPER_DEMO_INVENTORY = 'shopper_demo_inventory'
 export const SHOPPER_DEMO_VEHICLE = 'shopper_demo_vehicle'
@@ -11,6 +12,10 @@ function trackOnce(event: string) {
   if (sent.has(event)) return
   sent.add(event)
   track(event)
+}
+
+export function trackShopperDemoViewed() {
+  trackOnce(SHOPPER_DEMO_VIEWED)
 }
 
 export function trackShopperDemoStarted() {
