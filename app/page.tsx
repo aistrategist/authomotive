@@ -72,6 +72,7 @@ const structuredData = {
 export default function Home() {
   return (
     <>
+      <link rel="preload" as="image" href="/hero/featured-suv.png" />
       <AgencyHome />
       <script
         type="application/ld+json"

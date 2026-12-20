@@ -13,15 +13,23 @@ import {
  * `palette` must match the background — see WORDMARK_PALETTES. The tint-level brand
  * colours only hold up on Ink; on light backgrounds use the deep stops.
  */
+const AGENCY_WORDMARK: Record<string, string> = {
+  A: '#C6A875',
+  U: '#C6A875',
+  T: '#C6A875',
+  H: '#C6A875',
+  rest: '#FAF8F2',
+}
+
 export function AuthomotiveWordmark({
   className,
   palette = 'onLight',
 }: {
   className?: string
-  palette?: WordmarkPalette
+  palette?: WordmarkPalette | 'agency'
 }) {
   const set = WORDMARK_SETS[WORDMARK_PRODUCTION_TREATMENT]
-  const colors = WORDMARK_PALETTES[palette]
+  const colors = palette === 'agency' ? AGENCY_WORDMARK : WORDMARK_PALETTES[palette]
 
   return (
     <svg

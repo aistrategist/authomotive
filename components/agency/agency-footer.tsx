@@ -19,7 +19,7 @@ export function AgencyFooter() {
       <div className="agency-footer-inner">
         <div>
           <AgencyLink href="/" className="agency-logo" aria-label="Authomotive home">
-            <AuthomotiveWordmark palette="onInk" />
+            <AuthomotiveWordmark palette="agency" />
           </AgencyLink>
           <p style={{ margin: '1rem 0 0', maxWidth: '22rem', color: 'var(--ag-on-forest)', lineHeight: 1.6 }}>
             {siteConfig.tagline}

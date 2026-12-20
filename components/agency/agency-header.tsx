@@ -15,6 +15,8 @@ export function AgencyHeader() {
   const [servicesOpen, setServicesOpen] = useState(false)
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const overHero = pathname === '/'
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const dropRef = useRef<HTMLDivElement>(null)
@@ -24,6 +26,18 @@ export function AgencyHeader() {
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!overHero) {
+      setScrolled(true)
+      return
+    }
+
+    const apply = () => setScrolled(window.scrollY > 28)
+    apply()
+    window.addEventListener('scroll', apply, { passive: true })
+    return () => window.removeEventListener('scroll', apply)
+  }, [overHero])
 
   useEffect(() => {
     const read = () => {
@@ -127,10 +141,12 @@ export function AgencyHeader() {
   const services = primaryNav.find((item) => item.children)?.children ?? []
 
   return (
-    <header className="agency-header">
+    <header
+      className={`agency-header${overHero ? ' is-over-hero' : ''}${scrolled || !overHero ? ' is-solid' : ''}`}
+    >
       <div className="agency-header-bar">
         <AgencyLink href="/" className="agency-logo" aria-label="Authomotive home">
-          <AuthomotiveWordmark palette="onInk" />
+          <AuthomotiveWordmark palette="agency" />
         </AgencyLink>
 
         <nav aria-label="Primary" className="agency-nav">
@@ -224,7 +240,7 @@ export function AgencyHeader() {
             >
               <div className="agency-nav-sheet-bar">
                 <span className="agency-logo">
-                  <AuthomotiveWordmark palette="onInk" />
+                  <AuthomotiveWordmark palette="agency" />
                 </span>
                 <button type="button" className="agency-menu-btn" onClick={closeMenu}>
                   <span className="sr-only">Close menu</span>
