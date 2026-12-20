@@ -49,6 +49,30 @@ type PendingSignal = {
   origin: Point | null
 }
 
+type PendingJourney = {
+  id: number
+  kind: SignalKind
+  origin: Point | null
+  originNode: Element | null
+  offsetX: number
+  offsetY: number
+  discoveryPath?: DiscoveryPath
+  vehicleId?: string | null
+  navigate?: {
+    stage: DemoStage
+    vehicleId: string | null
+    message: string
+  }
+  availability?: boolean
+}
+
+type OriginEvent = {
+  currentTarget: EventTarget
+  clientX?: number
+  clientY?: number
+  detail?: number
+}
+
 type ShownMilestones = {
   research: boolean
   inventory: boolean
@@ -377,6 +401,18 @@ function markPoint(frame: HTMLElement, milestone: Element | null): Point | null 
   return pointIn(frame, mark)
 }
 
+function pointFromClient(frame: HTMLElement, clientX: number, clientY: number): Point {
+  const frameRect = frame.getBoundingClientRect()
+  return {
+    x: clientX - frameRect.left,
+    y: clientY - frameRect.top,
+  }
+}
+
+function travelDuration(length: number) {
+  return Math.min(0.68, Math.max(0.5, 0.46 + length / 2400))
+}
+
 function visibleInSite(site: HTMLElement, node: Element | null) {
   if (!(node instanceof HTMLElement)) return false
   const siteRect = site.getBoundingClientRect()
@@ -390,8 +426,8 @@ function DealerMasthead({
   onInventory,
 }: {
   active: 'research' | 'inventory' | 'vehicle'
-  onResearch: () => void
-  onInventory: (origin: HTMLElement) => void
+  onResearch: (event: OriginEvent) => void
+  onInventory: (event: OriginEvent) => void
 }) {
   return (
     <header className="agency-demo-dealer-bar">
@@ -410,7 +446,7 @@ function DealerMasthead({
         {active === 'inventory' ? (
           <span className="is-active">Inventory</span>
         ) : (
-          <button type="button" onClick={(event) => onInventory(event.currentTarget)}>
+          <button type="button" onClick={onInventory}>
             Inventory
           </button>
         )}
@@ -437,6 +473,7 @@ export function AgencyShopperDemoClient() {
   const [threeRowOnly, setThreeRowOnly] = useState(false)
   const [openFaq, setOpenFaq] = useState<string | null>(null)
   const [signal, setSignal] = useState(false)
+  const [pending, setPending] = useState(false)
   const [signalNonce, setSignalNonce] = useState(0)
   const [shown, setShown] = useState<ShownMilestones>({
     research: false,
@@ -472,6 +509,8 @@ export function AgencyShopperDemoClient() {
   const skipFocusRef = useRef(true)
   const restoreScrollRef = useRef(false)
   const pendingSignalRef = useRef<PendingSignal | null>(null)
+  const pendingJourneyRef = useRef<PendingJourney | null>(null)
+  const transitionIdRef = useRef(0)
   const historyRef = useRef<HistoryEntry[]>([{ stage: 'search', vehicleId: null, scrollTop: 0 }])
   const indexRef = useRef(0)
   const liveId = useId()
@@ -517,6 +556,8 @@ export function AgencyShopperDemoClient() {
   useEffect(() => {
     return () => {
       timelineRef.current?.kill()
+      pendingJourneyRef.current = null
+      pendingSignalRef.current = null
       if (freshTimerRef.current) window.clearTimeout(freshTimerRef.current)
     }
   }, [])
@@ -539,10 +580,55 @@ export function AgencyShopperDemoClient() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }
 
-  function captureOrigin(node: EventTarget | null) {
+  function captureOrigin(event: OriginEvent | EventTarget | null) {
     const frame = frameRef.current
-    if (!frame || !(node instanceof Element)) return null
-    return pointIn(frame, node)
+    const node =
+      event && typeof event === 'object' && 'currentTarget' in event ? event.currentTarget : event
+    const element = node instanceof Element ? node : null
+    if (!frame || !element) {
+      return { point: null as Point | null, node: element, offsetX: 0, offsetY: 0 }
+    }
+
+    const frameRect = frame.getBoundingClientRect()
+    const rect = element.getBoundingClientRect()
+    const pointerEvent =
+      event && typeof event === 'object' && 'currentTarget' in event ? event : null
+    const keyboard =
+      !pointerEvent ||
+      pointerEvent.detail === 0 ||
+      typeof pointerEvent.clientX !== 'number' ||
+      typeof pointerEvent.clientY !== 'number'
+    const point = keyboard
+      ? {
+          x: rect.left - frameRect.left + rect.width / 2,
+          y: rect.top - frameRect.top + rect.height / 2,
+        }
+      : pointFromClient(frame, pointerEvent.clientX as number, pointerEvent.clientY as number)
+
+    return {
+      point,
+      node: element,
+      offsetX: point.x - (rect.left - frameRect.left),
+      offsetY: point.y - (rect.top - frameRect.top),
+    }
+  }
+
+  function liveOrigin(journey: PendingJourney) {
+    const frame = frameRef.current
+    if (!frame) return journey.origin
+    if (journey.originNode?.isConnected) {
+      const frameRect = frame.getBoundingClientRect()
+      const rect = journey.originNode.getBoundingClientRect()
+      return {
+        x: rect.left - frameRect.left + journey.offsetX,
+        y: rect.top - frameRect.top + journey.offsetY,
+      }
+    }
+    return journey.origin
+  }
+
+  function markSource(node: Element | null, active: boolean) {
+    if (node instanceof HTMLElement) node.classList.toggle('is-source', active)
   }
 
   function clearSignalVisuals() {
@@ -589,7 +675,18 @@ export function AgencyShopperDemoClient() {
     }
   }
 
+  function cancelJourney() {
+    const journey = pendingJourneyRef.current
+    markSource(journey?.originNode ?? null, false)
+    pendingJourneyRef.current = null
+    pendingSignalRef.current = null
+    transitionIdRef.current += 1
+    setPending(false)
+    clearSignalVisuals()
+  }
+
   function flushShown() {
+    cancelJourney()
     setShown({
       research: reachedGuide,
       inventory: reachedInventory,
@@ -598,20 +695,90 @@ export function AgencyShopperDemoClient() {
     })
     setShownVehicleId(observedVehicleId)
     setFresh(null)
-    clearSignalVisuals()
-    pendingSignalRef.current = null
   }
 
-  function queueSignal(kind: SignalKind, origin: EventTarget | null) {
-    if (pendingSignalRef.current) {
-      revealMilestone(pendingSignalRef.current.kind)
+  function commitJourney(id: number) {
+    const journey = pendingJourneyRef.current
+    if (!journey || journey.id !== id) return
+
+    markSource(journey.originNode, false)
+    pendingJourneyRef.current = null
+    pendingSignalRef.current = null
+    setPending(false)
+
+    if (journey.discoveryPath) setDiscoveryPath(journey.discoveryPath)
+    if (journey.kind === 'research') setReachedGuide(true)
+    if (journey.kind === 'inventory') setReachedInventory(true)
+    if (journey.kind === 'vehicle') {
+      setReachedInventory(true)
+      setReachedVehicle(true)
+      if (journey.vehicleId) setObservedVehicleId(journey.vehicleId)
     }
-    pendingSignalRef.current = { kind, origin: captureOrigin(origin) }
+    if (journey.availability) {
+      setReachedAvailability(true)
+      if (journey.vehicleId) {
+        setObservedVehicleId(journey.vehicleId)
+        setAvailabilityVehicleId(journey.vehicleId)
+      }
+      setAvailabilityOpen(true)
+    }
+
+    revealMilestone(journey.kind, journey.vehicleId ?? observedVehicleId)
+
+    if (journey.navigate) {
+      pushEntry(
+        { stage: journey.navigate.stage, vehicleId: journey.navigate.vehicleId },
+        journey.navigate.message,
+      )
+    } else if (journey.availability) {
+      const vehicle = vehicles.find((item) => item.id === journey.vehicleId) ?? null
+      if (vehicle) {
+        setAnnouncement(
+          `Availability checked for ${vehicle.name}, stock ${vehicle.stock}. This is not a completed lead.`,
+        )
+      }
+      window.requestAnimationFrame(() => {
+        const site = siteNode()
+        const card = rootRef.current?.querySelector('.agency-demo-availability-card')
+        if (site && card instanceof HTMLElement) {
+          const siteRect = site.getBoundingClientRect()
+          const cardRect = card.getBoundingClientRect()
+          if (cardRect.bottom > siteRect.bottom - 8) {
+            site.scrollTop += cardRect.bottom - siteRect.bottom + 16
+          }
+        }
+      })
+    }
+
+    setSignal(false)
+  }
+
+  function beginJourney(
+    next: Omit<PendingJourney, 'id' | 'origin' | 'originNode' | 'offsetX' | 'offsetY'>,
+    event: OriginEvent | EventTarget | null,
+  ) {
+    if (pendingJourneyRef.current) return
+    const captured = captureOrigin(event)
+    const id = transitionIdRef.current + 1
+    transitionIdRef.current = id
+    const journey: PendingJourney = {
+      id,
+      origin: captured.point,
+      originNode: captured.node,
+      offsetX: captured.offsetX,
+      offsetY: captured.offsetY,
+      ...next,
+    }
+    pendingJourneyRef.current = journey
+    pendingSignalRef.current = { kind: next.kind, origin: captured.point }
+    markSource(captured.node, true)
+    setPending(true)
+
     if (prefersReducedMotion()) {
-      pendingSignalRef.current = null
-      revealMilestone(kind, kind === 'vehicle' || kind === 'availability' ? observedVehicleId : null)
+      commitJourney(id)
       return
     }
+
     setSignalNonce((value) => value + 1)
   }
 
@@ -659,66 +826,76 @@ export function AgencyShopperDemoClient() {
     applyEntry(historyRef.current[indexRef.current], 'forward', message)
   }
 
-  function openGuide(path: DiscoveryPath, origin?: EventTarget | null) {
-    setDiscoveryPath(path)
-    setReachedGuide(true)
+  function openGuide(path: DiscoveryPath, event?: OriginEvent | EventTarget | null) {
+    if (pendingJourneyRef.current) return
     trackShopperDemoStarted()
-    queueSignal('research', origin ?? null)
-    pushEntry(
-      { stage: 'guide', vehicleId: null },
-      path === 'ai'
-        ? 'Research opened from the AI Overview citation. Cleveland Winter SUV Guide.'
-        : 'Research opened from the organic search result. Cleveland Winter SUV Guide.',
+    beginJourney(
+      {
+        kind: 'research',
+        discoveryPath: path,
+        navigate: {
+          stage: 'guide',
+          vehicleId: null,
+          message:
+            path === 'ai'
+              ? 'Research opened from the AI Overview citation. Cleveland Winter SUV Guide.'
+              : 'Research opened from the organic search result. Cleveland Winter SUV Guide.',
+        },
+      },
+      event ?? null,
     )
   }
 
-  function openInventory(origin?: EventTarget | null) {
-    setReachedInventory(true)
+  function openInventory(event?: OriginEvent | EventTarget | null) {
+    if (pendingJourneyRef.current) return
     trackShopperDemoInventory()
-    queueSignal('inventory', origin ?? null)
-    pushEntry({ stage: 'inventory', vehicleId }, 'Inventory entered. AWD SUV Inventory.')
+    beginJourney(
+      {
+        kind: 'inventory',
+        navigate: {
+          stage: 'inventory',
+          vehicleId,
+          message: 'Inventory entered. AWD SUV Inventory.',
+        },
+      },
+      event ?? null,
+    )
   }
 
-  function openVehicle(id: string, origin?: EventTarget | null) {
+  function openVehicle(id: string, event?: OriginEvent | EventTarget | null) {
     const vehicle = vehicles.find((item) => item.id === id)
-    if (!vehicle) return
-    setReachedInventory(true)
-    setReachedVehicle(true)
-    setObservedVehicleId(id)
+    if (!vehicle || pendingJourneyRef.current) return
     trackShopperDemoVehicle()
     trackShopperDemoCompleted()
-    queueSignal('vehicle', origin ?? null)
-    if (prefersReducedMotion()) setShownVehicleId(id)
-    pushEntry(
-      { stage: 'vehicle', vehicleId: id },
-      `Vehicle considered. ${vehicle.name}, stock ${vehicle.stock}.`,
+    beginJourney(
+      {
+        kind: 'vehicle',
+        vehicleId: id,
+        navigate: {
+          stage: 'vehicle',
+          vehicleId: id,
+          message: `Vehicle considered. ${vehicle.name}, stock ${vehicle.stock}.`,
+        },
+      },
+      event ?? null,
     )
   }
 
-  function checkAvailability(origin?: EventTarget | null) {
-    if (!selected) return
-    setAvailabilityOpen(true)
-    setAvailabilityVehicleId(selected.id)
-    setReachedAvailability(true)
-    setAnnouncement(
-      `Availability checked for ${selected.name}, stock ${selected.stock}. This is not a completed lead.`,
-    )
+  function checkAvailability(event?: OriginEvent | EventTarget | null) {
+    if (!selected || availabilityOpen || pendingJourneyRef.current) return
     trackShopperDemoAvailability()
-    queueSignal('availability', origin ?? null)
-    window.requestAnimationFrame(() => {
-      const site = siteNode()
-      const card = rootRef.current?.querySelector('.agency-demo-availability-card')
-      if (site && card instanceof HTMLElement) {
-        const siteRect = site.getBoundingClientRect()
-        const cardRect = card.getBoundingClientRect()
-        if (cardRect.bottom > siteRect.bottom - 8) {
-          site.scrollTop += cardRect.bottom - siteRect.bottom + 16
-        }
-      }
-    })
+    beginJourney(
+      {
+        kind: 'availability',
+        vehicleId: selected.id,
+        availability: true,
+      },
+      event ?? null,
+    )
   }
 
   function goBack() {
+    if (pendingJourneyRef.current) cancelJourney()
     if (indexRef.current === 0) return
     saveCurrentScroll()
     restoreScrollRef.current = true
@@ -730,6 +907,7 @@ export function AgencyShopperDemoClient() {
   }
 
   function goForward() {
+    if (pendingJourneyRef.current) cancelJourney()
     if (indexRef.current >= historyRef.current.length - 1) return
     saveCurrentScroll()
     restoreScrollRef.current = true
@@ -745,6 +923,7 @@ export function AgencyShopperDemoClient() {
   }
 
   function reloadPage() {
+    if (pendingJourneyRef.current) cancelJourney()
     const site = siteNode()
     if (site) site.scrollTop = 0
     const current = historyRef.current[indexRef.current]
@@ -756,8 +935,7 @@ export function AgencyShopperDemoClient() {
     historyRef.current = [{ stage: 'search', vehicleId: null, scrollTop: 0 }]
     indexRef.current = 0
     restoreScrollRef.current = false
-    pendingSignalRef.current = null
-    clearSignalVisuals()
+    cancelJourney()
     syncHistoryUi()
     setDirection('back')
     setStage('search')
@@ -927,33 +1105,62 @@ export function AgencyShopperDemoClient() {
     }
   }, [stage, vehicleId, historyIndex, reachedAvailability, calloutCopy, calloutBox.visible])
 
+  useLayoutEffect(() => {
+    if (!pending) return
+    const site = siteNode()
+    const frame = frameRef.current
+    if (!site || !frame) return
+
+    const update = () => {
+      const journey = pendingJourneyRef.current
+      const source = beamSourceRef.current
+      if (!journey || !source) return
+      const point = liveOrigin(journey)
+      if (!point) return
+      source.setAttribute('cx', String(point.x))
+      source.setAttribute('cy', String(point.y))
+    }
+
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(frame)
+    observer.observe(site)
+    site.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      site.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [pending, signalNonce, stage])
+
   useGSAP(
     () => {
-      const pending = pendingSignalRef.current
-      if (!pending || signalNonce === 0) return
-      pendingSignalRef.current = null
+      const journey = pendingJourneyRef.current
+      if (!journey || signalNonce === 0) return
 
       const frame = frameRef.current
       const path = beamPathRef.current
       const glow = beamGlowRef.current
       const dot = beamDotRef.current
       const source = beamSourceRef.current
-      const destination = rootRef.current?.querySelector(`[data-milestone="${pending.kind}"]`)
+      const destination = rootRef.current?.querySelector(`[data-milestone="${journey.kind}"]`)
       if (!frame || !path || !glow || !dot || !source || !destination) {
-        revealMilestone(pending.kind, observedVehicleId)
+        commitJourney(journey.id)
         return
       }
 
       const start =
-        pending.origin ??
+        liveOrigin(journey) ??
+        journey.origin ??
         pointIn(frame, rootRef.current?.querySelector('.agency-demo-browser') ?? null)
       const end = markPoint(frame, destination)
       if (!start || !end) {
-        revealMilestone(pending.kind, observedVehicleId)
+        commitJourney(journey.id)
         return
       }
 
-      const tone = SIGNAL_TONES[pending.kind]
+      const tone = SIGNAL_TONES[journey.kind]
       const stacked = window.matchMedia('(max-width: 979px)').matches
       path.style.stroke = tone
       glow.style.stroke = tone
@@ -963,12 +1170,13 @@ export function AgencyShopperDemoClient() {
       glow.style.opacity = '0.42'
 
       const finish = () => {
-        revealMilestone(pending.kind, observedVehicleId)
-        setSignal(false)
+        commitJourney(journey.id)
+        gsap.to([dot, source], { autoAlpha: 0, duration: 0.16 })
+        gsap.to([path, glow], { opacity: 0, duration: 0.18 })
       }
 
       if (prefersReducedMotion()) {
-        finish()
+        commitJourney(journey.id)
         return
       }
 
@@ -979,13 +1187,12 @@ export function AgencyShopperDemoClient() {
       if (stacked) {
         const tl = gsap.timeline({
           onComplete: () => {
-            gsap.set(source, { autoAlpha: 0 })
             finish()
           },
         })
         timelineRef.current = tl
-        tl.to(source, { attr: { r: 16 }, duration: 0.28, ease: 'power2.out' }, 0)
-        tl.to(source, { autoAlpha: 0, duration: 0.22 }, 0.34)
+        tl.to(source, { attr: { r: 16 }, duration: 0.2, ease: 'power2.out' }, 0)
+        tl.to(source, { autoAlpha: 0, duration: 0.16 }, 0.22)
         return
       }
 
@@ -1002,6 +1209,7 @@ export function AgencyShopperDemoClient() {
       path.setAttribute('d', d)
       glow.setAttribute('d', d)
       const length = path.getTotalLength()
+      const duration = travelDuration(length)
       path.style.strokeDasharray = `${length}`
       path.style.strokeDashoffset = `${length}`
       glow.style.strokeDasharray = `${length}`
@@ -1012,27 +1220,25 @@ export function AgencyShopperDemoClient() {
       const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
         onComplete: () => {
-          gsap.to([dot, source], { autoAlpha: 0, duration: 0.22 })
-          gsap.to([path, glow], { opacity: 0, duration: 0.28, delay: 0.08 })
           finish()
         },
       })
       timelineRef.current = tl
-      tl.to(source, { attr: { r: 15 }, duration: 0.26, ease: 'power2.out' }, 0)
-      tl.to(path, { strokeDashoffset: 0, duration: 0.92 }, 0.08)
-      tl.to(glow, { strokeDashoffset: 0, duration: 0.92 }, 0.08)
+      tl.to(source, { attr: { r: 15 }, duration: 0.18, ease: 'power2.out' }, 0)
+      tl.to(path, { strokeDashoffset: 0, duration }, 0)
+      tl.to(glow, { strokeDashoffset: 0, duration }, 0)
       tl.to(
         travel,
         {
           t: 1,
-          duration: 0.92,
+          duration,
           onUpdate: () => {
             const point = path.getPointAtLength(length * travel.t)
             dot.setAttribute('cx', String(point.x))
             dot.setAttribute('cy', String(point.y))
           },
         },
-        0.08,
+        0,
       )
     },
     { dependencies: [signalNonce], scope: rootRef },
@@ -1041,7 +1247,7 @@ export function AgencyShopperDemoClient() {
   return (
     <div
       ref={rootRef}
-      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${shown.availability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}${fresh ? ' is-fresh' : ''}`}
+      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${pending ? ' is-pending' : ''}${shown.availability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}${fresh ? ' is-fresh' : ''}`}
       data-direction={direction}
       data-stage={stage}
       data-progress={completedCount}
@@ -1072,7 +1278,7 @@ export function AgencyShopperDemoClient() {
         </svg>
 
         <div className="agency-demo-shopper">
-          <div className={`agency-demo-browser is-${stage}`}>
+          <div className={`agency-demo-browser is-${stage}`} aria-busy={pending}>
             <div className="agency-demo-browser-bar">
               <div className="agency-demo-browser-dots" aria-hidden="true">
                 <span />
@@ -1177,7 +1383,7 @@ export function AgencyShopperDemoClient() {
                         <button
                           type="button"
                           className="agency-demo-aio-source is-entry"
-                          onClick={(event) => openGuide('ai', event.currentTarget)}
+                          onClick={(event) => openGuide('ai', event)}
                         >
                           <img
                             src="/images/northline-family-suv.webp"
@@ -1198,7 +1404,7 @@ export function AgencyShopperDemoClient() {
                   <button
                     type="button"
                     className="agency-demo-serp is-entry"
-                    onClick={(event) => openGuide('organic', event.currentTarget)}
+                    onClick={(event) => openGuide('organic', event)}
                   >
                     <span className="agency-demo-serp-source">
                       <span className="agency-demo-monogram" aria-hidden="true">
@@ -1273,7 +1479,7 @@ export function AgencyShopperDemoClient() {
                       <button
                         type="button"
                         className="agency-demo-site-btn is-primary is-lead"
-                        onClick={(event) => openInventory(event.currentTarget)}
+                        onClick={(event) => openInventory(event)}
                       >
                         Shop Available AWD SUVs
                       </button>
@@ -1312,7 +1518,7 @@ export function AgencyShopperDemoClient() {
                       <button
                         type="button"
                         className="agency-demo-text-action"
-                        onClick={(event) => openInventory(event.currentTarget)}
+                        onClick={(event) => openInventory(event)}
                       >
                         Shop Available AWD SUVs
                       </button>
@@ -1332,7 +1538,7 @@ export function AgencyShopperDemoClient() {
                             <button
                               type="button"
                               className="agency-demo-text-action"
-                              onClick={(event) => openVehicle(vehicle.id, event.currentTarget)}
+                              onClick={(event) => openVehicle(vehicle.id, event)}
                             >
                               View Vehicle
                             </button>
@@ -1373,7 +1579,7 @@ export function AgencyShopperDemoClient() {
                                 <button
                                   type="button"
                                   className="agency-demo-site-btn is-primary"
-                                  onClick={(event) => openInventory(event.currentTarget)}
+                                  onClick={(event) => openInventory(event)}
                                 >
                                   Shop Available AWD SUVs
                                 </button>
@@ -1393,7 +1599,7 @@ export function AgencyShopperDemoClient() {
                     <button
                       type="button"
                       className="agency-demo-site-btn is-primary"
-                      onClick={(event) => openInventory(event.currentTarget)}
+                      onClick={(event) => openInventory(event)}
                     >
                       Shop Available AWD SUVs
                     </button>
@@ -1405,11 +1611,11 @@ export function AgencyShopperDemoClient() {
                 <div className="agency-demo-inventory">
                   <DealerMasthead
                     active="inventory"
-                    onResearch={() => openGuide(researchPath)}
+                    onResearch={(event) => openGuide(researchPath, event)}
                     onInventory={openInventory}
                   />
                   <p className="agency-demo-crumb">
-                    <button type="button" onClick={() => openGuide(researchPath)}>
+                    <button type="button" onClick={(event) => openGuide(researchPath, event)}>
                       Research
                     </button>
                     <span> / Inventory / AWD SUVs</span>
@@ -1482,7 +1688,7 @@ export function AgencyShopperDemoClient() {
                             <button
                               type="button"
                               className="agency-demo-site-btn is-primary is-lead"
-                              onClick={(event) => openVehicle(vehicle.id, event.currentTarget)}
+                              onClick={(event) => openVehicle(vehicle.id, event)}
                             >
                               View Vehicle
                             </button>
@@ -1500,11 +1706,11 @@ export function AgencyShopperDemoClient() {
                 <article className="agency-demo-vdp">
                   <DealerMasthead
                     active="vehicle"
-                    onResearch={() => openGuide(researchPath)}
+                    onResearch={(event) => openGuide(researchPath, event)}
                     onInventory={openInventory}
                   />
                   <p className="agency-demo-crumb">
-                    <button type="button" onClick={(event) => openInventory(event.currentTarget)}>
+                    <button type="button" onClick={(event) => openInventory(event)}>
                       Inventory
                     </button>
                     <span>
@@ -1540,8 +1746,8 @@ export function AgencyShopperDemoClient() {
                       </dl>
                       <button
                         type="button"
-                        className="agency-demo-site-btn is-convert is-lead"
-                        onClick={(event) => checkAvailability(event.currentTarget)}
+                        className={`agency-demo-site-btn is-convert${availabilityOpen ? '' : ' is-lead'}`}
+                        onClick={(event) => checkAvailability(event)}
                         disabled={availabilityOpen}
                       >
                         {availabilityOpen ? 'Availability requested' : 'Check Availability'}
@@ -1569,7 +1775,7 @@ export function AgencyShopperDemoClient() {
                     <button
                       type="button"
                       className="agency-demo-site-btn"
-                      onClick={(event) => openInventory(event.currentTarget)}
+                      onClick={(event) => openInventory(event)}
                     >
                       Back to AWD inventory
                     </button>
