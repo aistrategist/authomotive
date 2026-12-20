@@ -49,6 +49,20 @@ type PendingSignal = {
   origin: Point | null
 }
 
+type ShownMilestones = {
+  research: boolean
+  inventory: boolean
+  vehicle: boolean
+  availability: boolean
+}
+
+const SIGNAL_TONES: Record<SignalKind, string> = {
+  research: '#b79cff',
+  inventory: '#e2b15a',
+  vehicle: '#4ecdc4',
+  availability: '#3da872',
+}
+
 const QUERY = 'Best family SUVs for Cleveland winters'
 const SEARCH_ADDRESS = 'search.example/search?q=best+family+suvs+for+cleveland+winters'
 
@@ -358,6 +372,11 @@ function pointIn(frame: HTMLElement, node: Element | null): Point | null {
   }
 }
 
+function markPoint(frame: HTMLElement, milestone: Element | null): Point | null {
+  const mark = milestone?.querySelector('.agency-demo-journey-mark') ?? milestone
+  return pointIn(frame, mark)
+}
+
 function visibleInSite(site: HTMLElement, node: Element | null) {
   if (!(node instanceof HTMLElement)) return false
   const siteRect = site.getBoundingClientRect()
@@ -418,6 +437,15 @@ export function AgencyShopperDemoClient() {
   const [threeRowOnly, setThreeRowOnly] = useState(false)
   const [openFaq, setOpenFaq] = useState<string | null>(null)
   const [signal, setSignal] = useState(false)
+  const [signalNonce, setSignalNonce] = useState(0)
+  const [shown, setShown] = useState<ShownMilestones>({
+    research: false,
+    inventory: false,
+    vehicle: false,
+    availability: false,
+  })
+  const [shownVehicleId, setShownVehicleId] = useState<string | null>(null)
+  const [fresh, setFresh] = useState<SignalKind | null>(null)
   const [payoffPulse, setPayoffPulse] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(0)
   const [historyLength, setHistoryLength] = useState(1)
@@ -434,7 +462,11 @@ export function AgencyShopperDemoClient() {
   const frameRef = useRef<HTMLDivElement>(null)
   const calloutRef = useRef<HTMLDivElement>(null)
   const beamPathRef = useRef<SVGPathElement>(null)
+  const beamGlowRef = useRef<SVGPathElement>(null)
   const beamDotRef = useRef<SVGCircleElement>(null)
+  const beamSourceRef = useRef<SVGCircleElement>(null)
+  const timelineRef = useRef<gsap.core.Timeline | null>(null)
+  const freshTimerRef = useRef<number | null>(null)
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
   const viewedRef = useRef(false)
   const skipFocusRef = useRef(true)
@@ -446,6 +478,7 @@ export function AgencyShopperDemoClient() {
   const faqPrefix = useId()
   const selected = vehicles.find((vehicle) => vehicle.id === vehicleId) ?? null
   const observed = vehicles.find((vehicle) => vehicle.id === observedVehicleId) ?? null
+  const shownVehicle = vehicles.find((vehicle) => vehicle.id === shownVehicleId) ?? null
   const completedCount = [reachedGuide, reachedInventory, reachedVehicle, reachedAvailability].filter(
     Boolean,
   ).length
@@ -481,6 +514,13 @@ export function AgencyShopperDemoClient() {
     return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    return () => {
+      timelineRef.current?.kill()
+      if (freshTimerRef.current) window.clearTimeout(freshTimerRef.current)
+    }
+  }, [])
+
   useLayoutEffect(() => {
     const site = rootRef.current?.querySelector('.agency-demo-site')
     if (site instanceof HTMLElement) {
@@ -505,8 +545,74 @@ export function AgencyShopperDemoClient() {
     return pointIn(frame, node)
   }
 
+  function clearSignalVisuals() {
+    timelineRef.current?.kill()
+    timelineRef.current = null
+    const path = beamPathRef.current
+    const glow = beamGlowRef.current
+    const dot = beamDotRef.current
+    const source = beamSourceRef.current
+    if (path) {
+      path.removeAttribute('d')
+      path.style.strokeDasharray = ''
+      path.style.strokeDashoffset = ''
+      path.style.opacity = ''
+    }
+    if (glow) {
+      glow.removeAttribute('d')
+      glow.style.strokeDasharray = ''
+      glow.style.strokeDashoffset = ''
+      glow.style.opacity = ''
+    }
+    if (dot) gsap.set(dot, { autoAlpha: 0 })
+    if (source) gsap.set(source, { autoAlpha: 0 })
+    setSignal(false)
+  }
+
+  function markFresh(kind: SignalKind) {
+    setFresh(kind)
+    if (freshTimerRef.current) window.clearTimeout(freshTimerRef.current)
+    freshTimerRef.current = window.setTimeout(() => {
+      setFresh((current) => (current === kind ? null : current))
+    }, 1500)
+  }
+
+  function revealMilestone(kind: SignalKind, vehicleForShow?: string | null) {
+    setShown((current) => ({ ...current, [kind]: true }))
+    if (kind === 'vehicle' || kind === 'availability') {
+      setShownVehicleId(vehicleForShow ?? observedVehicleId)
+    }
+    markFresh(kind)
+    if (kind === 'availability' && !prefersReducedMotion()) {
+      setPayoffPulse(true)
+      window.setTimeout(() => setPayoffPulse(false), 1400)
+    }
+  }
+
+  function flushShown() {
+    setShown({
+      research: reachedGuide,
+      inventory: reachedInventory,
+      vehicle: reachedVehicle,
+      availability: reachedAvailability,
+    })
+    setShownVehicleId(observedVehicleId)
+    setFresh(null)
+    clearSignalVisuals()
+    pendingSignalRef.current = null
+  }
+
   function queueSignal(kind: SignalKind, origin: EventTarget | null) {
+    if (pendingSignalRef.current) {
+      revealMilestone(pendingSignalRef.current.kind)
+    }
     pendingSignalRef.current = { kind, origin: captureOrigin(origin) }
+    if (prefersReducedMotion()) {
+      pendingSignalRef.current = null
+      revealMilestone(kind, kind === 'vehicle' || kind === 'availability' ? observedVehicleId : null)
+      return
+    }
+    setSignalNonce((value) => value + 1)
   }
 
   function siteNode() {
@@ -582,6 +688,7 @@ export function AgencyShopperDemoClient() {
     trackShopperDemoVehicle()
     trackShopperDemoCompleted()
     queueSignal('vehicle', origin ?? null)
+    if (prefersReducedMotion()) setShownVehicleId(id)
     pushEntry(
       { stage: 'vehicle', vehicleId: id },
       `Vehicle considered. ${vehicle.name}, stock ${vehicle.stock}.`,
@@ -598,10 +705,6 @@ export function AgencyShopperDemoClient() {
     )
     trackShopperDemoAvailability()
     queueSignal('availability', origin ?? null)
-    if (!prefersReducedMotion()) {
-      setPayoffPulse(true)
-      window.setTimeout(() => setPayoffPulse(false), 1400)
-    }
     window.requestAnimationFrame(() => {
       const site = siteNode()
       const card = rootRef.current?.querySelector('.agency-demo-availability-card')
@@ -621,6 +724,7 @@ export function AgencyShopperDemoClient() {
     restoreScrollRef.current = true
     indexRef.current -= 1
     syncHistoryUi()
+    flushShown()
     const entry = historyRef.current[indexRef.current]
     applyEntry(entry, 'back', `Returned to ${pageTitle(entry.stage, vehicles.find((item) => item.id === entry.vehicleId) ?? null)}.`)
   }
@@ -631,6 +735,7 @@ export function AgencyShopperDemoClient() {
     restoreScrollRef.current = true
     indexRef.current += 1
     syncHistoryUi()
+    flushShown()
     const entry = historyRef.current[indexRef.current]
     applyEntry(
       entry,
@@ -652,16 +757,20 @@ export function AgencyShopperDemoClient() {
     indexRef.current = 0
     restoreScrollRef.current = false
     pendingSignalRef.current = null
+    clearSignalVisuals()
     syncHistoryUi()
     setDirection('back')
     setStage('search')
     setVehicleId(null)
     setObservedVehicleId(null)
+    setShownVehicleId(null)
     setDiscoveryPath(null)
     setReachedGuide(false)
     setReachedInventory(false)
     setReachedVehicle(false)
     setReachedAvailability(false)
+    setShown({ research: false, inventory: false, vehicle: false, availability: false })
+    setFresh(null)
     setAvailabilityOpen(false)
     setAvailabilityVehicleId(null)
     setSortKey('price-asc')
@@ -708,34 +817,34 @@ export function AgencyShopperDemoClient() {
 
   function milestoneComplete(id: (typeof milestones)[number]['id']) {
     if (id === 'discovery') return true
-    if (id === 'research') return reachedGuide
-    if (id === 'inventory') return reachedInventory
-    if (id === 'vehicle') return reachedVehicle && observed !== null
-    return reachedAvailability && observed !== null
+    if (id === 'research') return shown.research
+    if (id === 'inventory') return shown.inventory
+    if (id === 'vehicle') return shown.vehicle && shownVehicle !== null
+    return shown.availability && shownVehicle !== null
   }
 
   function milestoneDetail(id: (typeof milestones)[number]['id']) {
     if (id === 'discovery') return 'AI answer and organic presence'
-    if (id === 'research' && reachedGuide) return `Winter SUV Guide · ${discoveryLabel(discoveryPath)}`
-    if (id === 'inventory' && reachedInventory) return 'AWD SUV inventory'
-    if (id === 'vehicle' && reachedVehicle && observed) {
-      return `${observed.name} · ${observed.stock}`
+    if (id === 'research' && shown.research) return `Winter SUV Guide · ${discoveryLabel(discoveryPath)}`
+    if (id === 'inventory' && shown.inventory) return 'AWD SUV inventory'
+    if (id === 'vehicle' && shown.vehicle && shownVehicle) {
+      return `${shownVehicle.name} · ${shownVehicle.stock}`
     }
-    if (id === 'availability' && reachedAvailability) return 'Interest recorded · not a lead'
+    if (id === 'availability' && shown.availability) return 'Interest recorded · not a lead'
     return null
   }
 
-  const insightHeadline = reachedAvailability
+  const insightHeadline = shown.availability
     ? 'From discovery to opportunity.'
-    : reachedVehicle
+    : shown.vehicle
       ? 'A stock number is now in play.'
-      : reachedInventory
+      : shown.inventory
         ? 'Research became shopping.'
-        : reachedGuide
+        : shown.research
           ? 'The research visit is now visible.'
           : 'Northline is in the answer.'
   const calloutCopy =
-    reachedAvailability
+    shown.availability
       ? 'Your dealership could understand this journey.'
       : stage === 'search'
         ? 'Your dealership could be here.'
@@ -755,6 +864,12 @@ export function AgencyShopperDemoClient() {
     if (!frame || !callout || !site) return
 
     const update = () => {
+      const frameRect = frame.getBoundingClientRect()
+      const overlay = frame.querySelector('.agency-demo-overlay')
+      if (overlay instanceof SVGSVGElement) {
+        overlay.setAttribute('viewBox', `0 0 ${frameRect.width} ${frameRect.height}`)
+      }
+
       const target =
         stage === 'search'
           ? (visibleInSite(site, site.querySelector('.agency-demo-aio-source'))
@@ -780,14 +895,9 @@ export function AgencyShopperDemoClient() {
         return
       }
 
-      const frameRect = frame.getBoundingClientRect()
       const targetRect = target.getBoundingClientRect()
       const stacked = window.matchMedia('(max-width: 979px)').matches
       const calloutRect = callout.getBoundingClientRect()
-      const overlay = frame.querySelector('.agency-demo-overlay')
-      if (overlay instanceof SVGSVGElement) {
-        overlay.setAttribute('viewBox', `0 0 ${frameRect.width} ${frameRect.height}`)
-      }
 
       if (stacked) {
         setCalloutBox({ top: 0, left: 0, visible: true })
@@ -820,67 +930,118 @@ export function AgencyShopperDemoClient() {
   useGSAP(
     () => {
       const pending = pendingSignalRef.current
-      if (!pending) return
+      if (!pending || signalNonce === 0) return
       pendingSignalRef.current = null
 
       const frame = frameRef.current
       const path = beamPathRef.current
+      const glow = beamGlowRef.current
       const dot = beamDotRef.current
+      const source = beamSourceRef.current
       const destination = rootRef.current?.querySelector(`[data-milestone="${pending.kind}"]`)
-      if (!frame || !path || !dot || !destination) return
+      if (!frame || !path || !glow || !dot || !source || !destination) {
+        revealMilestone(pending.kind, observedVehicleId)
+        return
+      }
 
       const start =
         pending.origin ??
         pointIn(frame, rootRef.current?.querySelector('.agency-demo-browser') ?? null)
-      const end = pointIn(frame, destination)
-      if (!start || !end) return
+      const end = markPoint(frame, destination)
+      if (!start || !end) {
+        revealMilestone(pending.kind, observedVehicleId)
+        return
+      }
 
-      const midX = (start.x + end.x) / 2
-      const d = `M ${start.x} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${end.x} ${end.y}`
-      path.setAttribute('d', d)
-      const length = path.getTotalLength()
-      path.style.strokeDasharray = `${length}`
-      path.style.strokeDashoffset = `${length}`
+      const tone = SIGNAL_TONES[pending.kind]
+      const stacked = window.matchMedia('(max-width: 979px)').matches
+      path.style.stroke = tone
+      glow.style.stroke = tone
+      dot.style.fill = tone
+      source.style.stroke = tone
+      path.style.opacity = '1'
+      glow.style.opacity = '0.42'
+
+      const finish = () => {
+        revealMilestone(pending.kind, observedVehicleId)
+        setSignal(false)
+      }
 
       if (prefersReducedMotion()) {
-        path.style.strokeDashoffset = '0'
-        gsap.set(dot, { autoAlpha: 0 })
-        setSignal(false)
+        finish()
         return
       }
 
       setSignal(true)
+      gsap.set(source, { autoAlpha: 1, attr: { cx: start.x, cy: start.y, r: 7 } })
+      timelineRef.current?.kill()
+
+      if (stacked) {
+        const tl = gsap.timeline({
+          onComplete: () => {
+            gsap.set(source, { autoAlpha: 0 })
+            finish()
+          },
+        })
+        timelineRef.current = tl
+        tl.to(source, { attr: { r: 16 }, duration: 0.28, ease: 'power2.out' }, 0)
+        tl.to(source, { autoAlpha: 0, duration: 0.22 }, 0.34)
+        return
+      }
+
+      const browser = rootRef.current?.querySelector('.agency-demo-browser')
+      const browserRect = browser instanceof HTMLElement ? browser.getBoundingClientRect() : null
+      const frameRect = frame.getBoundingClientRect()
+      const exitX = browserRect ? browserRect.right - frameRect.left : start.x
+      const exitY = start.y
+      const midX = exitX + (end.x - exitX) * 0.55
+      const d =
+        start.x < exitX - 8
+          ? `M ${start.x} ${start.y} L ${exitX} ${exitY} C ${midX} ${exitY}, ${midX} ${end.y}, ${end.x} ${end.y}`
+          : `M ${start.x} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${end.x} ${end.y}`
+      path.setAttribute('d', d)
+      glow.setAttribute('d', d)
+      const length = path.getTotalLength()
+      path.style.strokeDasharray = `${length}`
+      path.style.strokeDashoffset = `${length}`
+      glow.style.strokeDasharray = `${length}`
+      glow.style.strokeDashoffset = `${length}`
+
       const travel = { t: 0 }
       gsap.set(dot, { autoAlpha: 1, attr: { cx: start.x, cy: start.y } })
       const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
         onComplete: () => {
-          gsap.to(dot, { autoAlpha: 0, duration: 0.2 })
-          setSignal(false)
+          gsap.to([dot, source], { autoAlpha: 0, duration: 0.22 })
+          gsap.to([path, glow], { opacity: 0, duration: 0.28, delay: 0.08 })
+          finish()
         },
       })
-      tl.to(path, { strokeDashoffset: 0, duration: 0.72 }, 0)
+      timelineRef.current = tl
+      tl.to(source, { attr: { r: 15 }, duration: 0.26, ease: 'power2.out' }, 0)
+      tl.to(path, { strokeDashoffset: 0, duration: 0.92 }, 0.08)
+      tl.to(glow, { strokeDashoffset: 0, duration: 0.92 }, 0.08)
       tl.to(
         travel,
         {
           t: 1,
-          duration: 0.72,
+          duration: 0.92,
           onUpdate: () => {
             const point = path.getPointAtLength(length * travel.t)
             dot.setAttribute('cx', String(point.x))
             dot.setAttribute('cy', String(point.y))
           },
         },
-        0,
+        0.08,
       )
     },
-    { dependencies: [stage, reachedGuide, reachedInventory, reachedVehicle, reachedAvailability], scope: rootRef },
+    { dependencies: [signalNonce], scope: rootRef },
   )
 
   return (
     <div
       ref={rootRef}
-      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${reachedAvailability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}`}
+      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${shown.availability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}${fresh ? ' is-fresh' : ''}`}
       data-direction={direction}
       data-stage={stage}
       data-progress={completedCount}
@@ -904,8 +1065,10 @@ export function AgencyShopperDemoClient() {
       <div className="agency-demo-frame" ref={frameRef}>
         <svg className="agency-demo-overlay" aria-hidden="true" preserveAspectRatio="none">
           {calloutLine ? <path className="agency-demo-callout-line" d={calloutLine} /> : null}
+          <path ref={beamGlowRef} className="agency-demo-beam-glow" />
           <path ref={beamPathRef} className="agency-demo-beam-path" />
-          <circle ref={beamDotRef} className="agency-demo-beam-dot" r="4.5" />
+          <circle ref={beamSourceRef} className="agency-demo-beam-source" r="8" />
+          <circle ref={beamDotRef} className="agency-demo-beam-dot" r="6.5" />
         </svg>
 
         <div className="agency-demo-shopper">
@@ -1013,7 +1176,7 @@ export function AgencyShopperDemoClient() {
                         </span>
                         <button
                           type="button"
-                          className="agency-demo-aio-source"
+                          className="agency-demo-aio-source is-entry"
                           onClick={(event) => openGuide('ai', event.currentTarget)}
                         >
                           <img
@@ -1034,7 +1197,7 @@ export function AgencyShopperDemoClient() {
 
                   <button
                     type="button"
-                    className="agency-demo-serp"
+                    className="agency-demo-serp is-entry"
                     onClick={(event) => openGuide('organic', event.currentTarget)}
                   >
                     <span className="agency-demo-serp-source">
@@ -1109,7 +1272,7 @@ export function AgencyShopperDemoClient() {
                       </p>
                       <button
                         type="button"
-                        className="agency-demo-site-btn is-primary"
+                        className="agency-demo-site-btn is-primary is-lead"
                         onClick={(event) => openInventory(event.currentTarget)}
                       >
                         Shop Available AWD SUVs
@@ -1318,7 +1481,7 @@ export function AgencyShopperDemoClient() {
                           <div className="agency-demo-listing-action">
                             <button
                               type="button"
-                              className="agency-demo-site-btn is-primary"
+                              className="agency-demo-site-btn is-primary is-lead"
                               onClick={(event) => openVehicle(vehicle.id, event.currentTarget)}
                             >
                               View Vehicle
@@ -1377,7 +1540,7 @@ export function AgencyShopperDemoClient() {
                       </dl>
                       <button
                         type="button"
-                        className="agency-demo-site-btn is-convert"
+                        className="agency-demo-site-btn is-convert is-lead"
                         onClick={(event) => checkAvailability(event.currentTarget)}
                         disabled={availabilityOpen}
                       >
@@ -1433,13 +1596,13 @@ export function AgencyShopperDemoClient() {
           </div>
           <h3 id="demo-measure-heading">{insightHeadline}</h3>
 
-          {reachedVehicle && observed ? (
-            <figure className="agency-demo-observed">
-              <img src={observed.image} alt="" width={960} height={640} />
+          {shown.vehicle && shownVehicle ? (
+            <figure className={`agency-demo-observed${fresh === 'vehicle' ? ' is-fresh' : ''}`}>
+              <img src={shownVehicle.image} alt="" width={960} height={640} />
               <figcaption>
-                <strong>{observed.stock}</strong>
-                <span>{formatPrice(observed.price)}</span>
-                <em>{observed.name}</em>
+                <strong>{shownVehicle.stock}</strong>
+                <span>{formatPrice(shownVehicle.price)}</span>
+                <em>{shownVehicle.name}</em>
               </figcaption>
             </figure>
           ) : null}
@@ -1451,7 +1614,7 @@ export function AgencyShopperDemoClient() {
               return (
                 <li
                   key={milestone.id}
-                  className={complete ? (milestone.id === 'discovery' ? 'is-visible' : 'is-complete') : ''}
+                  className={`${complete ? (milestone.id === 'discovery' ? 'is-visible' : 'is-complete') : ''}${fresh === milestone.id ? ' is-fresh' : ''}`}
                   data-tone={milestone.id}
                   data-milestone={milestone.id}
                 >
@@ -1468,22 +1631,22 @@ export function AgencyShopperDemoClient() {
           </ol>
 
           <div className="agency-demo-payoff-slot">
-            {reachedAvailability && observed ? (
+            {shown.availability && shownVehicle ? (
               <div className="agency-demo-payoff">
                 <p>One shopper. One connected journey.</p>
                 <p>Can your reporting show you this?</p>
                 <p className="agency-demo-payoff-note">Availability interest, not a completed lead.</p>
                 <div className="agency-demo-payoff-actions">
-                  <a href="#opportunity-review" className="agency-btn" data-review-cta="journey">
+                  <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
                     Review My Dealership →
                   </a>
                 </div>
               </div>
-            ) : reachedVehicle && observed ? (
+            ) : shown.vehicle && shownVehicle ? (
               <div className="agency-demo-payoff">
                 <p>Can your reporting show you this?</p>
                 <div className="agency-demo-payoff-actions">
-                  <a href="#opportunity-review" className="agency-btn" data-review-cta="journey">
+                  <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
                     Review My Dealership →
                   </a>
                 </div>

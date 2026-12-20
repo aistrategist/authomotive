@@ -89,7 +89,7 @@
 .agency-demo-overlay {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 6;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -97,29 +97,51 @@
 }
 
 .agency-demo-callout-line,
-.agency-demo-beam-path {
+.agency-demo-beam-path,
+.agency-demo-beam-glow {
   fill: none;
   stroke-linecap: round;
 }
 
 .agency-demo-callout-line {
   stroke: #f47732;
-  stroke-width: 1.15;
+  stroke-width: 1.7;
+}
+
+.agency-demo-beam-glow {
+  stroke: #f47732;
+  stroke-width: 9;
+  opacity: 0;
 }
 
 .agency-demo-beam-path {
   stroke: #f47732;
-  stroke-width: 1.6;
+  stroke-width: 2.8;
   opacity: 0;
 }
 
-.agency-demo-stage.is-signaling .agency-demo-beam-path {
+.agency-demo-stage.is-signaling .agency-demo-beam-path,
+.agency-demo-stage.is-signaling .agency-demo-beam-glow {
   opacity: 1;
+}
+
+.agency-demo-stage.is-signaling .agency-demo-beam-glow {
+  opacity: 0.42;
+}
+
+.agency-demo-beam-dot,
+.agency-demo-beam-source {
+  opacity: 0;
 }
 
 .agency-demo-beam-dot {
   fill: #f47732;
-  opacity: 0;
+}
+
+.agency-demo-beam-source {
+  fill: none;
+  stroke: #f47732;
+  stroke-width: 2.2;
 }
 
 .agency-demo-aside {
@@ -471,6 +493,23 @@
 .agency-demo-aio-source:hover span,
 .agency-demo-aio-source:focus-visible span {
   text-decoration: underline;
+}
+
+.agency-demo-aio-source.is-entry,
+.agency-demo-serp.is-entry {
+  background: color-mix(in srgb, #f47732 7%, #fff);
+  box-shadow: inset 2px 0 0 #f47732;
+}
+
+.agency-demo-aio-source.is-entry {
+  padding: 0.38rem 0.42rem 0.4rem;
+  margin: 0.08rem -0.42rem 0;
+}
+
+.agency-demo-serp.is-entry {
+  padding: 0.5rem 0.5rem 0.42rem;
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
 }
 
 .agency-demo-serp {
@@ -953,6 +992,25 @@
   background: #ff8a4d;
 }
 
+.agency-demo-site-btn.is-lead {
+  min-height: 2.9rem;
+  padding: 0.68rem 1.2rem;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.agency-demo-guide-hero .agency-demo-site-btn.is-lead,
+.agency-demo-vdp-buy .agency-demo-site-btn.is-lead {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.agency-demo-listings .agency-demo-site-btn.is-lead {
+  min-width: 8.6rem;
+  justify-content: center;
+}
+
 .agency-demo-site-btn:disabled {
   cursor: default;
   opacity: 0.72;
@@ -1238,6 +1296,18 @@
   letter-spacing: -0.04em;
 }
 
+.agency-demo-observed.is-fresh {
+  grid-template-columns: 6.4rem minmax(0, 1fr);
+}
+
+.agency-demo-observed.is-fresh strong {
+  font-size: 1.7rem;
+}
+
+.agency-demo-observed.is-fresh span {
+  font-size: 1.22rem;
+}
+
 .agency-demo-observed span {
   margin-top: 0.08rem;
   color: #fff;
@@ -1348,6 +1418,23 @@
   color: #101416;
 }
 
+.agency-demo-journey li.is-fresh {
+  color: #fff;
+}
+
+.agency-demo-journey li.is-fresh strong {
+  font-size: 1.14rem;
+}
+
+.agency-demo-journey li.is-fresh .agency-demo-journey-mark {
+  transform: scale(1.32);
+  box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.agency-demo-stage.is-fresh .agency-demo-measure h3 {
+  letter-spacing: -0.055em;
+}
+
 .agency-demo-payoff-slot {
   margin-top: auto;
   padding-top: 1rem;
@@ -1382,6 +1469,14 @@
   margin-top: 0.85rem;
 }
 
+.agency-demo-review {
+  display: inline-flex;
+  width: 100%;
+  justify-content: center;
+  min-height: 2.85rem;
+  font-size: 0.98rem;
+}
+
 .agency-demo-disclosure {
   max-width: 42rem;
   margin: 0.95rem 0 0;
@@ -1402,11 +1497,11 @@
 
 .agency-demo-stage.is-complete .agency-demo-observed {
   margin-top: 0.7rem;
-  grid-template-columns: 3.8rem minmax(0, 1fr);
+  grid-template-columns: 4.6rem minmax(0, 1fr);
 }
 
 .agency-demo-stage.is-complete .agency-demo-observed strong {
-  font-size: 1.05rem;
+  font-size: 1.22rem;
 }
 
 .agency-demo-stage.is-complete .agency-demo-journey {
@@ -1569,11 +1664,29 @@
 
 @media (max-width: 430px) {
   .agency-demo-inner {
-    padding-top: 1.05rem;
+    padding-top: 0.72rem;
   }
 
   .agency-demo-intro h2 {
-    font-size: clamp(2rem, 9.2vw, 2.45rem);
+    font-size: clamp(1.82rem, 8.4vw, 2.2rem);
+  }
+
+  .agency-demo-lede {
+    margin-top: 0.32rem;
+    font-size: 0.92rem;
+  }
+
+  .agency-demo-stage {
+    margin-top: 0.62rem;
+  }
+
+  .agency-demo-aio h4 {
+    font-size: 0.96rem;
+  }
+
+  .agency-demo-aio-main > p {
+    font-size: 0.8rem;
+    line-height: 1.4;
   }
 
   .agency-demo-search-brand {
@@ -1693,6 +1806,13 @@
   .agency-demo-journey li::before,
   .agency-demo-callout {
     transition: none;
+  }
+
+  .agency-demo-beam-path,
+  .agency-demo-beam-glow,
+  .agency-demo-beam-dot,
+  .agency-demo-beam-source {
+    opacity: 0 !important;
   }
 
 }
