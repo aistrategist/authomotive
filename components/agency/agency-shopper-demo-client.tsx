@@ -13,10 +13,12 @@ import {
 type DemoStage = 'search' | 'guide' | 'inventory' | 'vehicle'
 type SortKey = 'price-asc' | 'price-desc' | 'stock'
 type Direction = 'forward' | 'back'
+type DiscoveryPath = 'ai' | 'organic'
 
 type HistoryEntry = {
   stage: DemoStage
   vehicleId: string | null
+  scrollTop: number
 }
 
 type Vehicle = {
@@ -32,6 +34,7 @@ type Vehicle = {
   seatingKey: 'three-row' | 'five-seat'
   features: string[]
   summary: string
+  distinction: string
 }
 
 const QUERY = 'Best family SUVs for Cleveland winters'
@@ -52,6 +55,7 @@ const vehicles: Vehicle[] = [
     features: ['Heated front seats', 'All-weather traction', 'Family cargo area'],
     summary:
       'A three-row AWD SUV for winter commuting, with cabin space for family trips and heated front seats.',
+    distinction: 'More passenger space and cargo room for family winter travel.',
   },
   {
     id: 'white-compact',
@@ -67,6 +71,7 @@ const vehicles: Vehicle[] = [
     features: ['Compact footprint', 'All-weather package', 'Higher seating position'],
     summary:
       'A compact AWD SUV for Cleveland winters, with a higher seating position and room for daily errands.',
+    distinction: 'A smaller footprint and higher seating position for daily winter driving.',
   },
 ]
 
@@ -98,6 +103,40 @@ const supportingResults = [
     domain: 'kbb.com',
     title: 'How all-wheel drive changes winter ownership costs',
     snippet: 'Shoppers often weigh traction, tires and long-term value before they visit a dealership lot.',
+  },
+  {
+    mark: 'C',
+    source: 'Cars.com',
+    domain: 'cars.com',
+    title: 'Family SUVs worth comparing before a winter test drive',
+    snippet: 'Local shoppers often narrow seating, cargo room and all-wheel drive before they check availability.',
+  },
+] as const
+
+const considerations = [
+  {
+    title: 'AWD capability',
+    copy: 'All-wheel drive helps the vehicle put power down when Cleveland streets are wet, slushy or only partly cleared.',
+  },
+  {
+    title: 'Winter traction',
+    copy: 'Tires and an all-weather package matter as much as the drivetrain once lake-effect snow reaches untreated side streets.',
+  },
+  {
+    title: 'Passenger space',
+    copy: 'A five-seat cabin can cover daily driving. Three-row seating is the clearer choice when the household regularly travels together.',
+  },
+  {
+    title: 'Cargo capacity',
+    copy: 'Winter gear, groceries and family trips all compete for cargo room. Compare the space you actually use, not just the brochure photo.',
+  },
+  {
+    title: 'Cold-weather comfort',
+    copy: 'Heated front seats and a cabin that warms quickly make early departures easier during a long Cleveland winter.',
+  },
+  {
+    title: 'Safety and convenience',
+    copy: 'A higher seating position, predictable controls and everyday visibility are practical advantages on dark winter mornings.',
   },
 ] as const
 
@@ -132,11 +171,24 @@ function pageAddress(stage: DemoStage, vehicle: Vehicle | null) {
   return SEARCH_ADDRESS
 }
 
+function discoveryLabel(path: DiscoveryPath | null) {
+  if (path === 'ai') return 'AI-assisted citation'
+  if (path === 'organic') return 'Organic search result'
+  return 'No discovery click yet'
+}
+
+function discoveryPhrase(path: DiscoveryPath | null) {
+  if (path === 'ai') return 'an AI-assisted citation'
+  if (path === 'organic') return 'an organic search result'
+  return 'search'
+}
+
 export function AgencyShopperDemoClient() {
   const [stage, setStage] = useState<DemoStage>('search')
   const [direction, setDirection] = useState<Direction>('forward')
   const [vehicleId, setVehicleId] = useState<string | null>(null)
   const [observedVehicleId, setObservedVehicleId] = useState<string | null>(null)
+  const [discoveryPath, setDiscoveryPath] = useState<DiscoveryPath | null>(null)
   const [reachedGuide, setReachedGuide] = useState(false)
   const [reachedInventory, setReachedInventory] = useState(false)
   const [reachedVehicle, setReachedVehicle] = useState(false)
@@ -147,6 +199,7 @@ export function AgencyShopperDemoClient() {
   const [awdOnly, setAwdOnly] = useState(true)
   const [threeRowOnly, setThreeRowOnly] = useState(false)
   const [signal, setSignal] = useState(false)
+  const [payoffPulse, setPayoffPulse] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(0)
   const [historyLength, setHistoryLength] = useState(1)
   const [announcement, setAnnouncement] = useState(
@@ -156,7 +209,8 @@ export function AgencyShopperDemoClient() {
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
   const viewedRef = useRef(false)
   const skipFocusRef = useRef(true)
-  const historyRef = useRef<HistoryEntry[]>([{ stage: 'search', vehicleId: null }])
+  const restoreScrollRef = useRef(false)
+  const historyRef = useRef<HistoryEntry[]>([{ stage: 'search', vehicleId: null, scrollTop: 0 }])
   const indexRef = useRef(0)
   const liveId = useId()
   const selected = vehicles.find((vehicle) => vehicle.id === vehicleId) ?? null
@@ -198,7 +252,11 @@ export function AgencyShopperDemoClient() {
 
   useLayoutEffect(() => {
     const site = rootRef.current?.querySelector('.agency-demo-site')
-    if (site instanceof HTMLElement) site.scrollTop = 0
+    if (site instanceof HTMLElement) {
+      const entry = historyRef.current[indexRef.current]
+      site.scrollTop = restoreScrollRef.current ? entry.scrollTop : 0
+    }
+    restoreScrollRef.current = false
     if (skipFocusRef.current) {
       skipFocusRef.current = false
       return
@@ -206,10 +264,32 @@ export function AgencyShopperDemoClient() {
     stageHeadingRef.current?.focus({ preventScroll: true })
   }, [stage, vehicleId, historyIndex])
 
+  function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
   function pulseSignal() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (prefersReducedMotion()) return
     setSignal(true)
     window.setTimeout(() => setSignal(false), 780)
+  }
+
+  function pulsePayoff() {
+    if (prefersReducedMotion()) return
+    setPayoffPulse(true)
+    window.setTimeout(() => setPayoffPulse(false), 1200)
+  }
+
+  function siteNode() {
+    const site = rootRef.current?.querySelector('.agency-demo-site')
+    return site instanceof HTMLElement ? site : null
+  }
+
+  function saveCurrentScroll() {
+    const site = siteNode()
+    const current = historyRef.current[indexRef.current]
+    if (!site || !current) return
+    historyRef.current[indexRef.current] = { ...current, scrollTop: site.scrollTop }
   }
 
   function syncHistoryUi() {
@@ -229,24 +309,32 @@ export function AgencyShopperDemoClient() {
     setAnnouncement(message)
   }
 
-  function pushEntry(entry: HistoryEntry, message: string) {
+  function pushEntry(entry: Omit<HistoryEntry, 'scrollTop'>, message: string) {
+    saveCurrentScroll()
     const trimmed = historyRef.current.slice(0, indexRef.current + 1)
     const last = trimmed[trimmed.length - 1]
     if (last && last.stage === entry.stage && last.vehicleId === entry.vehicleId) {
-      applyEntry(entry, 'forward', message)
+      applyEntry(last, 'forward', message)
       return
     }
-    historyRef.current = [...trimmed, entry]
+    restoreScrollRef.current = false
+    historyRef.current = [...trimmed, { ...entry, scrollTop: 0 }]
     indexRef.current = historyRef.current.length - 1
     syncHistoryUi()
-    applyEntry(entry, 'forward', message)
+    applyEntry(historyRef.current[indexRef.current], 'forward', message)
   }
 
-  function openGuide() {
+  function openGuide(path: DiscoveryPath) {
+    setDiscoveryPath(path)
     setReachedGuide(true)
     trackShopperDemoStarted()
     pulseSignal()
-    pushEntry({ stage: 'guide', vehicleId: null }, 'Research opened. Cleveland Winter SUV Guide.')
+    pushEntry(
+      { stage: 'guide', vehicleId: null },
+      path === 'ai'
+        ? 'Research opened from the AI Overview citation. Cleveland Winter SUV Guide.'
+        : 'Research opened from the organic search result. Cleveland Winter SUV Guide.',
+    )
   }
 
   function openInventory() {
@@ -281,10 +369,24 @@ export function AgencyShopperDemoClient() {
     )
     trackShopperDemoAvailability()
     pulseSignal()
+    pulsePayoff()
+    window.requestAnimationFrame(() => {
+      const site = siteNode()
+      const card = rootRef.current?.querySelector('.agency-demo-availability-card')
+      if (site && card instanceof HTMLElement) {
+        const siteRect = site.getBoundingClientRect()
+        const cardRect = card.getBoundingClientRect()
+        if (cardRect.bottom > siteRect.bottom - 8) {
+          site.scrollTop += cardRect.bottom - siteRect.bottom + 16
+        }
+      }
+    })
   }
 
   function goBack() {
     if (indexRef.current === 0) return
+    saveCurrentScroll()
+    restoreScrollRef.current = true
     indexRef.current -= 1
     syncHistoryUi()
     const entry = historyRef.current[indexRef.current]
@@ -293,6 +395,8 @@ export function AgencyShopperDemoClient() {
 
   function goForward() {
     if (indexRef.current >= historyRef.current.length - 1) return
+    saveCurrentScroll()
+    restoreScrollRef.current = true
     indexRef.current += 1
     syncHistoryUi()
     const entry = historyRef.current[indexRef.current]
@@ -304,19 +408,23 @@ export function AgencyShopperDemoClient() {
   }
 
   function reloadPage() {
-    const site = rootRef.current?.querySelector('.agency-demo-site')
-    if (site instanceof HTMLElement) site.scrollTop = 0
+    const site = siteNode()
+    if (site) site.scrollTop = 0
+    const current = historyRef.current[indexRef.current]
+    if (current) historyRef.current[indexRef.current] = { ...current, scrollTop: 0 }
     setAnnouncement(`Reloaded ${pageTitle(stage, selected)}.`)
   }
 
   function restart() {
-    historyRef.current = [{ stage: 'search', vehicleId: null }]
+    historyRef.current = [{ stage: 'search', vehicleId: null, scrollTop: 0 }]
     indexRef.current = 0
+    restoreScrollRef.current = false
     syncHistoryUi()
     setDirection('back')
     setStage('search')
     setVehicleId(null)
     setObservedVehicleId(null)
+    setDiscoveryPath(null)
     setReachedGuide(false)
     setReachedInventory(false)
     setReachedVehicle(false)
@@ -326,7 +434,10 @@ export function AgencyShopperDemoClient() {
     setSortKey('price-asc')
     setAwdOnly(true)
     setThreeRowOnly(false)
+    setPayoffPulse(false)
     setAnnouncement('Journey restarted. Search results are showing. No website activity yet.')
+    const site = siteNode()
+    if (site) site.scrollTop = 0
   }
 
   function toggleAwd() {
@@ -352,16 +463,6 @@ export function AgencyShopperDemoClient() {
     setAnnouncement(`Inventory sorted by ${label}.`)
   }
 
-  function eventDetail(id: (typeof events)[number]['id']) {
-    if (id === 'research' && reachedGuide) return 'Cleveland Winter SUV Guide'
-    if (id === 'inventory' && reachedInventory) return 'AWD SUV Inventory'
-    if (id === 'vehicle' && reachedVehicle && observed) return `${observed.name} · ${observed.stock}`
-    if (id === 'availability' && reachedAvailability && observed) {
-      return `${observed.name} · ${observed.stock}`
-    }
-    return events.find((event) => event.id === id)?.pending ?? ''
-  }
-
   function eventComplete(id: (typeof events)[number]['id']) {
     if (id === 'research') return reachedGuide
     if (id === 'inventory') return reachedInventory
@@ -380,32 +481,32 @@ export function AgencyShopperDemoClient() {
           ? 'researching'
           : 'unseen'
   const intentLabel = reachedAvailability
-    ? 'Acting'
+    ? 'Opportunity'
     : reachedVehicle
       ? 'Considering'
       : reachedInventory
         ? 'Shopping'
         : reachedGuide
           ? 'Researching'
-          : 'Unseen'
+          : 'Visible'
   const insightHeadline = reachedAvailability
-    ? 'The dealership can now see the journey.'
+    ? 'From discovery to opportunity. Connected.'
     : reachedVehicle
       ? 'A specific vehicle is now in consideration.'
       : reachedInventory
         ? 'The shopper moved from reading to shopping.'
         : reachedGuide
           ? 'A research visit just became visible.'
-          : 'The dealership sees nothing yet.'
+          : 'Search visibility is present. Website activity is not.'
   const insightBody = reachedAvailability && observed
-    ? `Five moments now connect: the winter search, the SUV guide, AWD inventory, stock #${observed.stock}, and an availability check. That last action is intent, not a completed lead.`
+    ? `Search visibility, ${discoveryPhrase(discoveryPath)}, research, inventory, stock #${observed.stock} and availability now connect. This is intent, not a completed lead.`
     : reachedVehicle && observed
       ? `Your Cleveland Winter SUV Guide brought this shopper to stock #${observed.stock}.`
       : reachedInventory
         ? 'Research created a path into AWD inventory. This is the moment most reporting loses the story.'
         : reachedGuide
-          ? 'This shopper is comparing family SUVs for Cleveland winters. The dealership can now see that research.'
-          : 'A search is happening. Until the shopper opens a dealership page, traditional reporting stays quiet.'
+          ? `This shopper entered through ${discoveryPhrase(discoveryPath)} and is comparing family SUVs for Cleveland winters.`
+          : 'Example AI and organic visibility can put Northline in front of this shopper. Until a dealership page opens, website reporting stays quiet.'
   const currentViewLabel =
     stage === 'search'
       ? 'Search results'
@@ -416,16 +517,26 @@ export function AgencyShopperDemoClient() {
           : selected
             ? `${selected.name} · ${selected.stock}`
             : 'Vehicle page'
+  const nextHint = reachedAvailability
+    ? 'The example journey is complete. Review the connected opportunity.'
+    : stage === 'search'
+      ? 'Open the Northline citation or organic result to follow this shopper.'
+      : stage === 'guide'
+        ? 'Shop available AWD SUVs to continue the journey.'
+        : stage === 'inventory'
+          ? 'Open a vehicle to continue the journey.'
+          : 'Check availability to complete the example.'
   const title = pageTitle(stage, selected)
   const address = pageAddress(stage, selected)
 
   return (
     <div
       ref={rootRef}
-      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${reachedAvailability ? ' is-complete' : ''}`}
+      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${reachedAvailability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}`}
       data-direction={direction}
       data-stage={stage}
       data-progress={completedCount}
+      data-intent={intentKey}
     >
       <div className="agency-demo-progress" aria-label="Journey progress">
         <p className="agency-demo-label">Interactive journey</p>
@@ -448,6 +559,10 @@ export function AgencyShopperDemoClient() {
         </button>
       </div>
 
+      <p className="agency-demo-example-note">
+        Example visibility, not a verified ranking. {nextHint}
+      </p>
+
       <div className="agency-demo-mobile-summary">
         <p>Dealership view</p>
         <ol>
@@ -457,7 +572,7 @@ export function AgencyShopperDemoClient() {
             </li>
           ))}
         </ol>
-        <p>{latestEvent ? latestEvent.title : 'No website activity yet'}</p>
+        <p>{latestEvent ? latestEvent.title : 'Search visible · no website activity yet'}</p>
       </div>
 
       <div className="agency-demo-frame">
@@ -500,7 +615,11 @@ export function AgencyShopperDemoClient() {
               </div>
             </div>
 
-            <div className="agency-demo-site">
+            <div
+              className="agency-demo-site"
+              tabIndex={0}
+              aria-label="Simulated website"
+            >
               {stage === 'search' ? (
                 <section className="agency-demo-search" aria-labelledby="demo-search-heading">
                   <div className="agency-demo-search-brand">
@@ -522,7 +641,31 @@ export function AgencyShopperDemoClient() {
                   <h3 ref={stageHeadingRef} tabIndex={-1} id="demo-search-heading">
                     Search results
                   </h3>
-                  <p className="agency-demo-search-count">Example results for this shopper question</p>
+
+                  <section className="agency-demo-aio" aria-labelledby="demo-aio-heading">
+                    <p className="agency-demo-aio-kicker">AI Overview</p>
+                    <h4 id="demo-aio-heading">What matters for a family SUV in a Cleveland winter</h4>
+                    <p>
+                      Shoppers usually compare all-wheel drive, winter traction, passenger space and
+                      cold-weather comfort before visiting a lot. Three-row seating helps family
+                      travel. A compact AWD SUV can be easier for daily driving.
+                    </p>
+                    <p className="agency-demo-aio-sources-label">Sources</p>
+                    <div className="agency-demo-aio-sources">
+                      <span>Edmunds</span>
+                      <span>Car and Driver</span>
+                      <button type="button" className="agency-demo-aio-source" onClick={() => openGuide('ai')}>
+                        <span className="agency-demo-monogram" aria-hidden="true">
+                          NM
+                        </span>
+                        <span>
+                          Northline Motors
+                          <small>Choosing the Right SUV for Cleveland Winters</small>
+                        </span>
+                      </button>
+                    </div>
+                  </section>
+
                   <article className="agency-demo-serp-quiet">
                     <p className="agency-demo-serp-source">
                       <span className="agency-demo-favicon" aria-hidden="true">
@@ -536,7 +679,7 @@ export function AgencyShopperDemoClient() {
                     <h4>{supportingResults[0].title}</h4>
                     <p>{supportingResults[0].snippet}</p>
                   </article>
-                  <button type="button" className="agency-demo-serp" onClick={openGuide}>
+                  <button type="button" className="agency-demo-serp" onClick={() => openGuide('organic')}>
                     <span className="agency-demo-serp-source">
                       <span className="agency-demo-monogram" aria-hidden="true">
                         NM
@@ -555,7 +698,6 @@ export function AgencyShopperDemoClient() {
                           Compare all-wheel-drive options, passenger space and winter-ready features
                           for your family&apos;s next SUV.
                         </span>
-                        <span className="agency-demo-serp-hint">Follow this shopper</span>
                       </span>
                       <img
                         src="/images/northline-family-suv.webp"
@@ -592,7 +734,7 @@ export function AgencyShopperDemoClient() {
                       <button type="button" onClick={openInventory}>
                         Inventory
                       </button>
-                      <span>Visit</span>
+                      <span>Cleveland</span>
                     </nav>
                   </header>
                   <div className="agency-demo-guide-hero">
@@ -609,33 +751,55 @@ export function AgencyShopperDemoClient() {
                       </h3>
                     </div>
                   </div>
-                  <p className="agency-demo-guide-kicker">Winter buying guide</p>
-                  <p className="agency-demo-guide-lede">
-                    Lake-effect snow and untreated side streets make all-wheel drive, passenger space
-                    and winter-ready features more useful than appearance packages.
-                  </p>
-                  <div className="agency-demo-compare">
-                    {vehicles.map((vehicle) => (
-                      <figure key={vehicle.id}>
-                        <img
-                          src={vehicle.image}
-                          alt={vehicle.alt}
-                          width={960}
-                          height={640}
-                        />
-                        <figcaption>
-                          <strong>{vehicle.name}</strong>
-                          <span>
-                            {vehicle.drivetrain} · {vehicle.seating}
-                          </span>
-                          <span>{formatPrice(vehicle.price)}</span>
-                        </figcaption>
-                      </figure>
-                    ))}
+                  <div className="agency-demo-guide-intro">
+                    <p className="agency-demo-guide-kicker">Winter buying guide</p>
+                    <p className="agency-demo-guide-lede">
+                      Lake-effect snow and untreated side streets make all-wheel drive, passenger
+                      space and winter-ready features more useful than appearance packages.
+                    </p>
+                    <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
+                      Shop Available AWD SUVs
+                    </button>
                   </div>
-                  <button type="button" className="agency-demo-site-btn" onClick={openInventory}>
-                    See matching AWD inventory →
-                  </button>
+                  <section className="agency-demo-consider" aria-labelledby="demo-consider-heading">
+                    <h4 id="demo-consider-heading">What to compare before you visit the lot</h4>
+                    <div className="agency-demo-consider-grid">
+                      {considerations.map((item) => (
+                        <article key={item.title}>
+                          <h5>{item.title}</h5>
+                          <p>{item.copy}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                  <section className="agency-demo-guide-compare" aria-labelledby="demo-compare-heading">
+                    <h4 id="demo-compare-heading">Two AWD options on the Northline lot</h4>
+                    <div className="agency-demo-compare">
+                      {vehicles.map((vehicle) => (
+                        <figure key={vehicle.id}>
+                          <img src={vehicle.image} alt={vehicle.alt} width={960} height={640} />
+                          <figcaption>
+                            <strong>{vehicle.name}</strong>
+                            <span>
+                              {vehicle.drivetrain} · {vehicle.seating}
+                            </span>
+                            <span>{formatPrice(vehicle.price)}</span>
+                            <span>{vehicle.distinction}</span>
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </section>
+                  <section className="agency-demo-guide-close">
+                    <h4>See the matching inventory</h4>
+                    <p>
+                      The AWD inventory lists the white compact SUV and silver family SUV with
+                      current example pricing, stock numbers and availability.
+                    </p>
+                    <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
+                      Shop Available AWD SUVs
+                    </button>
+                  </section>
                 </article>
               ) : null}
 
@@ -644,15 +808,15 @@ export function AgencyShopperDemoClient() {
                   <header className="agency-demo-dealer-bar">
                     <p className="agency-demo-site-name">Northline Motors</p>
                     <nav aria-label="Dealership">
-                      <button type="button" onClick={openGuide}>
+                      <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
                         Research
                       </button>
                       <span className="is-active">Inventory</span>
-                      <span>Visit</span>
+                      <span>Cleveland</span>
                     </nav>
                   </header>
                   <p className="agency-demo-crumb">
-                    <button type="button" onClick={openGuide}>
+                    <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
                       Research
                     </button>
                     <span> / Inventory / AWD SUVs</span>
@@ -665,6 +829,10 @@ export function AgencyShopperDemoClient() {
                       {visibleVehicles.length} matching vehicle{visibleVehicles.length === 1 ? '' : 's'}
                     </p>
                   </div>
+                  <p className="agency-demo-inventory-lede">
+                    These example listings match the winter guide: all-wheel drive, in stock, and
+                    ready for a closer look.
+                  </p>
                   <div className="agency-demo-filters">
                     <button
                       type="button"
@@ -712,17 +880,22 @@ export function AgencyShopperDemoClient() {
                             <p className="agency-demo-stock">Stock {vehicle.stock}</p>
                             <h4>{vehicle.name}</h4>
                             <p className="agency-demo-price">{formatPrice(vehicle.price)}</p>
-                            <p>
-                              {vehicle.drivetrain} · {vehicle.seating}
-                            </p>
-                            <p className="agency-demo-availability">{vehicle.availability}</p>
                             <button
                               type="button"
-                              className="agency-demo-site-btn"
+                              className="agency-demo-site-btn is-primary"
                               onClick={() => openVehicle(vehicle.id)}
                             >
                               View Vehicle
                             </button>
+                            <p>
+                              {vehicle.drivetrain} · {vehicle.seating}
+                            </p>
+                            <p className="agency-demo-availability">{vehicle.availability}</p>
+                            <ul className="agency-demo-listing-features">
+                              {vehicle.features.map((feature) => (
+                                <li key={feature}>{feature}</li>
+                              ))}
+                            </ul>
                           </div>
                         </li>
                       ))}
@@ -738,7 +911,7 @@ export function AgencyShopperDemoClient() {
                   <header className="agency-demo-dealer-bar">
                     <p className="agency-demo-site-name">Northline Motors</p>
                     <nav aria-label="Dealership">
-                      <button type="button" onClick={openGuide}>
+                      <button type="button" onClick={openGuide.bind(null, discoveryPath ?? 'organic')}>
                         Research
                       </button>
                       <button type="button" onClick={openInventory}>
@@ -782,12 +955,6 @@ export function AgencyShopperDemoClient() {
                           <dd>{selected.seating}</dd>
                         </div>
                       </dl>
-                      <ul className="agency-demo-features">
-                        {selected.features.map((feature) => (
-                          <li key={feature}>{feature}</li>
-                        ))}
-                      </ul>
-                      <p>{selected.summary}</p>
                       <button
                         type="button"
                         className="agency-demo-site-btn is-convert"
@@ -805,8 +972,29 @@ export function AgencyShopperDemoClient() {
                           <p>No personal information is collected. This is not a completed lead.</p>
                         </div>
                       ) : null}
+                      <ul className="agency-demo-features">
+                        {selected.features.map((feature) => (
+                          <li key={feature}>{feature}</li>
+                        ))}
+                      </ul>
+                      <p>{selected.summary}</p>
+                      <p>{selected.distinction}</p>
                     </div>
                   </div>
+                  <section className="agency-demo-vdp-more">
+                    <h4>Winter shopping notes</h4>
+                    <p>
+                      This example listing stays tied to the same stock number, price and equipment
+                      shown in inventory. {selected.distinction}
+                    </p>
+                    <p>
+                      Checking availability records interest in this vehicle. It does not create a
+                      lead or collect personal information.
+                    </p>
+                    <button type="button" className="agency-demo-site-btn" onClick={openInventory}>
+                      Back to AWD inventory
+                    </button>
+                  </section>
                 </article>
               ) : null}
             </div>
@@ -830,7 +1018,7 @@ export function AgencyShopperDemoClient() {
           <p className="agency-demo-insight-body">{insightBody}</p>
 
           <ol className="agency-demo-map" aria-label="Observed journey">
-            <li className={reachedGuide || stage === 'search' ? 'is-complete' : ''}>
+            <li className="is-complete">
               <span>00</span>
               <p>Search</p>
             </li>
@@ -844,9 +1032,24 @@ export function AgencyShopperDemoClient() {
 
           <div className="agency-demo-layers">
             <p className="is-complete">
-              <span>Discovery</span>
-              {QUERY}
+              <span>Search visibility</span>
+              Example AI answer and organic presence
             </p>
+            <p className="is-complete">
+              <span>Shopper query</span>
+              {QUERY} · Cleveland
+            </p>
+            {discoveryPath ? (
+              <p className="is-complete">
+                <span>Discovery pathway</span>
+                {discoveryLabel(discoveryPath)}
+              </p>
+            ) : (
+              <p>
+                <span>Discovery pathway</span>
+                No Northline click yet
+              </p>
+            )}
             {reachedGuide ? (
               <p className="is-complete">
                 <span>Research interest</span>
@@ -855,28 +1058,28 @@ export function AgencyShopperDemoClient() {
             ) : (
               <p>
                 <span>Research interest</span>
-                Not visible yet
+                Website visit has not started
               </p>
             )}
             {reachedInventory ? (
               <p className="is-complete">
-                <span>Shopping intent</span>
+                <span>Inventory engagement</span>
                 AWD SUV inventory
               </p>
             ) : reachedGuide ? (
               <p>
-                <span>Shopping intent</span>
+                <span>Inventory engagement</span>
                 Still in research
               </p>
             ) : null}
             {reachedVehicle && observed ? (
               <p className="is-complete">
-                <span>Vehicle preference</span>
-                {observed.name} · {observed.stock}
+                <span>Vehicle consideration</span>
+                {observed.name} · {observed.stock} · {formatPrice(observed.price)}
               </p>
             ) : reachedInventory ? (
               <p>
-                <span>Vehicle preference</span>
+                <span>Vehicle consideration</span>
                 No vehicle yet
               </p>
             ) : null}
@@ -906,7 +1109,7 @@ export function AgencyShopperDemoClient() {
           <div className="agency-demo-payoff-slot">
             {reachedAvailability && observed ? (
               <div className="agency-demo-payoff">
-                <p>Five moments. One connected opportunity.</p>
+                <p>Your shopper&apos;s journey is no longer a blind spot.</p>
                 <p className="agency-demo-payoff-question">
                   What if your reporting could show the whole journey?
                 </p>
@@ -938,7 +1141,8 @@ export function AgencyShopperDemoClient() {
               </div>
             ) : (
               <p className="agency-demo-measure-note">
-                Every shopper leaves signals. The useful ones appear here as the journey unfolds.
+                Search visibility can put the dealership in the answer. The useful story begins when
+                the shopper enters the website.
               </p>
             )}
           </div>

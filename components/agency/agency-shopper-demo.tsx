@@ -9,8 +9,8 @@ export function AgencyShopperDemo() {
           <div className="agency-demo-intro-row">
             <h2 id="shopper-demo-heading">See what happens between search and sale.</h2>
             <p className="agency-demo-lede">
-              Explore the journey from search to showroom. Watch the shopper move. Watch the
-              dealership learn.
+              Follow example AI and organic discovery into research, inventory and a measurable
+              availability opportunity.
             </p>
           </div>
         </div>
