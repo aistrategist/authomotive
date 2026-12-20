@@ -709,8 +709,8 @@
 .agency-demo {
   scroll-margin-top: 6rem;
   overflow-anchor: none;
-  background: var(--ag-carbon);
-  color: var(--ag-glacier);
+  background: #efe8dc;
+  color: #16191b;
 }
 
 /* Shopper demonstration styles live in agency-demo.css. */

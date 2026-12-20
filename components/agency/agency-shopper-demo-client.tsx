@@ -1,5 +1,7 @@
 'use client'
 
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   trackShopperDemoAvailability,
@@ -10,10 +12,13 @@ import {
   trackShopperDemoViewed,
 } from '@/lib/track-demo'
 
+gsap.registerPlugin(useGSAP)
+
 type DemoStage = 'search' | 'guide' | 'inventory' | 'vehicle'
 type SortKey = 'price-asc' | 'price-desc' | 'stock'
 type Direction = 'forward' | 'back'
 type DiscoveryPath = 'ai' | 'organic'
+type SignalKind = 'research' | 'inventory' | 'vehicle' | 'availability'
 
 type HistoryEntry = {
   stage: DemoStage
@@ -35,6 +40,13 @@ type Vehicle = {
   features: string[]
   summary: string
   distinction: string
+}
+
+type Point = { x: number; y: number }
+
+type PendingSignal = {
+  kind: SignalKind
+  origin: Point | null
 }
 
 const QUERY = 'Best family SUVs for Cleveland winters'
@@ -75,11 +87,12 @@ const vehicles: Vehicle[] = [
   },
 ]
 
-const events = [
-  { id: 'research', index: '01', title: 'Research opened', short: 'Research', pending: 'The guide has not been opened' },
-  { id: 'inventory', index: '02', title: 'Inventory entered', short: 'Inventory', pending: 'Still in research' },
-  { id: 'vehicle', index: '03', title: 'Vehicle considered', short: 'Vehicle', pending: 'No vehicle selected yet' },
-  { id: 'availability', index: '04', title: 'Availability checked', short: 'Availability', pending: 'No availability action yet' },
+const milestones = [
+  { id: 'discovery', label: 'Discovery' },
+  { id: 'research', label: 'Research' },
+  { id: 'inventory', label: 'Inventory' },
+  { id: 'vehicle', label: 'Vehicle' },
+  { id: 'availability', label: 'Availability' },
 ] as const
 
 const supportingResults = [
@@ -216,7 +229,7 @@ const faqs = [
     id: 'compare-northline',
     question: 'How can I compare available AWD SUVs at Northline Motors?',
     answer:
-      'Open the matching AWD inventory, compare seating, cargo needs and price, then view a vehicle for the stock number and availability. This example keeps the same two vehicles, prices and stock numbers from the guide through the listing.',
+      'Open the matching AWD inventory, compare seating, cargo needs and price, then view a vehicle for the stock number and availability.',
   },
 ] as const
 
@@ -267,39 +280,6 @@ function LockIcon() {
 }
 
 function TileIcon({ id }: { id: string }) {
-  if (id === 'discovery') {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="8.4" cy="8.4" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M12 12.1 16.4 16.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-    )
-  }
-  if (id === 'research') {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M5 4.2h7.4L15 6.8V15.8H5V4.2Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M7.2 9h5.6M7.2 11.6h4.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      </svg>
-    )
-  }
-  if (id === 'inventory') {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M3.4 8.2 10 4.4l6.6 3.8v7.2H3.4V8.2Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M8 15.4v-4.2h4v4.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      </svg>
-    )
-  }
-  if (id === 'vehicle') {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M3.6 12.2h12.8l-1.3-4.1H4.9L3.6 12.2Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="6.4" cy="13.6" r="1.3" fill="currentColor" />
-        <circle cx="13.6" cy="13.6" r="1.3" fill="currentColor" />
-      </svg>
-    )
-  }
   if (id === 'weather') {
     return (
       <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -341,16 +321,9 @@ function TileIcon({ id }: { id: string }) {
       </svg>
     )
   }
-  if (id === 'comfort') {
-    return (
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M10 3.6v3.2M10 13.2v3.2M3.6 10h3.2M13.2 10h3.2M5.4 5.4l2.2 2.2M12.4 12.4l2.2 2.2M14.6 5.4l-2.2 2.2M7.6 12.4l-2.2 2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      </svg>
-    )
-  }
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M4.2 10.2 8.1 14l7.7-8.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M10 3.6v3.2M10 13.2v3.2M3.6 10h3.2M13.2 10h3.2M5.4 5.4l2.2 2.2M12.4 12.4l2.2 2.2M14.6 5.4l-2.2 2.2M7.6 12.4l-2.2 2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   )
 }
@@ -370,15 +343,26 @@ function pageAddress(stage: DemoStage, vehicle: Vehicle | null) {
 }
 
 function discoveryLabel(path: DiscoveryPath | null) {
-  if (path === 'ai') return 'AI-assisted citation'
-  if (path === 'organic') return 'Organic search result'
-  return 'No discovery click yet'
+  if (path === 'ai') return 'AI citation'
+  if (path === 'organic') return 'Organic result'
+  return 'Search'
 }
 
-function discoveryPhrase(path: DiscoveryPath | null) {
-  if (path === 'ai') return 'an AI-assisted citation'
-  if (path === 'organic') return 'an organic search result'
-  return 'search'
+function pointIn(frame: HTMLElement, node: Element | null): Point | null {
+  if (!(node instanceof HTMLElement) && !(node instanceof SVGElement)) return null
+  const frameRect = frame.getBoundingClientRect()
+  const rect = node.getBoundingClientRect()
+  return {
+    x: rect.left - frameRect.left + rect.width / 2,
+    y: rect.top - frameRect.top + rect.height / 2,
+  }
+}
+
+function visibleInSite(site: HTMLElement, node: Element | null) {
+  if (!(node instanceof HTMLElement)) return false
+  const siteRect = site.getBoundingClientRect()
+  const rect = node.getBoundingClientRect()
+  return rect.bottom > siteRect.top + 12 && rect.top < siteRect.bottom - 12
 }
 
 function DealerMasthead({
@@ -388,7 +372,7 @@ function DealerMasthead({
 }: {
   active: 'research' | 'inventory' | 'vehicle'
   onResearch: () => void
-  onInventory: () => void
+  onInventory: (origin: HTMLElement) => void
 }) {
   return (
     <header className="agency-demo-dealer-bar">
@@ -407,7 +391,7 @@ function DealerMasthead({
         {active === 'inventory' ? (
           <span className="is-active">Inventory</span>
         ) : (
-          <button type="button" onClick={onInventory}>
+          <button type="button" onClick={(event) => onInventory(event.currentTarget)}>
             Inventory
           </button>
         )}
@@ -437,14 +421,25 @@ export function AgencyShopperDemoClient() {
   const [payoffPulse, setPayoffPulse] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(0)
   const [historyLength, setHistoryLength] = useState(1)
+  const [calloutBox, setCalloutBox] = useState<{ top: number; left: number; visible: boolean }>({
+    top: 0,
+    left: 0,
+    visible: false,
+  })
+  const [calloutLine, setCalloutLine] = useState('')
   const [announcement, setAnnouncement] = useState(
     'Search results for a Cleveland winter SUV question. The dealership has no website activity yet.',
   )
   const rootRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const calloutRef = useRef<HTMLDivElement>(null)
+  const beamPathRef = useRef<SVGPathElement>(null)
+  const beamDotRef = useRef<SVGCircleElement>(null)
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
   const viewedRef = useRef(false)
   const skipFocusRef = useRef(true)
   const restoreScrollRef = useRef(false)
+  const pendingSignalRef = useRef<PendingSignal | null>(null)
   const historyRef = useRef<HistoryEntry[]>([{ stage: 'search', vehicleId: null, scrollTop: 0 }])
   const indexRef = useRef(0)
   const liveId = useId()
@@ -504,16 +499,14 @@ export function AgencyShopperDemoClient() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }
 
-  function pulseSignal() {
-    if (prefersReducedMotion()) return
-    setSignal(true)
-    window.setTimeout(() => setSignal(false), 780)
+  function captureOrigin(node: EventTarget | null) {
+    const frame = frameRef.current
+    if (!frame || !(node instanceof Element)) return null
+    return pointIn(frame, node)
   }
 
-  function pulsePayoff() {
-    if (prefersReducedMotion()) return
-    setPayoffPulse(true)
-    window.setTimeout(() => setPayoffPulse(false), 1200)
+  function queueSignal(kind: SignalKind, origin: EventTarget | null) {
+    pendingSignalRef.current = { kind, origin: captureOrigin(origin) }
   }
 
   function siteNode() {
@@ -560,11 +553,11 @@ export function AgencyShopperDemoClient() {
     applyEntry(historyRef.current[indexRef.current], 'forward', message)
   }
 
-  function openGuide(path: DiscoveryPath) {
+  function openGuide(path: DiscoveryPath, origin?: EventTarget | null) {
     setDiscoveryPath(path)
     setReachedGuide(true)
     trackShopperDemoStarted()
-    pulseSignal()
+    queueSignal('research', origin ?? null)
     pushEntry(
       { stage: 'guide', vehicleId: null },
       path === 'ai'
@@ -573,14 +566,14 @@ export function AgencyShopperDemoClient() {
     )
   }
 
-  function openInventory() {
+  function openInventory(origin?: EventTarget | null) {
     setReachedInventory(true)
     trackShopperDemoInventory()
-    pulseSignal()
+    queueSignal('inventory', origin ?? null)
     pushEntry({ stage: 'inventory', vehicleId }, 'Inventory entered. AWD SUV Inventory.')
   }
 
-  function openVehicle(id: string) {
+  function openVehicle(id: string, origin?: EventTarget | null) {
     const vehicle = vehicles.find((item) => item.id === id)
     if (!vehicle) return
     setReachedInventory(true)
@@ -588,14 +581,14 @@ export function AgencyShopperDemoClient() {
     setObservedVehicleId(id)
     trackShopperDemoVehicle()
     trackShopperDemoCompleted()
-    pulseSignal()
+    queueSignal('vehicle', origin ?? null)
     pushEntry(
       { stage: 'vehicle', vehicleId: id },
       `Vehicle considered. ${vehicle.name}, stock ${vehicle.stock}.`,
     )
   }
 
-  function checkAvailability() {
+  function checkAvailability(origin?: EventTarget | null) {
     if (!selected) return
     setAvailabilityOpen(true)
     setAvailabilityVehicleId(selected.id)
@@ -604,8 +597,11 @@ export function AgencyShopperDemoClient() {
       `Availability checked for ${selected.name}, stock ${selected.stock}. This is not a completed lead.`,
     )
     trackShopperDemoAvailability()
-    pulseSignal()
-    pulsePayoff()
+    queueSignal('availability', origin ?? null)
+    if (!prefersReducedMotion()) {
+      setPayoffPulse(true)
+      window.setTimeout(() => setPayoffPulse(false), 1400)
+    }
     window.requestAnimationFrame(() => {
       const site = siteNode()
       const card = rootRef.current?.querySelector('.agency-demo-availability-card')
@@ -614,14 +610,6 @@ export function AgencyShopperDemoClient() {
         const cardRect = card.getBoundingClientRect()
         if (cardRect.bottom > siteRect.bottom - 8) {
           site.scrollTop += cardRect.bottom - siteRect.bottom + 16
-        }
-      }
-      const measure = rootRef.current?.querySelector('.agency-demo-measure')
-      if (measure instanceof HTMLElement && measure.scrollHeight > measure.clientHeight + 8) {
-        const payoff = measure.querySelector('.agency-demo-payoff')
-        if (payoff instanceof HTMLElement) {
-          const overflow = payoff.getBoundingClientRect().bottom - measure.getBoundingClientRect().bottom
-          if (overflow > 0) measure.scrollTop += overflow + 8
         }
       }
     })
@@ -663,6 +651,7 @@ export function AgencyShopperDemoClient() {
     historyRef.current = [{ stage: 'search', vehicleId: null, scrollTop: 0 }]
     indexRef.current = 0
     restoreScrollRef.current = false
+    pendingSignalRef.current = null
     syncHistoryUi()
     setDirection('back')
     setStage('search')
@@ -679,6 +668,7 @@ export function AgencyShopperDemoClient() {
     setAwdOnly(true)
     setThreeRowOnly(false)
     setOpenFaq(null)
+    setSignal(false)
     setPayoffPulse(false)
     setAnnouncement('Journey restarted. Search results are showing. No website activity yet.')
     const site = siteNode()
@@ -716,81 +706,176 @@ export function AgencyShopperDemoClient() {
     })
   }
 
-  function eventComplete(id: (typeof events)[number]['id']) {
+  function milestoneComplete(id: (typeof milestones)[number]['id']) {
+    if (id === 'discovery') return true
     if (id === 'research') return reachedGuide
     if (id === 'inventory') return reachedInventory
     if (id === 'vehicle') return reachedVehicle && observed !== null
     return reachedAvailability && observed !== null
   }
 
-  const latestEvent = [...events].reverse().find((event) => eventComplete(event.id))
-  const intentKey = reachedAvailability
-    ? 'acting'
-    : reachedVehicle
-      ? 'considering'
-      : reachedInventory
-        ? 'shopping'
-        : reachedGuide
-          ? 'researching'
-          : 'unseen'
-  const intentLabel = reachedAvailability
-    ? 'Opportunity'
-    : reachedVehicle
-      ? 'Considering'
-      : reachedInventory
-        ? 'Shopping'
-        : reachedGuide
-          ? 'Researching'
-          : 'Visible'
+  function milestoneDetail(id: (typeof milestones)[number]['id']) {
+    if (id === 'discovery') return 'AI answer and organic presence'
+    if (id === 'research' && reachedGuide) return `Winter SUV Guide · ${discoveryLabel(discoveryPath)}`
+    if (id === 'inventory' && reachedInventory) return 'AWD SUV inventory'
+    if (id === 'vehicle' && reachedVehicle && observed) {
+      return `${observed.name} · ${observed.stock}`
+    }
+    if (id === 'availability' && reachedAvailability) return 'Interest recorded · not a lead'
+    return null
+  }
+
   const insightHeadline = reachedAvailability
-    ? 'From a question to a stock number.'
+    ? 'From discovery to opportunity.'
     : reachedVehicle
       ? 'A stock number is now in play.'
       : reachedInventory
         ? 'Research became shopping.'
         : reachedGuide
           ? 'The research visit is now visible.'
-          : 'Visible in search. Silent on the site.'
-  const insightBody = reachedAvailability && observed
-    ? `Availability interest on stock #${observed.stock}. Not a completed lead.`
-    : reachedVehicle && observed
-      ? `${observed.name} · ${observed.stock}`
-      : reachedInventory
-        ? 'The shopper moved from the buying guide into AWD inventory.'
-        : reachedGuide
-          ? `Entered through ${discoveryPhrase(discoveryPath)}.`
-          : 'Example AI and organic presence. No website visit yet.'
-  const currentViewLabel =
-    stage === 'search'
-      ? 'Search results'
-      : stage === 'guide'
-        ? 'Winter SUV Guide'
-        : stage === 'inventory'
-          ? 'AWD SUV Inventory'
-          : selected
-            ? `${selected.name} · ${selected.stock}`
-            : 'Vehicle page'
-  const nextHint = reachedAvailability
-    ? 'The example journey is complete. Review the connected opportunity.'
-    : stage === 'search'
-      ? 'Open the Northline citation or organic result to follow this shopper.'
-      : stage === 'guide'
-        ? 'Shop available AWD SUVs to continue the journey.'
-        : stage === 'inventory'
-          ? 'Open a vehicle to continue the journey.'
-          : 'Check availability to complete the example.'
-  const callout = reachedAvailability
-    ? { kicker: 'Connect the action.', line: 'Your dealership could understand this journey.' }
-    : stage === 'search'
-      ? { kicker: 'Earn discovery.', line: 'Your dealership could be here.' }
-      : stage === 'guide'
-        ? { kicker: 'Answer the question.', line: 'Be part of the answer.' }
-        : stage === 'inventory'
-          ? { kicker: 'Turn research into shopping.', line: 'Matching inventory is the next step.' }
-          : { kicker: 'Make the interest specific.', line: 'A stock number is now in play.' }
+          : 'Northline is in the answer.'
+  const calloutCopy =
+    reachedAvailability
+      ? 'Your dealership could understand this journey.'
+      : stage === 'search'
+        ? 'Your dealership could be here.'
+        : stage === 'guide'
+          ? 'Answer the question.'
+          : stage === 'inventory'
+            ? 'Turn research into shopping.'
+            : 'Make the interest specific.'
   const title = pageTitle(stage, selected)
   const address = pageAddress(stage, selected)
   const researchPath = discoveryPath ?? 'organic'
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current
+    const callout = calloutRef.current
+    const site = siteNode()
+    if (!frame || !callout || !site) return
+
+    const update = () => {
+      const target =
+        stage === 'search'
+          ? (visibleInSite(site, site.querySelector('.agency-demo-aio-source'))
+              ? site.querySelector('.agency-demo-aio-source')
+              : visibleInSite(site, site.querySelector('.agency-demo-serp'))
+                ? site.querySelector('.agency-demo-serp')
+                : null)
+          : stage === 'guide'
+            ? site.querySelector('.agency-demo-guide-hero .agency-demo-site-btn')
+            : stage === 'inventory'
+              ? site.querySelector('.agency-demo-listing-action .agency-demo-site-btn')
+              : site.querySelector('.is-convert')
+
+      if (!target || (stage !== 'search' && !visibleInSite(site, target) && stage !== 'vehicle')) {
+        setCalloutBox((current) => ({ ...current, visible: false }))
+        setCalloutLine('')
+        return
+      }
+
+      if (stage !== 'search') {
+        setCalloutBox({ top: 0, left: 0, visible: true })
+        setCalloutLine('')
+        return
+      }
+
+      const frameRect = frame.getBoundingClientRect()
+      const targetRect = target.getBoundingClientRect()
+      const stacked = window.matchMedia('(max-width: 979px)').matches
+      const calloutRect = callout.getBoundingClientRect()
+      const overlay = frame.querySelector('.agency-demo-overlay')
+      if (overlay instanceof SVGSVGElement) {
+        overlay.setAttribute('viewBox', `0 0 ${frameRect.width} ${frameRect.height}`)
+      }
+
+      if (stacked) {
+        setCalloutBox({ top: 0, left: 0, visible: true })
+        setCalloutLine('')
+        return
+      }
+
+      setCalloutBox({ top: 0, left: 0, visible: true })
+      const startX = targetRect.right - frameRect.left
+      const startY = targetRect.top - frameRect.top + Math.min(targetRect.height / 2, 28)
+      const endX = calloutRect.left - frameRect.left
+      const endY = calloutRect.top - frameRect.top + calloutRect.height / 2
+      const midX = (startX + endX) / 2
+      setCalloutLine(`M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`)
+    }
+
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(frame)
+    observer.observe(site)
+    site.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      site.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [stage, vehicleId, historyIndex, reachedAvailability, calloutCopy, calloutBox.visible])
+
+  useGSAP(
+    () => {
+      const pending = pendingSignalRef.current
+      if (!pending) return
+      pendingSignalRef.current = null
+
+      const frame = frameRef.current
+      const path = beamPathRef.current
+      const dot = beamDotRef.current
+      const destination = rootRef.current?.querySelector(`[data-milestone="${pending.kind}"]`)
+      if (!frame || !path || !dot || !destination) return
+
+      const start =
+        pending.origin ??
+        pointIn(frame, rootRef.current?.querySelector('.agency-demo-browser') ?? null)
+      const end = pointIn(frame, destination)
+      if (!start || !end) return
+
+      const midX = (start.x + end.x) / 2
+      const d = `M ${start.x} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${end.x} ${end.y}`
+      path.setAttribute('d', d)
+      const length = path.getTotalLength()
+      path.style.strokeDasharray = `${length}`
+      path.style.strokeDashoffset = `${length}`
+
+      if (prefersReducedMotion()) {
+        path.style.strokeDashoffset = '0'
+        gsap.set(dot, { autoAlpha: 0 })
+        setSignal(false)
+        return
+      }
+
+      setSignal(true)
+      const travel = { t: 0 }
+      gsap.set(dot, { autoAlpha: 1, attr: { cx: start.x, cy: start.y } })
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.inOut' },
+        onComplete: () => {
+          gsap.to(dot, { autoAlpha: 0, duration: 0.2 })
+          setSignal(false)
+        },
+      })
+      tl.to(path, { strokeDashoffset: 0, duration: 0.72 }, 0)
+      tl.to(
+        travel,
+        {
+          t: 1,
+          duration: 0.72,
+          onUpdate: () => {
+            const point = path.getPointAtLength(length * travel.t)
+            dot.setAttribute('cx', String(point.x))
+            dot.setAttribute('cy', String(point.y))
+          },
+        },
+        0,
+      )
+    },
+    { dependencies: [stage, reachedGuide, reachedInventory, reachedVehicle, reachedAvailability], scope: rootRef },
+  )
 
   return (
     <div
@@ -799,55 +884,31 @@ export function AgencyShopperDemoClient() {
       data-direction={direction}
       data-stage={stage}
       data-progress={completedCount}
-      data-intent={intentKey}
       data-path={discoveryPath ?? 'none'}
     >
-      <div className="agency-demo-progress" aria-label="Current shopper stage">
-        <ol>
-          <li className={stage === 'search' ? 'is-current' : reachedGuide ? 'is-complete' : ''}>
-            Search
-          </li>
-          <li className={stage === 'guide' ? 'is-current' : reachedGuide ? 'is-complete' : ''}>
-            Research
-          </li>
-          <li className={stage === 'inventory' ? 'is-current' : reachedInventory ? 'is-complete' : ''}>
-            Inventory
-          </li>
-          <li className={stage === 'vehicle' ? 'is-current' : reachedVehicle ? 'is-complete' : ''}>
-            Vehicle
-          </li>
-        </ol>
+      <div className="agency-demo-toolbar">
+        <p>
+          {stage === 'search'
+            ? 'Search'
+            : stage === 'guide'
+              ? 'Research'
+              : stage === 'inventory'
+                ? 'Inventory'
+                : 'Vehicle'}
+        </p>
         <button type="button" className="agency-demo-restart" onClick={restart}>
           Restart journey
         </button>
       </div>
 
-      <p className="agency-demo-example-note">
-        Example visibility, not a verified ranking. {nextHint}
-      </p>
+      <div className="agency-demo-frame" ref={frameRef}>
+        <svg className="agency-demo-overlay" aria-hidden="true" preserveAspectRatio="none">
+          {calloutLine ? <path className="agency-demo-callout-line" d={calloutLine} /> : null}
+          <path ref={beamPathRef} className="agency-demo-beam-path" />
+          <circle ref={beamDotRef} className="agency-demo-beam-dot" r="4.5" />
+        </svg>
 
-      <div className="agency-demo-mobile-summary">
-        <p>Dealership view</p>
-        <ol>
-          {events.map((event) => (
-            <li key={event.id} className={eventComplete(event.id) ? 'is-complete' : ''}>
-              {event.index}
-            </li>
-          ))}
-        </ol>
-        <p>{latestEvent ? latestEvent.title : 'Search visible · no website activity yet'}</p>
-      </div>
-
-      <div className="agency-demo-frame">
         <div className="agency-demo-shopper">
-          <div className="agency-demo-callout" data-stage={reachedAvailability ? 'availability' : stage}>
-            <span className="agency-demo-callout-rule" aria-hidden="true" />
-            <p>
-              <span>{callout.kicker}</span>
-              {callout.line}
-            </p>
-          </div>
-
           <div className={`agency-demo-browser is-${stage}`}>
             <div className="agency-demo-browser-bar">
               <div className="agency-demo-browser-dots" aria-hidden="true">
@@ -892,11 +953,7 @@ export function AgencyShopperDemoClient() {
               </div>
             </div>
 
-            <div
-              className="agency-demo-site"
-              tabIndex={0}
-              aria-label="Simulated website"
-            >
+            <div className="agency-demo-site" tabIndex={0} aria-label="Simulated website">
               {stage === 'search' ? (
                 <section className="agency-demo-search" aria-labelledby="demo-search-heading">
                   <div className="agency-demo-search-brand">
@@ -954,7 +1011,11 @@ export function AgencyShopperDemoClient() {
                           <i>2</i>
                           Car and Driver
                         </span>
-                        <button type="button" className="agency-demo-aio-source" onClick={() => openGuide('ai')}>
+                        <button
+                          type="button"
+                          className="agency-demo-aio-source"
+                          onClick={(event) => openGuide('ai', event.currentTarget)}
+                        >
                           <img
                             src="/images/northline-family-suv.webp"
                             alt=""
@@ -971,7 +1032,11 @@ export function AgencyShopperDemoClient() {
                     </div>
                   </section>
 
-                  <button type="button" className="agency-demo-serp" onClick={() => openGuide('organic')}>
+                  <button
+                    type="button"
+                    className="agency-demo-serp"
+                    onClick={(event) => openGuide('organic', event.currentTarget)}
+                  >
                     <span className="agency-demo-serp-source">
                       <span className="agency-demo-monogram" aria-hidden="true">
                         NM
@@ -1028,7 +1093,7 @@ export function AgencyShopperDemoClient() {
                     <figure className="agency-demo-guide-hero-visual">
                       <img
                         src="/images/northline-family-suv.webp"
-                        alt="Silver family SUV on a winter city street."
+                        alt="Silver family SUV on a city street."
                         width={1600}
                         height={1067}
                       />
@@ -1042,7 +1107,11 @@ export function AgencyShopperDemoClient() {
                         A practical Northline guide for families comparing all-wheel drive, winter
                         tires, seating and the AWD SUVs on the lot.
                       </p>
-                      <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
+                      <button
+                        type="button"
+                        className="agency-demo-site-btn is-primary"
+                        onClick={(event) => openInventory(event.currentTarget)}
+                      >
                         Shop Available AWD SUVs
                       </button>
                     </div>
@@ -1077,7 +1146,11 @@ export function AgencyShopperDemoClient() {
                   <section className="agency-demo-guide-compare" aria-labelledby="demo-compare-heading">
                     <div className="agency-demo-section-head">
                       <h4 id="demo-compare-heading">Two AWD options on the Northline lot</h4>
-                      <button type="button" className="agency-demo-text-action" onClick={openInventory}>
+                      <button
+                        type="button"
+                        className="agency-demo-text-action"
+                        onClick={(event) => openInventory(event.currentTarget)}
+                      >
                         Shop Available AWD SUVs
                       </button>
                     </div>
@@ -1096,7 +1169,7 @@ export function AgencyShopperDemoClient() {
                             <button
                               type="button"
                               className="agency-demo-text-action"
-                              onClick={() => openVehicle(vehicle.id)}
+                              onClick={(event) => openVehicle(vehicle.id, event.currentTarget)}
                             >
                               View Vehicle
                             </button>
@@ -1137,7 +1210,7 @@ export function AgencyShopperDemoClient() {
                                 <button
                                   type="button"
                                   className="agency-demo-site-btn is-primary"
-                                  onClick={openInventory}
+                                  onClick={(event) => openInventory(event.currentTarget)}
                                 >
                                   Shop Available AWD SUVs
                                 </button>
@@ -1152,12 +1225,13 @@ export function AgencyShopperDemoClient() {
                     <div>
                       <p className="agency-demo-guide-kicker">Matching inventory</p>
                       <h4>See the AWD SUVs behind this guide</h4>
-                      <p>
-                        White compact SUV and silver family SUV, with example pricing, stock numbers
-                        and availability.
-                      </p>
+                      <p>Compare the compact AWD SUV and the three-row AWD SUV now on the lot.</p>
                     </div>
-                    <button type="button" className="agency-demo-site-btn is-primary" onClick={openInventory}>
+                    <button
+                      type="button"
+                      className="agency-demo-site-btn is-primary"
+                      onClick={(event) => openInventory(event.currentTarget)}
+                    >
                       Shop Available AWD SUVs
                     </button>
                   </section>
@@ -1245,7 +1319,7 @@ export function AgencyShopperDemoClient() {
                             <button
                               type="button"
                               className="agency-demo-site-btn is-primary"
-                              onClick={() => openVehicle(vehicle.id)}
+                              onClick={(event) => openVehicle(vehicle.id, event.currentTarget)}
                             >
                               View Vehicle
                             </button>
@@ -1267,7 +1341,7 @@ export function AgencyShopperDemoClient() {
                     onInventory={openInventory}
                   />
                   <p className="agency-demo-crumb">
-                    <button type="button" onClick={openInventory}>
+                    <button type="button" onClick={(event) => openInventory(event.currentTarget)}>
                       Inventory
                     </button>
                     <span>
@@ -1304,7 +1378,7 @@ export function AgencyShopperDemoClient() {
                       <button
                         type="button"
                         className="agency-demo-site-btn is-convert"
-                        onClick={checkAvailability}
+                        onClick={(event) => checkAvailability(event.currentTarget)}
                         disabled={availabilityOpen}
                       >
                         {availabilityOpen ? 'Availability requested' : 'Check Availability'}
@@ -1329,11 +1403,11 @@ export function AgencyShopperDemoClient() {
                     </ul>
                     <p>{selected.summary}</p>
                     <p>{selected.distinction}</p>
-                    <p>
-                      Checking availability records interest in this vehicle. It does not create a
-                      lead or collect personal information.
-                    </p>
-                    <button type="button" className="agency-demo-site-btn" onClick={openInventory}>
+                    <button
+                      type="button"
+                      className="agency-demo-site-btn"
+                      onClick={(event) => openInventory(event.currentTarget)}
+                    >
                       Back to AWD inventory
                     </button>
                   </section>
@@ -1343,134 +1417,87 @@ export function AgencyShopperDemoClient() {
           </div>
         </div>
 
-        <div className="agency-demo-bridge" aria-hidden="true">
-          <span className="agency-demo-signal" />
+        <div className="agency-demo-aside">
+        <div
+          ref={calloutRef}
+          className={`agency-demo-callout${calloutBox.visible ? ' is-visible' : ''}`}
+        >
+          <p>{calloutCopy}</p>
         </div>
-
         <aside
           className="agency-demo-measure"
           aria-labelledby="demo-measure-heading"
-          data-intent={intentKey}
         >
           <div className="agency-demo-measure-head">
             <p className="agency-demo-measure-kicker">Dealership intelligence</p>
-            <p className="agency-demo-intent">{intentLabel}</p>
           </div>
           <h3 id="demo-measure-heading">{insightHeadline}</h3>
-          <p className="agency-demo-insight-body">{insightBody}</p>
 
           {reachedVehicle && observed ? (
             <figure className="agency-demo-observed">
               <img src={observed.image} alt="" width={960} height={640} />
               <figcaption>
-                <strong>{observed.name}</strong>
-                <span>
-                  {observed.stock} · {formatPrice(observed.price)}
-                </span>
+                <strong>{observed.stock}</strong>
+                <span>{formatPrice(observed.price)}</span>
+                <em>{observed.name}</em>
               </figcaption>
             </figure>
           ) : null}
 
           <ol className="agency-demo-journey" aria-label="Observed journey">
-            <li className="is-visible" data-tone="discovery">
-              <span className="agency-demo-journey-mark" aria-hidden="true">
-                <TileIcon id="discovery" />
-              </span>
-              <div>
-                <p>Search visibility</p>
-                <strong>AI answer and organic presence</strong>
-                <span>Example visibility · no website visit implied</span>
-              </div>
-            </li>
-            <li className={reachedGuide ? 'is-complete' : ''} data-tone="research">
-              <span className="agency-demo-journey-mark" aria-hidden="true">
-                {reachedGuide ? <CheckIcon /> : '01'}
-              </span>
-              <div>
-                <p>Research engagement</p>
-                <strong>{reachedGuide ? 'Winter SUV Guide' : 'Waiting for a website visit'}</strong>
-                <span>{reachedGuide ? discoveryLabel(discoveryPath) : 'Discovery pathway not selected'}</span>
-              </div>
-            </li>
-            <li className={reachedInventory ? 'is-complete' : ''} data-tone="inventory">
-              <span className="agency-demo-journey-mark" aria-hidden="true">
-                {reachedInventory ? <CheckIcon /> : '02'}
-              </span>
-              <div>
-                <p>Inventory engagement</p>
-                <strong>{reachedInventory ? 'AWD SUV inventory' : 'Still in research'}</strong>
-                <span>{reachedInventory ? 'Research led to shopping' : 'Inventory not opened yet'}</span>
-              </div>
-            </li>
-            <li className={reachedVehicle && observed ? 'is-complete' : ''} data-tone="vehicle">
-              <span className="agency-demo-journey-mark" aria-hidden="true">
-                {reachedVehicle && observed ? <CheckIcon /> : '03'}
-              </span>
-              <div>
-                <p>Vehicle consideration</p>
-                <strong>{reachedVehicle && observed ? observed.name : 'No vehicle selected'}</strong>
-                <span>
-                  {reachedVehicle && observed
-                    ? `${observed.stock} · ${formatPrice(observed.price)}`
-                    : 'Open a listing to capture consideration'}
-                </span>
-              </div>
-            </li>
-            <li className={reachedAvailability ? 'is-complete' : ''} data-tone="availability">
-              <span className="agency-demo-journey-mark" aria-hidden="true">
-                {reachedAvailability ? <CheckIcon /> : '04'}
-              </span>
-              <div>
-                <p>Availability interest</p>
-                <strong>{reachedAvailability ? 'Checked · not a lead' : 'No availability action yet'}</strong>
-                <span>
-                  {reachedAvailability
-                    ? 'Interest recorded. No personal information collected.'
-                    : 'Completes only after Check Availability'}
-                </span>
-              </div>
-            </li>
+            {milestones.map((milestone) => {
+              const complete = milestoneComplete(milestone.id)
+              const detail = milestoneDetail(milestone.id)
+              return (
+                <li
+                  key={milestone.id}
+                  className={complete ? (milestone.id === 'discovery' ? 'is-visible' : 'is-complete') : ''}
+                  data-tone={milestone.id}
+                  data-milestone={milestone.id}
+                >
+                  <span className="agency-demo-journey-mark" aria-hidden="true">
+                    {complete && milestone.id !== 'discovery' ? <CheckIcon /> : null}
+                  </span>
+                  <div>
+                    <strong>{milestone.label}</strong>
+                    {detail ? <span>{detail}</span> : null}
+                  </div>
+                </li>
+              )
+            })}
           </ol>
-
-          <div className="agency-demo-now">
-            <p>Shopper is viewing</p>
-            <p>{currentViewLabel}</p>
-          </div>
 
           <div className="agency-demo-payoff-slot">
             {reachedAvailability && observed ? (
               <div className="agency-demo-payoff">
-                <p>From a question to a stock number.</p>
-                <p>Your dealership could understand this journey.</p>
+                <p>One shopper. One connected journey.</p>
+                <p>Can your reporting show you this?</p>
+                <p className="agency-demo-payoff-note">Availability interest, not a completed lead.</p>
                 <div className="agency-demo-payoff-actions">
                   <a href="#opportunity-review" className="agency-btn" data-review-cta="journey">
                     Review My Dealership →
-                  </a>
-                  <a href="/seo-services#authority-experiences" className="agency-demo-text-link">
-                    Explore How It Works →
                   </a>
                 </div>
               </div>
             ) : reachedVehicle && observed ? (
               <div className="agency-demo-payoff">
-                <p>Can your current reporting show you that?</p>
+                <p>Can your reporting show you this?</p>
                 <div className="agency-demo-payoff-actions">
                   <a href="#opportunity-review" className="agency-btn" data-review-cta="journey">
                     Review My Dealership →
                   </a>
-                  <a href="/seo-services#authority-experiences" className="agency-demo-text-link">
-                    Explore How It Works →
-                  </a>
                 </div>
               </div>
-            ) : (
-              <p className="agency-demo-measure-note">
-                Search can put the dealership in the answer. The useful story begins on the website.
-              </p>
-            )}
+            ) : null}
           </div>
         </aside>
+        </div>
       </div>
+
+      <p className="agency-demo-disclosure">
+        Interactive demonstration featuring a fictional dealership, simulated search visibility and
+        shopper activity. No actual dealership leads or performance results are represented.
+      </p>
 
       <p id={liveId} className="sr-only" aria-live="polite">
         {announcement}
