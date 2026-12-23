@@ -1571,7 +1571,7 @@
 }
 
 .agency-demo-stage.is-fresh .agency-demo-measure h3 {
-  animation: agency-demo-headline-rise 0.36s ease both;
+  animation: none;
 }
 
 .agency-demo-proof {
@@ -2110,7 +2110,6 @@
   .agency-demo-inventory,
   .agency-demo-vdp,
   .agency-demo-payoff,
-  .agency-demo-measure h3,
   .agency-demo-browser-address {
     animation: agency-demo-enter-forward 0.22s ease;
   }
@@ -3583,6 +3582,10 @@
     animation: none;
     display: none;
   }
+
+  .agency-demo-swap-out {
+    display: none;
+  }
 }
 
 /* Carbon Edition 03 */
@@ -3669,7 +3672,7 @@
 }
 
 .agency-demo-stage.is-fresh .agency-demo-chapter {
-  animation: agency-demo-headline-rise 0.36s ease both;
+  animation: none;
 }
 
 .agency-demo-tools {
@@ -4291,7 +4294,51 @@
   width: 31px;
   height: 35px;
   pointer-events: none;
+  transform-origin: 3px 2px;
   filter: drop-shadow(1px 2px 3px #0006);
+}
+
+.agency-demo-pointer svg {
+  display: block;
+  width: 31px;
+  height: 35px;
+}
+
+.agency-demo-pointer.is-click {
+  filter: drop-shadow(1px 1px 2px #0008);
+}
+
+.agency-demo-swap {
+  position: relative;
+  display: block;
+}
+
+.agency-demo-swap-in,
+.agency-demo-swap-out {
+  display: block;
+}
+
+.agency-demo-swap-out {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.agency-demo-chapter .agency-demo-swap,
+.agency-demo-chapter .agency-demo-swap-in,
+.agency-demo-chapter .agency-demo-swap-out {
+  display: inline;
+}
+
+.agency-demo-chapter .agency-demo-swap-out {
+  inset: 0;
+  width: auto;
+}
+
+.agency-demo-measure h3 .agency-demo-swap,
+.agency-demo-recap h3 .agency-demo-swap {
+  display: block;
 }
 
 .agency-demo-stage.is-paused .agency-demo-recap > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model),

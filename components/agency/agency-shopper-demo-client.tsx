@@ -2,7 +2,7 @@
 
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   considerations,
   faqs,
@@ -406,6 +406,113 @@ function visibleInSite(site: HTMLElement, node: Element | null) {
   return rect.bottom > siteRect.top + 12 && rect.top < siteRect.bottom - 12
 }
 
+const POINTER_TIP = { x: 3, y: 2 }
+
+function tipFromTarget(frame: HTMLElement, target: Element): Point {
+  const frameRect = frame.getBoundingClientRect()
+  const rect = target.getBoundingClientRect()
+  const insetX = Math.min(16, Math.max(8, rect.width * 0.12))
+  const insetY = Math.min(12, Math.max(6, rect.height * 0.22))
+  const x = Math.min(rect.right - insetX, Math.max(rect.left + insetX, rect.left + rect.width * 0.78))
+  const y = Math.min(rect.bottom - insetY, Math.max(rect.top + insetY, rect.top + rect.height * 0.42))
+  return {
+    x: x - frameRect.left,
+    y: y - frameRect.top,
+  }
+}
+
+function pointerBoxFromTip(tip: Point) {
+  return {
+    left: tip.x - POINTER_TIP.x,
+    top: tip.y - POINTER_TIP.y,
+  }
+}
+
+function prefersReducedMotionNow() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function SwapCopy({
+  watch,
+  children,
+  className,
+  delay = 0,
+  duration = 0.32,
+  as: Tag = 'span',
+}: {
+  watch: string
+  children: ReactNode
+  className?: string
+  delay?: number
+  duration?: number
+  as?: 'span' | 'p' | 'strong'
+}) {
+  const incomingRef = useRef<HTMLElement>(null)
+  const outgoingRef = useRef<HTMLElement>(null)
+  const wrapRef = useRef<HTMLElement>(null)
+  const watchRef = useRef(watch)
+  const childRef = useRef(children)
+  const [outgoing, setOutgoing] = useState<ReactNode>(null)
+
+  if (watch === watchRef.current) {
+    childRef.current = children
+  }
+
+  useLayoutEffect(() => {
+    if (watch === watchRef.current) return
+    const previous = childRef.current
+    watchRef.current = watch
+    childRef.current = children
+    if (prefersReducedMotionNow()) {
+      setOutgoing(null)
+      return
+    }
+    const wrap = wrapRef.current
+    if (wrap) wrap.style.minHeight = `${wrap.getBoundingClientRect().height}px`
+    setOutgoing(previous)
+  }, [children, watch])
+
+  useGSAP(
+    () => {
+      if (outgoing == null) return
+      const incoming = incomingRef.current
+      const leaving = outgoingRef.current
+      const wrap = wrapRef.current
+      if (!incoming || !leaving) {
+        setOutgoing(null)
+        return
+      }
+      gsap.set(leaving, { autoAlpha: 1, y: 0 })
+      gsap.set(incoming, { autoAlpha: 0, y: 6 })
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (wrap) wrap.style.minHeight = ''
+          setOutgoing(null)
+        },
+      })
+      tl.to(leaving, { autoAlpha: 0, y: -3, duration: 0.16, ease: 'power1.out' }, 0)
+      tl.to(incoming, { autoAlpha: 1, y: 0, duration, delay, ease: 'power2.out' }, 0)
+      return () => {
+        tl.kill()
+      }
+    },
+    { dependencies: [outgoing, delay, duration] },
+  )
+
+  return (
+    <Tag ref={wrapRef as never} className={`agency-demo-swap${className ? ` ${className}` : ''}`}>
+      {outgoing != null ? (
+        <span ref={outgoingRef as never} className="agency-demo-swap-out" aria-hidden="true">
+          {outgoing}
+        </span>
+      ) : null}
+      <span ref={incomingRef as never} className="agency-demo-swap-in">
+        {children}
+      </span>
+    </Tag>
+  )
+}
+
 function DealerMasthead({
   active,
   onResearch,
@@ -507,7 +614,11 @@ export function AgencyShopperDemoClient() {
   const beamGlowRef = useRef<SVGPathElement>(null)
   const beamDotRef = useRef<SVGCircleElement>(null)
   const beamSourceRef = useRef<SVGCircleElement>(null)
+  const pointerRef = useRef<HTMLSpanElement>(null)
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
+  const pointerTweenRef = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null)
+  const tourClickDelayRef = useRef<gsap.core.Tween | null>(null)
+  const tourTipRef = useRef<Point | null>(null)
   const freshTimerRef = useRef<number | null>(null)
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
   const viewedRef = useRef(false)
@@ -776,12 +887,15 @@ export function AgencyShopperDemoClient() {
       pointerEvent.detail === 0 ||
       typeof pointerEvent.clientX !== 'number' ||
       typeof pointerEvent.clientY !== 'number'
-    const point = keyboard
-      ? {
-          x: rect.left - frameRect.left + rect.width / 2,
-          y: rect.top - frameRect.top + rect.height / 2,
-        }
-      : pointFromClient(frame, pointerEvent.clientX as number, pointerEvent.clientY as number)
+    const point =
+      initiatorRef.current === 'tour' && tourActingRef.current
+        ? tipFromTarget(frame, element)
+        : keyboard
+          ? {
+              x: rect.left - frameRect.left + rect.width / 2,
+              y: rect.top - frameRect.top + rect.height / 2,
+            }
+          : pointFromClient(frame, pointerEvent.clientX as number, pointerEvent.clientY as number)
 
     return {
       point,
@@ -857,6 +971,8 @@ export function AgencyShopperDemoClient() {
     if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current)
     if (tourPreviewTimerRef.current) window.clearTimeout(tourPreviewTimerRef.current)
     if (tourRevealTimerRef.current) window.clearTimeout(tourRevealTimerRef.current)
+    tourClickDelayRef.current?.kill()
+    tourClickDelayRef.current = null
     tourTimerRef.current = null
     tourPreviewTimerRef.current = null
     tourRevealTimerRef.current = null
@@ -893,6 +1009,8 @@ export function AgencyShopperDemoClient() {
 
   function stopTour() {
     clearTourTimer()
+    pointerTweenRef.current?.kill()
+    pointerTweenRef.current = null
     // A manual takeover can end a paused tour while its report is still entering.
     if (tourModeRef.current === 'pause') {
       recapDelayRef.current?.resume()
@@ -901,6 +1019,7 @@ export function AgencyShopperDemoClient() {
     tourRemainRef.current = 0
     setTourCue(null)
     setTourCueBox(null)
+    tourTipRef.current = null
     setTourMode('idle')
     tourModeRef.current = 'idle'
     initiatorRef.current = 'manual'
@@ -1368,7 +1487,7 @@ export function AgencyShopperDemoClient() {
     return rootRef.current?.querySelector(`[data-tour="${action}"]`) ?? null
   }
 
-  function previewTourTarget(action: TourAction) {
+  function previewTourTarget(action: TourAction, approach = true) {
     const site = siteNode()
     const target = tourTarget(action)
     if (!(target instanceof HTMLElement) || !site) return
@@ -1379,14 +1498,42 @@ export function AgencyShopperDemoClient() {
     }
     setTourCue(action)
     const frame = frameRef.current
-    if (frame) {
-      const frameRect = frame.getBoundingClientRect()
-      const rect = target.getBoundingClientRect()
-      setTourCueBox({
-        top: rect.top - frameRect.top + rect.height * 0.42,
-        left: rect.left - frameRect.left + rect.width * 0.78,
-      })
+    if (!frame) return
+    const tip = tipFromTarget(frame, target)
+    tourTipRef.current = tip
+    setTourCueBox(pointerBoxFromTip(tip))
+    if (!approach || prefersReducedMotion()) return
+    window.requestAnimationFrame(() => {
+      const pointer = pointerRef.current
+      if (!pointer || tourModeRef.current !== 'run') return
+      pointerTweenRef.current?.kill()
+      pointerTweenRef.current = gsap.fromTo(
+        pointer,
+        { x: -20, y: -16, autoAlpha: 0, scale: 1 },
+        { x: 0, y: 0, autoAlpha: 1, scale: 1, duration: 0.42, ease: 'power2.out' },
+      )
+    })
+  }
+
+  function fadeTourPointer() {
+    const pointer = pointerRef.current
+    const hide = () => {
+      setTourCue(null)
+      setTourCueBox(null)
+      tourTipRef.current = null
     }
+    if (!pointer || prefersReducedMotion()) {
+      hide()
+      return
+    }
+    pointerTweenRef.current?.kill()
+    pointerTweenRef.current = gsap.to(pointer, {
+      autoAlpha: 0,
+      duration: 0.2,
+      delay: 0.14,
+      ease: 'power1.out',
+      onComplete: hide,
+    })
   }
 
   function runTourAction(action: TourAction) {
@@ -1397,14 +1544,36 @@ export function AgencyShopperDemoClient() {
     }
     tourActingRef.current = true
     initiatorRef.current = 'tour'
-    previewTourTarget(action)
-    if (action === 'ai') openGuide('ai', target)
-    if (action === 'three-row') shopFromGuide('three-row', target)
-    if (action === 'explorer') openVehicle('silver-family', target)
-    if (action === 'availability') checkAvailability(target)
-    tourActingRef.current = false
-    setTourCue(null)
-    setTourCueBox(null)
+    previewTourTarget(action, false)
+    const commit = () => {
+      tourClickDelayRef.current = null
+      if (tourModeRef.current !== 'run') {
+        tourActingRef.current = false
+        return
+      }
+      if (action === 'ai') openGuide('ai', target)
+      if (action === 'three-row') shopFromGuide('three-row', target)
+      if (action === 'explorer') openVehicle('silver-family', target)
+      if (action === 'availability') checkAvailability(target)
+      fadeTourPointer()
+      tourActingRef.current = false
+    }
+    const pointer = pointerRef.current
+    if (!pointer || prefersReducedMotion()) {
+      commit()
+      return
+    }
+    pointerTweenRef.current?.kill()
+    pointer.classList.add('is-click')
+    pointerTweenRef.current = gsap.fromTo(
+      pointer,
+      { scale: 1 },
+      { scale: 0.86, duration: 0.08, ease: 'power2.in', yoyo: true, repeat: 1 },
+    )
+    tourClickDelayRef.current = gsap.delayedCall(0.1, () => {
+      pointer.classList.remove('is-click')
+      commit()
+    })
   }
 
   function scheduleTourBeat(step: number) {
@@ -1437,7 +1606,7 @@ export function AgencyShopperDemoClient() {
     tourStartedAtRef.current = Date.now()
     tourPreviewTimerRef.current = window.setTimeout(() => {
       if (tourModeRef.current !== 'run') return
-      previewTourTarget(action)
+      previewTourTarget(action, true)
     }, Math.max(180, wait - 780))
     tourTimerRef.current = window.setTimeout(() => {
       if (tourModeRef.current !== 'run' || tourStepRef.current !== step) return
@@ -1464,7 +1633,14 @@ export function AgencyShopperDemoClient() {
   function pauseTour() {
     if (tourModeRef.current !== 'run') return
     tourRemainRef.current = Math.max(0, tourRemainRef.current - (Date.now() - tourStartedAtRef.current))
-    clearTourTimer()
+    if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current)
+    if (tourPreviewTimerRef.current) window.clearTimeout(tourPreviewTimerRef.current)
+    if (tourRevealTimerRef.current) window.clearTimeout(tourRevealTimerRef.current)
+    tourTimerRef.current = null
+    tourPreviewTimerRef.current = null
+    tourRevealTimerRef.current = null
+    tourClickDelayRef.current?.pause()
+    pointerTweenRef.current?.pause()
     timelineRef.current?.pause()
     recapDelayRef.current?.pause()
     wipeDelayRef.current?.pause()
@@ -1478,10 +1654,15 @@ export function AgencyShopperDemoClient() {
     tourOriginRef.current = Date.now() - tourElapsedRef.current
     recapDelayRef.current?.resume()
     wipeDelayRef.current?.resume()
+    pointerTweenRef.current?.resume()
     tourModeRef.current = 'run'
     setTourMode('run')
     initiatorRef.current = 'tour'
     clockStampRef.current = 0
+    if (tourClickDelayRef.current && tourClickDelayRef.current.progress() < 1) {
+      tourClickDelayRef.current.resume()
+      return
+    }
     if (pendingJourneyRef.current && timelineRef.current) {
       timelineRef.current.resume()
       return
@@ -1735,6 +1916,8 @@ export function AgencyShopperDemoClient() {
         : stage === 'guide'
           ? (['They find', 'your guide.'] as const)
           : (['It starts with', 'a question.'] as const)
+  const chapterKey = `${chapter[0]} ${chapter[1]}`
+  const insightKey = `${insight.kicker}|${typeof insight.headline === 'string' ? insight.headline : insight.explanation}|${insight.explanation}|${reportScope}|${stage}|${discoveryPath ?? ''}|${selected?.id ?? ''}|${snapshotVehicle?.id ?? ''}|${faqNote ?? ''}`
   const timedClock = tourMode !== 'idle' || tourFinished
   const readout = timedClock
     ? formatTourClock(tourElapsed)
@@ -1818,6 +2001,31 @@ export function AgencyShopperDemoClient() {
       window.removeEventListener('resize', update)
     }
   }, [stage, vehicleId, historyIndex, recapOpen])
+
+  useLayoutEffect(() => {
+    if (!tourCue) return
+    const site = siteNode()
+    const frame = frameRef.current
+    if (!site || !frame) return
+    const update = () => {
+      const target = tourTarget(tourCue)
+      if (!(target instanceof HTMLElement)) return
+      const tip = tipFromTarget(frame, target)
+      tourTipRef.current = tip
+      setTourCueBox(pointerBoxFromTip(tip))
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(frame)
+    observer.observe(site)
+    site.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      site.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [tourCue, stage, vehicleId, historyIndex])
 
   useLayoutEffect(() => {
     if (!pending) return
@@ -1978,7 +2186,9 @@ export function AgencyShopperDemoClient() {
           </p>
           <h2 id="shopper-demo-heading">From search to stock number</h2>
           <p className="agency-demo-chapter" aria-hidden="true">
-            {chapter[0]} <i>{chapter[1]}</i>
+            <SwapCopy watch={chapterKey} className="agency-demo-chapter-swap">
+              {chapter[0]} <i>{chapter[1]}</i>
+            </SwapCopy>
           </p>
         </div>
         <div className="agency-demo-tools" role="group" aria-label="Tour controls">
@@ -2023,7 +2233,12 @@ export function AgencyShopperDemoClient() {
 
       <div className="agency-demo-frame" ref={frameRef}>
         {tourCueBox ? (
-          <span className="agency-demo-pointer" style={{ top: tourCueBox.top, left: tourCueBox.left }} aria-hidden="true">
+          <span
+            ref={pointerRef}
+            className="agency-demo-pointer"
+            style={{ top: tourCueBox.top, left: tourCueBox.left }}
+            aria-hidden="true"
+          >
             <PointerIcon />
           </span>
         ) : null}
@@ -2631,7 +2846,9 @@ export function AgencyShopperDemoClient() {
                   aria-label="Journey recap"
                 >
                   <p className="agency-demo-recap-kicker">
-                    {reportScope === 'last' ? 'Last click' : 'Availability click'}
+                    <SwapCopy watch={reportScope === 'last' ? 'Last click' : 'Availability click'}>
+                      {reportScope === 'last' ? 'Last click' : 'Availability click'}
+                    </SwapCopy>
                   </p>
                   <button
                     type="button"
@@ -2647,7 +2864,9 @@ export function AgencyShopperDemoClient() {
                   </button>
                   <h3>
                     <em>
-                      {reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}
+                      <SwapCopy watch={reportScope === 'last' ? 'Check Availability' : QUERY}>
+                        {reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}
+                      </SwapCopy>
                     </em>
                   </h3>
                   <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
@@ -2723,11 +2942,23 @@ export function AgencyShopperDemoClient() {
             </p>
           </div>
           <div className="agency-demo-impact">
-            <p className="agency-demo-insight-kicker">{insight.kicker}</p>
-            <h3 id="demo-measure-heading">{insight.headline}</h3>
-            <p className="agency-demo-insight-copy">{insight.explanation}</p>
+            <p className="agency-demo-insight-kicker">
+              <SwapCopy watch={insight.kicker}>{insight.kicker}</SwapCopy>
+            </p>
+            <h3 id="demo-measure-heading">
+              <SwapCopy watch={insightKey}>{insight.headline}</SwapCopy>
+            </h3>
+            <p className="agency-demo-insight-copy">
+              <SwapCopy watch={insight.explanation} delay={0.08} duration={0.38}>
+                {insight.explanation}
+              </SwapCopy>
+            </p>
             {stage === 'guide' && faqNote ? (
-              <p className="agency-demo-insight-faq">They opened “{faqNote}”.</p>
+              <p className="agency-demo-insight-faq">
+                <SwapCopy watch={faqNote} delay={0.08} duration={0.38}>
+                  They opened “{faqNote}”.
+                </SwapCopy>
+              </p>
             ) : null}
             {reachedAvailability && snapshotVehicle ? (
               <div className="agency-demo-report">
@@ -2750,15 +2981,27 @@ export function AgencyShopperDemoClient() {
                 <dl className="agency-demo-report-path">
                   <div>
                     <dt>Discovery</dt>
-                    <dd>{reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}</dd>
+                    <dd>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'} delay={0.08} duration={0.38}>
+                        {reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}
+                      </SwapCopy>
+                    </dd>
                   </div>
                   <div>
                     <dt>Research</dt>
-                    <dd>{reportScope === 'last' ? '—' : 'Winter guide'}</dd>
+                    <dd>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : 'Winter guide'} delay={0.08} duration={0.38}>
+                        {reportScope === 'last' ? '—' : 'Winter guide'}
+                      </SwapCopy>
+                    </dd>
                   </div>
                   <div>
                     <dt>Seating</dt>
-                    <dd>{reportScope === 'last' ? '—' : snapshotFit}</dd>
+                    <dd>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotFit} delay={0.08} duration={0.38}>
+                        {reportScope === 'last' ? '—' : snapshotFit}
+                      </SwapCopy>
+                    </dd>
                   </div>
                   <div>
                     <dt>Vehicle</dt>
@@ -2828,7 +3071,9 @@ export function AgencyShopperDemoClient() {
       <div className="agency-demo-foot">
         <p className="agency-demo-help">
           <i aria-hidden="true" />
-          {helpCopy}
+          <SwapCopy watch={helpCopy} delay={0.08} duration={0.38}>
+            {helpCopy}
+          </SwapCopy>
         </p>
         <p className="agency-demo-disclosure">
           Interactive demonstration featuring a fictional Ford Demo dealership, simulated search

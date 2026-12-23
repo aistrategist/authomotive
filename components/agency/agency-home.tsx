@@ -2,6 +2,7 @@ import { AgencyAbout } from '@/components/agency/agency-about'
 import { AgencyFooter } from '@/components/agency/agency-footer'
 import { AgencyHeader } from '@/components/agency/agency-header'
 import { AgencyHero } from '@/components/agency/agency-hero'
+import { AgencyOrganicIntro } from '@/components/agency/agency-organic-intro'
 import { AgencyReview } from '@/components/agency/agency-review'
 import { AgencyServices } from '@/components/agency/agency-services'
 import { AgencyShopperDemo } from '@/components/agency/agency-shopper-demo'
@@ -20,6 +21,7 @@ export function AgencyHome() {
       <AgencyHeader />
       <main id="main-content" className="agency-main">
         <AgencyHero />
+        <AgencyOrganicIntro />
         <AgencyShopperDemo />
         <AgencyServices />
         <AgencyAbout />
