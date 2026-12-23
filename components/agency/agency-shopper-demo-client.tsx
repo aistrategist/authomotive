@@ -465,6 +465,8 @@ export function AgencyShopperDemoClient() {
   const [availabilityVehicleId, setAvailabilityVehicleId] = useState<string | null>(null)
   const [sortKey, setSortKey] = useState<SortKey>('price-asc')
   const [newOnly, setNewOnly] = useState(true)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersId = useId()
   const [modelKeys, setModelKeys] = useState<ModelKey[]>([])
   const [drivetrainOnly, setDrivetrainOnly] = useState(true)
   const [seatingFilter, setSeatingFilter] = useState<SeatingKey | null>(null)
@@ -533,8 +535,8 @@ export function AgencyShopperDemoClient() {
   const tourPreviewTimerRef = useRef<number | null>(null)
   const tourRemainRef = useRef(0)
   const tourStartedAtRef = useRef(0)
-  const recapTimerRef = useRef<number | null>(null)
-  const wipeTimerRef = useRef<number | null>(null)
+  const recapDelayRef = useRef<gsap.core.Tween | null>(null)
+  const wipeDelayRef = useRef<gsap.core.Tween | null>(null)
   const tourRevealTimerRef = useRef<number | null>(null)
   const tourOriginRef = useRef(0)
   const autoArmedRef = useRef(true)
@@ -731,8 +733,8 @@ export function AgencyShopperDemoClient() {
       if (freshTimerRef.current) window.clearTimeout(freshTimerRef.current)
       if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current)
       if (tourPreviewTimerRef.current) window.clearTimeout(tourPreviewTimerRef.current)
-      if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
-      if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
+      recapDelayRef.current?.kill()
+      wipeDelayRef.current?.kill()
       if (tourRevealTimerRef.current) window.clearTimeout(tourRevealTimerRef.current)
       if (clockRafRef.current != null) window.cancelAnimationFrame(clockRafRef.current)
     }
@@ -861,13 +863,14 @@ export function AgencyShopperDemoClient() {
   }
 
   function clearWipe() {
-    if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
-    wipeTimerRef.current = null
+    wipeDelayRef.current?.kill()
+    wipeDelayRef.current = null
     setWipeTo(null)
   }
 
   function revealReport(next: ReportScope) {
-    if (next === reportScopeRef.current && !wipeTo) return
+    if (next === reportScopeRef.current) return
+    reportScopeRef.current = next
     if (prefersReducedMotion()) {
       clearWipe()
       setReportScope(next)
@@ -875,11 +878,11 @@ export function AgencyShopperDemoClient() {
     }
     setWipeTo(next)
     setReportScope(next)
-    if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
-    wipeTimerRef.current = window.setTimeout(() => {
+    wipeDelayRef.current?.kill()
+    wipeDelayRef.current = gsap.delayedCall(0.68, () => {
       setWipeTo(null)
-      wipeTimerRef.current = null
-    }, 680)
+      wipeDelayRef.current = null
+    })
   }
 
   function disarmAutoplay() {
@@ -890,6 +893,11 @@ export function AgencyShopperDemoClient() {
 
   function stopTour() {
     clearTourTimer()
+    // A manual takeover can end a paused tour while its report is still entering.
+    if (tourModeRef.current === 'pause') {
+      recapDelayRef.current?.resume()
+      wipeDelayRef.current?.resume()
+    }
     tourRemainRef.current = 0
     setTourCue(null)
     setTourCueBox(null)
@@ -912,7 +920,8 @@ export function AgencyShopperDemoClient() {
     transitionIdRef.current += 1
     setPending(false)
     clearSignalVisuals()
-    if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
+    recapDelayRef.current?.kill()
+    recapDelayRef.current = null
     clearWipe()
   }
 
@@ -978,14 +987,20 @@ export function AgencyShopperDemoClient() {
         })
       }
       const tourReveal = journey.initiator === 'tour' && tourModeRef.current === 'run'
-      setReportScope(tourReveal && !prefersReducedMotion() ? 'last' : 'full')
+      const nextScope = tourReveal && !prefersReducedMotion() ? 'last' : 'full'
+      reportScopeRef.current = nextScope
+      setReportScope(nextScope)
       setWipeTo(null)
       setRecapOpen(false)
-      if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
-      recapTimerRef.current = window.setTimeout(
-        () => setRecapOpen(true),
-        prefersReducedMotion() ? 0 : 820,
-      )
+      recapDelayRef.current?.kill()
+      if (prefersReducedMotion()) {
+        setRecapOpen(true)
+      } else {
+        recapDelayRef.current = gsap.delayedCall(0.82, () => {
+          recapDelayRef.current = null
+          setRecapOpen(true)
+        })
+      }
     }
 
     revealMilestone(journey.kind, journey.vehicleId ?? observedVehicleId)
@@ -1311,6 +1326,7 @@ export function AgencyShopperDemoClient() {
     restoreScrollRef.current = false
     cancelJourney()
     setRecapOpen(false)
+    reportScopeRef.current = 'full'
     setReportScope('full')
     setClickSnapshot(null)
     clearWipe()
@@ -1336,6 +1352,7 @@ export function AgencyShopperDemoClient() {
     availabilityOpenRef.current = false
     setAvailabilityVehicleId(null)
     setSortKey('price-asc')
+    setFiltersOpen(false)
     setNewOnly(true)
     setModelKeys([])
     setDrivetrainOnly(true)
@@ -1393,6 +1410,8 @@ export function AgencyShopperDemoClient() {
   function scheduleTourBeat(step: number) {
     clearTourTimer()
     if (tourModeRef.current !== 'run') return
+    // The post-click comparison is also a resumable step.
+    tourStepRef.current = step
     if (step >= TOUR_ACTIONS.length) {
       const elapsed = Date.now() - tourOriginRef.current
       const revealWait = Math.max(0, TOUR_REVEAL_MS - elapsed)
@@ -1402,6 +1421,7 @@ export function AgencyShopperDemoClient() {
         revealReport('full')
       }, revealWait)
       tourTimerRef.current = window.setTimeout(() => {
+        if (reportScopeRef.current !== 'full') revealReport('full')
         setTourFinished(true)
         tourFinishedRef.current = true
         setTourElapsed(TOUR_HOLD_MS)
@@ -1413,7 +1433,6 @@ export function AgencyShopperDemoClient() {
     const action = TOUR_ACTIONS[step]
     const elapsed = Date.now() - tourOriginRef.current
     const wait = Math.max(420, TOUR_MARKS_MS[step] - elapsed)
-    tourStepRef.current = step
     tourRemainRef.current = wait
     tourStartedAtRef.current = Date.now()
     tourPreviewTimerRef.current = window.setTimeout(() => {
@@ -1447,6 +1466,8 @@ export function AgencyShopperDemoClient() {
     tourRemainRef.current = Math.max(0, tourRemainRef.current - (Date.now() - tourStartedAtRef.current))
     clearTourTimer()
     timelineRef.current?.pause()
+    recapDelayRef.current?.pause()
+    wipeDelayRef.current?.pause()
     tourModeRef.current = 'pause'
     setTourMode('pause')
     clockStampRef.current = 0
@@ -1454,6 +1475,9 @@ export function AgencyShopperDemoClient() {
 
   function resumeTour() {
     if (tourModeRef.current !== 'pause') return
+    tourOriginRef.current = Date.now() - tourElapsedRef.current
+    recapDelayRef.current?.resume()
+    wipeDelayRef.current?.resume()
     tourModeRef.current = 'run'
     setTourMode('run')
     initiatorRef.current = 'tour'
@@ -1608,24 +1632,11 @@ export function AgencyShopperDemoClient() {
   const snapshot = clickSnapshot
   const snapshotVehicle = vehicleById(snapshot?.vehicleId ?? availabilityVehicleId)
   const snapshotPath = snapshot?.discoveryPath ?? discoveryPath
-  const snapshotFit =
-    snapshot?.seatingFilter === 'three-row' || snapshot?.guideChoice === 'three-row'
-      ? 'Three rows'
-      : snapshot?.seatingFilter === 'five-seat' || snapshot?.guideChoice === 'five-seat'
-        ? 'Five seats'
-        : snapshot?.inventoryEdited
-          ? seatingLabel(snapshot.seatingFilter) ?? 'Both SUVs'
-          : snapshot?.guideChoice === 'both'
-            ? 'Both SUVs'
-            : 'Winter guide'
+  // The inventory filter may have changed since the first guide choice.
+  const snapshotFit = seatingLabel(snapshot?.seatingFilter ?? null) ?? 'Any seating'
   const lastClick = viewingAvailability && reportScope === 'last'
   const insightVehicle = shownVehicle ?? selected ?? snapshotVehicle
-  const insightFit =
-    seatingFilter === 'three-row' || guideChoice === 'three-row'
-      ? 'Three rows'
-      : seatingFilter === 'five-seat' || guideChoice === 'five-seat'
-        ? 'Five seats'
-        : null
+  const insightFit = seatingLabel(seatingFilter)
   const insight = viewingAvailability
     ? lastClick
       ? {
@@ -1654,7 +1665,7 @@ export function AgencyShopperDemoClient() {
               Now you have <em>a stock number.</em>
             </>
           ),
-          explanation: `The winter guide brought this shopper to ${selected.stock}.`,
+          explanation: `${selected.stock} is the ${selected.model} they found through your winter guide.`,
         }
       : stage === 'inventory'
         ? inventoryEdited
@@ -1710,7 +1721,7 @@ export function AgencyShopperDemoClient() {
                   They didn’t search <em>for your store.</em>
                 </>
               ),
-              explanation: 'Your winter guide appears in the AI answer and the first organic result.',
+              explanation: 'Your guide appears in the AI answer and the top organic result.',
             }
   const chapterVehicle = selected ?? shownVehicle
   const chapter = viewingAvailability
@@ -1742,10 +1753,8 @@ export function AgencyShopperDemoClient() {
       ? 'Now playing'
       : tourMode === 'pause'
         ? 'Paused'
-        : tourFinished || shown.availability
-          ? tourFinished
-            ? 'Complete'
-            : 'Your turn'
+        : tourFinished || viewingAvailability
+          ? 'Complete'
           : autoArmed
             ? 'Auto tour'
             : 'Your turn'
@@ -2029,7 +2038,7 @@ export function AgencyShopperDemoClient() {
           <div className="agency-demo-laptop">
             <div className="agency-demo-lid">
           <div className={`agency-demo-browser is-${stage}`} aria-busy={pending}>
-            <div className="agency-demo-browser-bar">
+            <div className="agency-demo-browser-bar" inert={recapOpen}>
               <div className="agency-demo-browser-dots" aria-hidden="true">
                 <span />
                 <span />
@@ -2072,7 +2081,7 @@ export function AgencyShopperDemoClient() {
               </div>
             </div>
 
-            <div className="agency-demo-site" tabIndex={0} aria-label="Simulated website">
+            <div className="agency-demo-site" inert={recapOpen} tabIndex={0} aria-label="Simulated website">
               {stage === 'search' ? (
                 <section className="agency-demo-search" aria-labelledby="demo-search-heading">
                   <div className="agency-demo-search-brand">
@@ -2104,9 +2113,8 @@ export function AgencyShopperDemoClient() {
                         AI Overview
                       </p>
                       <p>
-                        For Cleveland winters, compare <strong>seating, cargo space and drivetrain.</strong>{' '}
-                        Ford Demo’s winter guide compares the five-seat Bronco Sport and three-row
-                        Explorer.
+                        For Cleveland winters, Ford Demo compares the <strong>five-seat Bronco Sport</strong>{' '}
+                        and <strong>three-row Explorer</strong>.
                       </p>
                       <button
                         type="button"
@@ -2365,7 +2373,19 @@ export function AgencyShopperDemoClient() {
                     </div>
                   </div>
                   <div className="agency-demo-vsrp-layout">
-                    <aside className="agency-demo-filter-panel" aria-label="Filter vehicles">
+                    <button
+                      type="button"
+                      className="agency-demo-filter-toggle"
+                      aria-expanded={filtersOpen}
+                      aria-controls={filtersId}
+                      onClick={() => {
+                        takeOverIfManual()
+                        setFiltersOpen((open) => !open)
+                      }}
+                    >
+                      Filter vehicles <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
+                    </button>
+                    <aside id={filtersId} className="agency-demo-filter-panel" aria-label="Filter vehicles">
                       <p>Filter vehicles</p>
                       <fieldset>
                         <legend>Condition</legend>
@@ -2550,7 +2570,7 @@ export function AgencyShopperDemoClient() {
                         onClick={(event) => checkAvailability(event)}
                         disabled={availabilityOpen}
                       >
-                        {availabilityOpen ? 'Availability requested' : 'Check Availability →'}
+                        {availabilityOpen ? 'Availability clicked' : 'Check Availability →'}
                       </button>
                       {availabilityOpen ? (
                         <div className="agency-demo-availability-card" role="status">
@@ -2619,10 +2639,11 @@ export function AgencyShopperDemoClient() {
                     onClick={() => {
                       takeOverIfManual()
                       setRecapOpen(false)
+                      window.requestAnimationFrame(() => stageHeadingRef.current?.focus({ preventScroll: true }))
                       setAnnouncement(`Returned to ${recapVehicle.name}, stock ${recapVehicle.stock}.`)
                     }}
                   >
-                    Vehicle
+                    Back to vehicle
                   </button>
                   <h3>
                     <em>
@@ -2645,6 +2666,7 @@ export function AgencyShopperDemoClient() {
                 {wipeTo ? (
                   <>
                     <section
+                      key={wipeTo}
                       className={`agency-demo-recap is-outgoing${wipeTo === 'full' ? ' is-last' : ''}`}
                       aria-hidden="true"
                       inert
@@ -2669,6 +2691,7 @@ export function AgencyShopperDemoClient() {
                       </p>
                     </section>
                     <div
+                      key={`seam-${wipeTo}`}
                       className={`agency-demo-seam${wipeTo === 'last' ? ' is-to-last' : ''}`}
                       aria-hidden="true"
                     />
@@ -2724,21 +2747,24 @@ export function AgencyShopperDemoClient() {
                     Full journey
                   </button>
                 </div>
-                <p className="agency-demo-chain">
-                  {reportScope === 'full' ? (
-                    <>
-                      <span>{snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}</span>
-                      <span>Winter guide</span>
-                      <span>{snapshotFit}</span>
-                      <span>{snapshotVehicle.model}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{snapshotVehicle.stock}</span>
-                      <span>Availability click</span>
-                    </>
-                  )}
-                </p>
+                <dl className="agency-demo-report-path">
+                  <div>
+                    <dt>Discovery</dt>
+                    <dd>{reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}</dd>
+                  </div>
+                  <div>
+                    <dt>Research</dt>
+                    <dd>{reportScope === 'last' ? '—' : 'Winter guide'}</dd>
+                  </div>
+                  <div>
+                    <dt>Seating</dt>
+                    <dd>{reportScope === 'last' ? '—' : snapshotFit}</dd>
+                  </div>
+                  <div>
+                    <dt>Vehicle</dt>
+                    <dd>{snapshotVehicle.model}</dd>
+                  </div>
+                </dl>
               </div>
             ) : null}
           </div>
