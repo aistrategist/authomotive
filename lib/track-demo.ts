@@ -1,5 +1,22 @@
 import { track } from '@vercel/analytics'
 
+/**
+ * Homepage shopper-demo measurement.
+ *
+ * These events describe simulated demonstration activity only. They are not
+ * dealer conversions, form submissions, or GA4 source attribution.
+ *
+ * viewed        — the demo section entered the viewport
+ * started       — a visitor chose the AI citation or organic result
+ * inventory     — a visitor opened the simulated inventory page
+ * vehicle       — a visitor opened a simulated vehicle detail page
+ * completed     — recorded with the vehicle view; not an inquiry, lead, or recap
+ * availability  — a visitor clicked Check Availability; not a confirmed lead
+ *
+ * Watch-mode playback must not call the manual helpers below, including before
+ * this module's per-event deduplication set is touched. A real section view may
+ * still be recorded.
+ */
 export const SHOPPER_DEMO_VIEWED = 'shopper_demo_viewed'
 export const SHOPPER_DEMO_STARTED = 'shopper_demo_started'
 export const SHOPPER_DEMO_INVENTORY = 'shopper_demo_inventory'

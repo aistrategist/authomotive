@@ -19,6 +19,12 @@ export const researchGuide = {
   title: 'Best Family SUVs for Cleveland Winters',
   lede: 'From snowy commutes to weekend getaways, find the Ford SUV that fits your family.',
   shopCta: 'Shop New 4x4 & 4WD SUVs',
+  roomHeading: 'How much room does your family need?',
+  roomCopy:
+    'The Bronco Sport seats five in two rows. For a bigger crew, the Explorer gives you a third row.',
+  fiveSeatsCta: 'Five seats work',
+  threeRowsCta: 'I need three rows',
+  bothCta: 'Shop both SUVs',
   answerHeading: 'Which Ford SUV is right for your winter?',
   answer:
     'Choose a Bronco Sport if you want a compact five-seat SUV. Consider an Explorer if your family needs three rows. Four-wheel drive can help with traction, but it does not replace suitable tires or careful driving.',
@@ -49,6 +55,7 @@ export const imagery = {
 
 export type VehicleId = 'white-compact' | 'silver-family'
 export type SeatingKey = 'three-row' | 'five-seat'
+export type GuideChoice = SeatingKey | 'both'
 export type ModelKey = 'bronco-sport' | 'explorer'
 export type DrivetrainKey = '4x4' | '4wd'
 
@@ -288,9 +295,28 @@ export function pageTitle(stage: 'search' | 'guide' | 'inventory' | 'vehicle', v
   return searchQuery
 }
 
-export function pageAddress(stage: 'search' | 'guide' | 'inventory' | 'vehicle', vehicle: DemoVehicle | null) {
+export function seatingLabel(seating: SeatingKey | null) {
+  if (seating === 'three-row') return 'Three rows'
+  if (seating === 'five-seat') return 'Five seats'
+  return null
+}
+
+export function vehicleForSeating(seating: SeatingKey) {
+  return vehicles.find((vehicle) => vehicle.seatingKey === seating) ?? null
+}
+
+export function pageAddress(
+  stage: 'search' | 'guide' | 'inventory' | 'vehicle',
+  vehicle: DemoVehicle | null,
+  seating: SeatingKey | null = null,
+) {
   if (stage === 'guide') return `${retailer.domain}/research/winter-suvs`
-  if (stage === 'inventory') return `${retailer.domain}/inventory?drivetrain=4wd`
+  if (stage === 'inventory') {
+    const params = new URLSearchParams({ drivetrain: '4wd' })
+    if (seating === 'three-row') params.set('seating', 'three-rows')
+    if (seating === 'five-seat') params.set('seating', 'five-seats')
+    return `${retailer.domain}/inventory?${params.toString()}`
+  }
   if (stage === 'vehicle' && vehicle) return `${retailer.domain}/vehicle/${vehicle.stock}`
   return searchAddress
 }
