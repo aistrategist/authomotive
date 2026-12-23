@@ -709,8 +709,8 @@
 .agency-demo {
   scroll-margin-top: 6.5rem;
   overflow-anchor: none;
-  background: #f4f3ec;
-  color: #102521;
+  background: #0c0d10;
+  color: #f8f9fa;
 }
 
 @media (max-width: 979px) {
