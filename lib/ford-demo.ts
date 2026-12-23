@@ -38,16 +38,16 @@ export const researchGuide = {
 export const imagery = {
   bronco: {
     src: '/images/ford-bronco-sport-big-bend.webp',
-    width: 1600,
-    height: 1200,
-    alt: 'White 2025 Ford Bronco Sport Big Bend photographed on a dealership lot.',
+    width: 1280,
+    height: 930,
+    alt: 'Oxford White Ford Bronco Sport Big Bend photographed in a late-winter parking lot.',
     caption: 'Representative Bronco Sport Big Bend photography. Not a photograph of stock FD-1907.',
   },
   explorer: {
     src: '/images/ford-explorer-active.webp',
-    width: 1600,
-    height: 1200,
-    alt: 'Gray 2026 Ford Explorer Active photographed on a dealership lot.',
+    width: 1460,
+    height: 942,
+    alt: 'Gray Ford Explorer Active photographed from the front three-quarter view.',
     caption:
       'Representative Explorer Active photography. The simulated listing specifies Vapor Blue Metallic; this photograph shows a gray Explorer Active.',
   },

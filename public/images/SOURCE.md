@@ -5,15 +5,15 @@ Ford Demo is a fictional dealership used for illustration only. Photographs are 
 ## ford-bronco-sport-big-bend.webp
 
 - **Model represented:** Ford Bronco Sport Big Bend
-- **Photograph year:** 2025
-- **Photographer:** HJUdall
-- **Source:** https://commons.wikimedia.org/wiki/File:25_Ford_Bronco_Sport_Big_Bend.jpg
-- **Image identity:** `File:25 Ford Bronco Sport Big Bend.jpg`
-- **License:** Creative Commons CC0 1.0 Universal Public Domain Dedication
-- **Usage:** Commercial use permitted. Converted locally to WebP. Not hotlinked.
-- **Subject:** White Bronco Sport Big Bend on a dealership lot in Gilbert, Arizona
-- **Stored dimensions:** 1600 × 1200 px
-- **Notes:** Used as representative Bronco Sport Big Bend photography for simulated stock FD-1907. The listing specifies a 2026 model in Oxford White. The photograph is not claimed to be that exact vehicle, color-matched inventory unit, or a Cleveland location.
+- **Photograph year:** 2026
+- **Photographer:** MercurySable99
+- **Source:** https://commons.wikimedia.org/wiki/File:2023_Ford_Bronco_Sport_Big_Bend,_front_left,_03-29-2026.jpg
+- **Image identity:** `File:2023 Ford Bronco Sport Big Bend, front left, 03-29-2026.jpg`
+- **License:** Creative Commons Attribution-ShareAlike 4.0 International
+- **Usage:** Commercial use permitted with attribution. Converted locally to WebP. Not hotlinked.
+- **Subject:** Oxford White 2023 Ford Bronco Sport Big Bend photographed in New Castle, Pennsylvania, on 29 March 2026
+- **Stored dimensions:** 1280 × 930 px
+- **Notes:** Used as representative Bronco Sport Big Bend photography for simulated stock FD-1907. The listing specifies a 2026 model in Oxford White. The photograph is not claimed to be that exact vehicle or a Cleveland location. Chosen because the late-winter setting has no palm trees or desert dealership cues.
 
 ## ford-explorer-active.webp
 
@@ -23,14 +23,14 @@ Ford Demo is a fictional dealership used for illustration only. Photographs are 
 - **Source:** https://commons.wikimedia.org/wiki/File:26_Ford_Explorer_Active.jpg
 - **Image identity:** `File:26 Ford Explorer Active.jpg`
 - **License:** Creative Commons CC0 1.0 Universal Public Domain Dedication
-- **Usage:** Commercial use permitted. Converted locally to WebP. Not hotlinked.
-- **Subject:** Gray 2026 Ford Explorer Active on a dealership lot in Gilbert, Arizona
-- **Stored dimensions:** 1600 × 1200 px
-- **Notes:** Used as representative Explorer Active photography for simulated stock FD-1842. The listing specifies Vapor Blue Metallic. The photograph shows a gray Explorer Active and is labeled as representative model imagery.
+- **Usage:** Commercial use permitted. Cropped locally to remove palm trees and Arizona lot background, then converted to WebP. Not hotlinked.
+- **Subject:** Gray 2026 Ford Explorer Active, cropped to the vehicle
+- **Stored dimensions:** 1460 × 942 px
+- **Notes:** Used as representative Explorer Active photography for simulated stock FD-1842. The listing specifies Vapor Blue Metallic. The photograph shows a gray Explorer Active and is labeled as representative model imagery. The crop keeps the full vehicle while removing palm trees and other geographically misleading background.
 
 ## Winter lifestyle photography
 
-A cleared winter photograph of a Bronco Sport or Explorer was not available for production use. Ford press, dealer, and design-reference images were not copied. Unrelated winter vehicles, including a Mercedes-Benz G-Class, a Jeep-style 4x4, and a Ford Ranger Raptor, were rejected because they would misrepresent the simulated inventory. The research page uses the cleared Bronco Sport Big Bend photograph as the hero image.
+A cleared photograph of a Bronco Sport or Explorer in snow was not available for production use. Ford press, dealer, and design-reference images were not copied. Unrelated winter vehicles were rejected because they would misrepresent the simulated inventory. The research page uses the Pennsylvania Bronco Sport Big Bend photograph as the hero image. The Explorer photograph is cropped so palm trees and desert-lot cues are no longer visible.
 
 ## northline-family-suv.webp
 

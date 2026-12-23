@@ -1110,16 +1110,9 @@ export function AgencyShopperDemoClient() {
       reportScopeRef.current = nextScope
       setReportScope(nextScope)
       setWipeTo(null)
-      setRecapOpen(false)
       recapDelayRef.current?.kill()
-      if (prefersReducedMotion()) {
-        setRecapOpen(true)
-      } else {
-        recapDelayRef.current = gsap.delayedCall(0.82, () => {
-          recapDelayRef.current = null
-          setRecapOpen(true)
-        })
-      }
+      recapDelayRef.current = null
+      setRecapOpen(true)
     }
 
     revealMilestone(journey.kind, journey.vehicleId ?? observedVehicleId)
