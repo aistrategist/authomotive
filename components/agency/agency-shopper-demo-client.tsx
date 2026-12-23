@@ -53,6 +53,15 @@ type HistoryEntry = {
 type Initiator = 'manual' | 'tour'
 type TourMode = 'idle' | 'run' | 'pause'
 type TourAction = 'ai' | 'three-row' | 'explorer' | 'availability'
+type ReportScope = 'full' | 'last'
+
+type ClickSnapshot = {
+  discoveryPath: DiscoveryPath | null
+  guideChoice: GuideChoice | null
+  seatingFilter: SeatingKey | null
+  inventoryEdited: boolean
+  vehicleId: string
+}
 
 type Vehicle = DemoVehicle
 
@@ -106,19 +115,16 @@ const SIGNAL_TONES: Record<SignalKind, string> = {
 
 const QUERY = searchQuery
 const TOUR_HOLD_MS = 21000
-const TOUR_BEATS: { action: TourAction; pause: number }[] = [
-  { action: 'ai', pause: 2200 },
-  { action: 'three-row', pause: 3600 },
-  { action: 'explorer', pause: 3200 },
-  { action: 'availability', pause: 3000 },
-]
+const TOUR_REVEAL_MS = 18000
+const TOUR_MARKS_MS = [2550, 6850, 10800, 14600] as const
+const TOUR_ACTIONS: TourAction[] = ['ai', 'three-row', 'explorer', 'availability']
 
 const milestones = [
-  { id: 'discovery', label: 'Discovery' },
-  { id: 'research', label: 'Research' },
+  { id: 'discovery', label: 'Search' },
+  { id: 'research', label: 'Guide' },
   { id: 'inventory', label: 'Inventory' },
   { id: 'vehicle', label: 'Vehicle' },
-  { id: 'availability', label: 'Availability' },
+  { id: 'availability', label: 'Interest' },
 ] as const
 
 function SearchIcon() {
@@ -148,6 +154,41 @@ function CheckIcon() {
       <path d="M3.2 8.2 6.4 11.3 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
     </svg>
   )
+}
+
+function StopIcon({ id }: { id: (typeof milestones)[number]['id'] }) {
+  if (id === 'discovery') {
+    return (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M10.1 10.1 13.4 13.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    )
+  }
+  if (id === 'research') {
+    return (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 4.1c-1.5-1-3.4-1.2-5.2-.6v8.2c1.8-.6 3.7-.4 5.2.6 1.5-1 3.4-1.2 5.2-.6V3.5c-1.8-.6-3.7-.4-5.2.6Z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    )
+  }
+  if (id === 'inventory') {
+    return (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2.4" y="3.2" width="11.2" height="3.4" rx="0.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <rect x="2.4" y="9.4" width="11.2" height="3.4" rx="0.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    )
+  }
+  if (id === 'vehicle') {
+    return (
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2.4 9.1 4.2 5.4h7.6l1.8 3.7v3.3H2.4V9.1Z" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path d="M2.4 9.1h11.2" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    )
+  }
+  return <CheckIcon />
 }
 
 function LockIcon() {
@@ -315,6 +356,9 @@ export function AgencyShopperDemoClient() {
   const [openFaq, setOpenFaq] = useState<string | null>(null)
   const [faqNote, setFaqNote] = useState<string | null>(null)
   const [recapOpen, setRecapOpen] = useState(false)
+  const [reportScope, setReportScope] = useState<ReportScope>('full')
+  const [clickSnapshot, setClickSnapshot] = useState<ClickSnapshot | null>(null)
+  const [wipeTo, setWipeTo] = useState<ReportScope | null>(null)
   const [tourMode, setTourMode] = useState<TourMode>('idle')
   const [tourCue, setTourCue] = useState<TourAction | null>(null)
   const [signal, setSignal] = useState(false)
@@ -331,18 +375,11 @@ export function AgencyShopperDemoClient() {
   const [payoffPulse, setPayoffPulse] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(0)
   const [historyLength, setHistoryLength] = useState(1)
-  const [calloutBox, setCalloutBox] = useState<{ top: number; left: number; visible: boolean }>({
-    top: 0,
-    left: 0,
-    visible: false,
-  })
-  const [calloutLine, setCalloutLine] = useState('')
   const [announcement, setAnnouncement] = useState(
     'Search results for a Cleveland winter SUV question. The dealership has no website activity yet.',
   )
   const rootRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
-  const calloutRef = useRef<HTMLDivElement>(null)
   const beamPathRef = useRef<SVGPathElement>(null)
   const beamGlowRef = useRef<SVGPathElement>(null)
   const beamDotRef = useRef<SVGCircleElement>(null)
@@ -376,11 +413,15 @@ export function AgencyShopperDemoClient() {
   const tourRemainRef = useRef(0)
   const tourStartedAtRef = useRef(0)
   const recapTimerRef = useRef<number | null>(null)
+  const wipeTimerRef = useRef<number | null>(null)
+  const tourRevealTimerRef = useRef<number | null>(null)
+  const tourOriginRef = useRef(0)
   const seatingFilterRef = useRef<SeatingKey | null>(null)
   const guideChoiceRef = useRef<GuideChoice | null>(null)
   const inventoryEditedRef = useRef(false)
   const vehicleIdRef = useRef<string | null>(null)
   const availabilityOpenRef = useRef(false)
+  const reportScopeRef = useRef<ReportScope>('full')
   const liveId = useId()
   const faqPrefix = useId()
   const selected = vehicleById(vehicleId)
@@ -461,6 +502,10 @@ export function AgencyShopperDemoClient() {
   }, [tourMode])
 
   useEffect(() => {
+    reportScopeRef.current = reportScope
+  }, [reportScope])
+
+  useEffect(() => {
     return () => {
       timelineRef.current?.kill()
       pendingJourneyRef.current = null
@@ -469,6 +514,8 @@ export function AgencyShopperDemoClient() {
       if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current)
       if (tourPreviewTimerRef.current) window.clearTimeout(tourPreviewTimerRef.current)
       if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
+      if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
+      if (tourRevealTimerRef.current) window.clearTimeout(tourRevealTimerRef.current)
     }
   }, [])
 
@@ -478,8 +525,6 @@ export function AgencyShopperDemoClient() {
       const entry = historyRef.current[indexRef.current]
       site.scrollTop = restoreScrollRef.current ? entry.scrollTop : 0
     }
-    const measure = rootRef.current?.querySelector('.agency-demo-measure')
-    if (measure instanceof HTMLElement) measure.scrollTop = 0
     restoreScrollRef.current = false
     if (skipFocusRef.current || tourModeRef.current !== 'idle') {
       skipFocusRef.current = false
@@ -590,8 +635,32 @@ export function AgencyShopperDemoClient() {
   function clearTourTimer() {
     if (tourTimerRef.current) window.clearTimeout(tourTimerRef.current)
     if (tourPreviewTimerRef.current) window.clearTimeout(tourPreviewTimerRef.current)
+    if (tourRevealTimerRef.current) window.clearTimeout(tourRevealTimerRef.current)
     tourTimerRef.current = null
     tourPreviewTimerRef.current = null
+    tourRevealTimerRef.current = null
+  }
+
+  function clearWipe() {
+    if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
+    wipeTimerRef.current = null
+    setWipeTo(null)
+  }
+
+  function revealReport(next: ReportScope) {
+    if (next === reportScopeRef.current && !wipeTo) return
+    if (prefersReducedMotion()) {
+      clearWipe()
+      setReportScope(next)
+      return
+    }
+    setWipeTo(next)
+    setReportScope(next)
+    if (wipeTimerRef.current) window.clearTimeout(wipeTimerRef.current)
+    wipeTimerRef.current = window.setTimeout(() => {
+      setWipeTo(null)
+      wipeTimerRef.current = null
+    }, 680)
   }
 
   function stopTour() {
@@ -617,6 +686,7 @@ export function AgencyShopperDemoClient() {
     setPending(false)
     clearSignalVisuals()
     if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
+    clearWipe()
   }
 
   function flushShown() {
@@ -669,6 +739,20 @@ export function AgencyShopperDemoClient() {
       }
       setAvailabilityOpen(true)
       availabilityOpenRef.current = true
+      const snapshotVehicle = journey.vehicleId ?? vehicleIdRef.current
+      if (snapshotVehicle) {
+        setClickSnapshot({
+          discoveryPath: journey.discoveryPath ?? discoveryPath,
+          guideChoice: journey.guideChoice !== undefined ? journey.guideChoice : guideChoiceRef.current,
+          seatingFilter:
+            journey.seatingFilter !== undefined ? journey.seatingFilter : seatingFilterRef.current,
+          inventoryEdited: inventoryEditedRef.current,
+          vehicleId: snapshotVehicle,
+        })
+      }
+      const tourReveal = journey.initiator === 'tour' && tourModeRef.current === 'run'
+      setReportScope(tourReveal && !prefersReducedMotion() ? 'last' : 'full')
+      setWipeTo(null)
       setRecapOpen(false)
       if (recapTimerRef.current) window.clearTimeout(recapTimerRef.current)
       recapTimerRef.current = window.setTimeout(
@@ -783,6 +867,7 @@ export function AgencyShopperDemoClient() {
     setGuideChoice(entry.guideChoice)
     setInventoryEdited(entry.inventoryEdited)
     setRecapOpen(false)
+    clearWipe()
     const nextAvailabilityOpen =
       entry.stage === 'vehicle' &&
       entry.vehicleId !== null &&
@@ -994,6 +1079,9 @@ export function AgencyShopperDemoClient() {
     restoreScrollRef.current = false
     cancelJourney()
     setRecapOpen(false)
+    setReportScope('full')
+    setClickSnapshot(null)
+    clearWipe()
     setSeatingFilter(null)
     setGuideChoice(null)
     setInventoryEdited(false)
@@ -1025,8 +1113,6 @@ export function AgencyShopperDemoClient() {
     setAnnouncement('Journey restarted. Search results are showing. No website activity yet.')
     const site = siteNode()
     if (site) site.scrollTop = 0
-    const measure = rootRef.current?.querySelector('.agency-demo-measure')
-    if (measure instanceof HTMLElement) measure.scrollTop = 0
   }
 
   function tourTarget(action: TourAction) {
@@ -1064,22 +1150,31 @@ export function AgencyShopperDemoClient() {
   function scheduleTourBeat(step: number) {
     clearTourTimer()
     if (tourModeRef.current !== 'run') return
-    if (step >= TOUR_BEATS.length) {
-      tourTimerRef.current = window.setTimeout(() => stopTour(), 2200)
+    if (step >= TOUR_ACTIONS.length) {
+      const elapsed = Date.now() - tourOriginRef.current
+      const revealWait = Math.max(0, TOUR_REVEAL_MS - elapsed)
+      const holdWait = Math.max(revealWait + 240, TOUR_HOLD_MS - elapsed)
+      tourRevealTimerRef.current = window.setTimeout(() => {
+        if (tourModeRef.current !== 'run') return
+        revealReport('full')
+      }, revealWait)
+      tourTimerRef.current = window.setTimeout(() => stopTour(), holdWait)
       return
     }
-    const beat = TOUR_BEATS[step]
+    const action = TOUR_ACTIONS[step]
+    const elapsed = Date.now() - tourOriginRef.current
+    const wait = Math.max(420, TOUR_MARKS_MS[step] - elapsed)
     tourStepRef.current = step
-    tourRemainRef.current = beat.pause
+    tourRemainRef.current = wait
     tourStartedAtRef.current = Date.now()
     tourPreviewTimerRef.current = window.setTimeout(() => {
       if (tourModeRef.current !== 'run') return
-      previewTourTarget(beat.action)
-    }, Math.max(240, beat.pause - 780))
+      previewTourTarget(action)
+    }, Math.max(180, wait - 780))
     tourTimerRef.current = window.setTimeout(() => {
       if (tourModeRef.current !== 'run' || tourStepRef.current !== step) return
-      runTourAction(beat.action)
-    }, beat.pause)
+      runTourAction(action)
+    }, wait)
   }
 
   function startTour() {
@@ -1087,6 +1182,7 @@ export function AgencyShopperDemoClient() {
     tourStepRef.current = 0
     initiatorRef.current = 'tour'
     tourModeRef.current = 'run'
+    tourOriginRef.current = Date.now()
     setTourMode('run')
     scheduleTourBeat(0)
   }
@@ -1113,13 +1209,13 @@ export function AgencyShopperDemoClient() {
     const remain = Math.max(400, tourRemainRef.current)
     tourRemainRef.current = remain
     tourStartedAtRef.current = Date.now()
+    if (step >= TOUR_ACTIONS.length) {
+      scheduleTourBeat(step)
+      return
+    }
     tourTimerRef.current = window.setTimeout(() => {
       if (tourModeRef.current !== 'run') return
-      if (step >= TOUR_BEATS.length) {
-        stopTour()
-        return
-      }
-      runTourAction(TOUR_BEATS[step].action)
+      runTourAction(TOUR_ACTIONS[step])
     }, remain)
   }
 
@@ -1251,32 +1347,52 @@ export function AgencyShopperDemoClient() {
 
   const viewingAvailability =
     stage === 'vehicle' && availabilityOpen && vehicleId !== null && vehicleId === availabilityVehicleId
+  const recapVehicle = vehicleById(availabilityVehicleId) ?? shownVehicle
+  const snapshot = clickSnapshot
+  const snapshotVehicle = vehicleById(snapshot?.vehicleId ?? availabilityVehicleId)
+  const snapshotPath = snapshot?.discoveryPath ?? discoveryPath
+  const snapshotFit =
+    snapshot?.seatingFilter === 'three-row' || snapshot?.guideChoice === 'three-row'
+      ? 'Three rows'
+      : snapshot?.seatingFilter === 'five-seat' || snapshot?.guideChoice === 'five-seat'
+        ? 'Five seats'
+        : snapshot?.inventoryEdited
+          ? seatingLabel(snapshot.seatingFilter) ?? 'Both SUVs'
+          : snapshot?.guideChoice === 'both'
+            ? 'Both SUVs'
+            : 'Winter guide'
+  const lastClick = viewingAvailability && reportScope === 'last'
   const insight = viewingAvailability
-    ? {
-        kicker: 'Availability',
-        headline: (
-          <>
-            They checked <em>availability.</em>
-          </>
-        ),
-        explanation: 'Would your report give the guide credit?',
-        evidenceLabel: discoveryPath === 'ai' ? 'AI Overview' : 'Organic search',
-        evidence: selected
-          ? `${guideChoice === 'three-row' ? 'Three rows' : guideChoice === 'five-seat' ? 'Five seats' : 'Winter guide'} → ${selected.model} · ${selected.stock}`
-          : 'Availability click',
-      }
+    ? lastClick
+      ? {
+          kicker: 'Availability',
+          headline: (
+            <>
+              You see <em>one click.</em>
+            </>
+          ),
+          explanation: snapshotVehicle
+            ? `Check Availability · ${snapshotVehicle.stock}. How did they get here?`
+            : 'Check Availability. How did they get here?',
+        }
+      : {
+          kicker: 'Availability',
+          headline: (
+            <>
+              They checked <em>availability.</em>
+            </>
+          ),
+          explanation: 'Would your report give the guide credit?',
+        }
     : stage === 'vehicle' && selected
       ? {
           kicker: 'Vehicle detail',
           headline: (
             <>
-              They picked <em>one SUV.</em>
+              Now it’s <em>one SUV.</em>
             </>
           ),
-          explanation:
-            'The winter guide can be connected to this vehicle view, right down to the stock number.',
-          evidenceLabel: 'Vehicle viewed',
-          evidence: `${selected.shortName} · ${selected.stock}`,
+          explanation: `They opened the ${selected.model}. Your reporting can connect that winter guide to stock ${selected.stock}.`,
         }
       : stage === 'inventory'
         ? inventoryEdited
@@ -1288,31 +1404,27 @@ export function AgencyShopperDemoClient() {
                 </>
               ),
               explanation: seatingFilter
-                ? 'They changed the seating filter and are looking at the matching inventory.'
-                : 'They opened the list again to compare both SUVs.',
-              evidenceLabel: 'Inventory filter',
-              evidence: seatingLabel(seatingFilter) ?? 'Both SUVs',
+                ? `They filtered by seating and found the Ford ${vehicleForSeating(seatingFilter)?.model ?? 'SUV'}.`
+                : 'They cleared the seating filter to compare both SUVs.',
             }
           : {
               kicker: 'Inventory',
-              headline: (
-                <>
-                  They’re shopping <em>your lot.</em>
-                </>
-              ),
+              headline:
+                guideChoice === 'three-row' || guideChoice === 'five-seat' ? (
+                  <>
+                    Your guide <em>did the filtering.</em>
+                  </>
+                ) : (
+                  <>
+                    They’re shopping <em>your lot.</em>
+                  </>
+                ),
               explanation:
                 guideChoice === 'three-row'
-                  ? 'They asked for three rows. Your guide took them straight to matching inventory.'
+                  ? 'They chose three rows. Your guide took them straight to the Explorer in your inventory.'
                   : guideChoice === 'five-seat'
-                    ? 'They said five seats work. Your guide took them straight to matching inventory.'
-                    : 'They went from the guide to both SUVs on your lot.',
-              evidenceLabel: 'From the guide',
-              evidence:
-                guideChoice === 'three-row'
-                  ? 'Three rows → Ford Explorer'
-                  : guideChoice === 'five-seat'
-                    ? 'Five seats → Ford Bronco Sport'
-                    : 'Two models → Two matches',
+                    ? 'They chose five seats. Your guide took them straight to the Bronco Sport in your inventory.'
+                    : 'One click took them from your guide to both matching SUVs.',
             }
         : stage === 'guide'
           ? {
@@ -1328,105 +1440,60 @@ export function AgencyShopperDemoClient() {
                   </>
                 ),
               explanation:
-                'Your guide gave them a reason to visit before they picked a model.',
-              evidenceLabel: 'Where they landed',
-              evidence: `${discoveryPath === 'ai' ? 'AI Overview' : 'Organic search'} → Your SUV guide`,
+                discoveryPath === 'ai'
+                  ? 'Your winter guide earned a visit before they’d even picked a model.'
+                  : 'Their question brought them to your site. Now your guide can help them choose.',
             }
           : {
               kicker: 'Discovery',
               headline: (
                 <>
-                  They didn’t search for <em>your store.</em>
+                  They didn’t search <em>for your store.</em>
                 </>
               ),
               explanation:
-                'They asked which SUV fits a Cleveland winter. Your guide is right there in the answer.',
-              evidenceLabel: 'Search query',
-              evidence: `“${QUERY}”`,
+                'They asked about Cleveland winters. Your guide appears in the AI answer and in search.',
             }
-  const calloutCopy = viewingAvailability
-    ? 'Your dealership could understand this journey.'
-    : stage === 'search'
-      ? 'Your dealership could be here.'
-      : stage === 'guide'
-        ? 'Answer the question.'
-        : stage === 'inventory'
-          ? 'Turn research into shopping.'
-          : 'Make the interest specific.'
   const title = pageTitle(stage, selected)
   const address = pageAddress(stage, selected, stage === 'inventory' ? seatingFilter : null)
   const researchPath = discoveryPath ?? 'organic'
-  const recapVehicle = vehicleById(availabilityVehicleId) ?? shownVehicle
+  const sceneIndex =
+    viewingAvailability || (reachedAvailability && recapOpen)
+      ? 4
+      : stage === 'vehicle'
+        ? 3
+        : stage === 'inventory'
+          ? 2
+          : stage === 'guide'
+            ? 1
+            : 0
+  const helpCopy = recapOpen
+    ? 'Compare the two reporting views.'
+    : tourMode !== 'idle'
+      ? 'Choose any action to take over.'
+      : stage === 'search'
+        ? 'Choose a yellow box to begin.'
+        : 'Follow the yellow boxes.'
 
   useLayoutEffect(() => {
     const frame = frameRef.current
-    const callout = calloutRef.current
-    const site = siteNode()
-    if (!frame || !callout || !site) return
-
+    if (!frame) return
     const update = () => {
       const frameRect = frame.getBoundingClientRect()
       const overlay = frame.querySelector('.agency-demo-overlay')
       if (overlay instanceof SVGSVGElement) {
         overlay.setAttribute('viewBox', `0 0 ${frameRect.width} ${frameRect.height}`)
       }
-
-      const target =
-        stage === 'search'
-          ? (visibleInSite(site, site.querySelector('.agency-demo-aio-source'))
-              ? site.querySelector('.agency-demo-aio-source')
-              : visibleInSite(site, site.querySelector('.agency-demo-serp'))
-                ? site.querySelector('.agency-demo-serp')
-                : null)
-          : stage === 'guide'
-            ? site.querySelector('[data-tour="three-row"]')
-            : stage === 'inventory'
-              ? site.querySelector('.agency-demo-listing-action .agency-demo-site-btn')
-              : site.querySelector('.is-convert')
-
-      if (!target || (stage !== 'search' && !visibleInSite(site, target) && stage !== 'vehicle')) {
-        setCalloutBox((current) => ({ ...current, visible: false }))
-        setCalloutLine('')
-        return
-      }
-
-      if (stage !== 'search') {
-        setCalloutBox({ top: 0, left: 0, visible: true })
-        setCalloutLine('')
-        return
-      }
-
-      const targetRect = target.getBoundingClientRect()
-      const stacked = window.matchMedia('(max-width: 979px)').matches
-      const calloutRect = callout.getBoundingClientRect()
-
-      if (stacked) {
-        setCalloutBox({ top: 0, left: 0, visible: true })
-        setCalloutLine('')
-        return
-      }
-
-      setCalloutBox({ top: 0, left: 0, visible: true })
-      const startX = targetRect.right - frameRect.left
-      const startY = targetRect.top - frameRect.top + Math.min(targetRect.height / 2, 28)
-      const endX = calloutRect.left - frameRect.left
-      const endY = calloutRect.top - frameRect.top + calloutRect.height / 2
-      const midX = (startX + endX) / 2
-      setCalloutLine(`M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`)
     }
-
     update()
     const observer = new ResizeObserver(update)
     observer.observe(frame)
-    observer.observe(site)
-    site.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
       observer.disconnect()
-      site.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [stage, vehicleId, historyIndex, reachedAvailability, calloutCopy, calloutBox.visible])
+  }, [stage, vehicleId, historyIndex, recapOpen])
 
   useLayoutEffect(() => {
     if (!pending) return
@@ -1570,42 +1637,59 @@ export function AgencyShopperDemoClient() {
   return (
     <div
       ref={rootRef}
-      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${pending ? ' is-pending' : ''}${shown.availability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}${fresh ? ' is-fresh' : ''}${tourMode !== 'idle' ? ' is-touring' : ''}${recapOpen ? ' is-recap' : ''}`}
+      className={`agency-demo-stage${signal ? ' is-signaling' : ''}${pending ? ' is-pending' : ''}${shown.availability ? ' is-complete' : ''}${payoffPulse ? ' is-payoff' : ''}${fresh ? ' is-fresh' : ''}${tourMode !== 'idle' ? ' is-touring' : ''}${recapOpen ? ' is-recap' : ''}${lastClick ? ' is-last-click' : ''}`}
       data-direction={direction}
       data-stage={stage}
       data-progress={completedCount}
       data-path={discoveryPath ?? 'none'}
       data-tour={tourMode}
+      data-scene={sceneIndex}
+      data-report={reportScope}
     >
-      <div className="agency-demo-toolbar">
-        <p>
-          {stage === 'search'
-            ? 'Search'
-            : stage === 'guide'
-              ? 'Research'
-              : stage === 'inventory'
-                ? 'Inventory'
-                : 'Vehicle'}
-        </p>
-        <div className="agency-demo-toolbar-actions">
+      <header className="agency-demo-headline">
+        <div className="agency-demo-intro">
+          <p className="agency-demo-over">
+            <span className="agency-demo-slashes" aria-hidden="true" />
+            The shopper journey
+          </p>
+          <h2 id="shopper-demo-heading">
+            From search to <em>stock number.</em>
+          </h2>
+        </div>
+        <div className="agency-demo-tools">
+          <p className="agency-demo-stage-status">
+            {stage === 'search'
+              ? 'Search'
+              : stage === 'guide'
+                ? 'Research'
+                : stage === 'inventory'
+                  ? 'Inventory'
+                  : 'Vehicle'}
+          </p>
           <button type="button" className="agency-demo-watch" onClick={toggleTour}>
             {tourMode === 'run'
               ? 'Pause'
               : tourMode === 'pause'
                 ? 'Resume'
                 : shown.availability
-                  ? 'Replay · 21s'
-                  : 'Watch the journey · 21s'}
+                  ? 'Replay'
+                  : 'Watch the journey'}
+            {tourMode === 'idle' && !shown.availability ? <span>21s</span> : null}
           </button>
-          <button type="button" className="agency-demo-restart" onClick={restart}>
-            Restart journey
+          <button
+            type="button"
+            className="agency-demo-restart"
+            onClick={restart}
+            aria-label="Restart journey"
+            title="Restart journey"
+          >
+            ↺
           </button>
         </div>
-      </div>
+      </header>
 
       <div className="agency-demo-frame" ref={frameRef}>
         <svg className="agency-demo-overlay" aria-hidden="true" preserveAspectRatio="none">
-          {calloutLine ? <path className="agency-demo-callout-line" d={calloutLine} /> : null}
           <path ref={beamGlowRef} className="agency-demo-beam-glow" />
           <path ref={beamPathRef} className="agency-demo-beam-path" />
           <circle ref={beamSourceRef} className="agency-demo-beam-source" r="8" />
@@ -1671,39 +1755,27 @@ export function AgencyShopperDemoClient() {
                     </p>
                   </div>
                   <div className="agency-demo-search-tabs" aria-hidden="true">
+                    <span>AI Mode</span>
                     <span className="is-active">All</span>
                     <span>Images</span>
                     <span>Shopping</span>
                     <span>News</span>
                     <span>More</span>
                   </div>
-                  <h3 ref={stageHeadingRef} tabIndex={-1} id="demo-search-heading">
+                  <h3 ref={stageHeadingRef} tabIndex={-1} id="demo-search-heading" className="sr-only">
                     Search results
                   </h3>
 
                   <section className="agency-demo-aio" aria-labelledby="demo-aio-heading">
                     <div className="agency-demo-aio-main">
-                      <p className="agency-demo-aio-kicker">
+                      <p className="agency-demo-aio-kicker" id="demo-aio-heading">
                         <SparkIcon />
                         AI Overview
                       </p>
-                      <h4 id="demo-aio-heading">
-                        For Northeast Ohio winters, consider an SUV with{' '}
-                        <strong>four-wheel drive</strong>, appropriate winter tires, and the right
-                        seating capacity.
-                      </h4>
                       <p>
-                        The Ford Bronco Sport and Ford Explorer are two options worth comparing.
-                        A compact Bronco Sport suits everyday five-seat driving. An Explorer gives a
-                        family three rows. Four-wheel drive can help with traction, but winter tires
-                        still matter for braking and cornering.
-                        <sup>2</sup>
-                        <sup>3</sup>
-                      </p>
-                      <p>
-                        Compare both models in the Cleveland winter SUV guide from {retailer.name}{' '}
-                        ({retailer.domain}).
-                        <sup>1</sup>
+                        For Cleveland winters, compare <strong>seating, cargo space and drivetrain.</strong>{' '}
+                        Ford Demo’s winter guide compares the five-seat Bronco Sport and three-row
+                        Explorer.
                       </p>
                       <button
                         type="button"
@@ -1716,39 +1788,14 @@ export function AgencyShopperDemoClient() {
                         </span>
                         <span>
                           <small>{retailer.domain}</small>
-                          Best Family SUVs for Cleveland Winters
-                          <em>{retailer.name} · Model research</em>
+                          <span className="agency-demo-entry-title">Best Family SUVs for Cleveland Winters</span>
                         </span>
                         <strong className="agency-demo-your-site">Your site</strong>
                       </button>
-                      <div className="agency-demo-aio-models">
-                        {vehicles.map((vehicle) => (
-                          <p key={vehicle.id}>
-                            <strong>{vehicle.shortName}</strong>
-                            <span>
-                              {vehicle.seatingKey === 'three-row'
-                                ? 'Three-row SUV for families needing extra room.'
-                                : 'Five-seat compact SUV for everyday driving.'}
-                            </span>
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="agency-demo-aio-rail">
-                      <p className="agency-demo-aio-sources-label">Sources</p>
-                      <div className="agency-demo-aio-sources">
-                        <span>
-                          <i>1</i>
-                          {retailer.domain}
-                        </span>
-                        <span>
-                          <i>2</i>
-                          Edmunds
-                        </span>
-                        <span>
-                          <i>3</i>
-                          Car and Driver
-                        </span>
+                      <div className="agency-demo-publishers">
+                        <span>Other sources</span>
+                        <span>Edmunds</span>
+                        <span>Car and Driver</span>
                       </div>
                     </div>
                   </section>
@@ -1769,20 +1816,10 @@ export function AgencyShopperDemoClient() {
                         </small>
                       </span>
                     </span>
-                    <span className="agency-demo-serp-body">
-                      <span>
-                        <span className="agency-demo-serp-title">{researchGuide.title} | {retailer.name}</span>
-                        <span className="agency-demo-serp-desc">
-                          Compare the Ford Bronco Sport and Explorer, explore 4WD and find the right
-                          fit for your family.
-                        </span>
-                      </span>
-                      <img
-                        src={imagery.bronco.src}
-                        alt=""
-                        width={imagery.bronco.width}
-                        height={imagery.bronco.height}
-                      />
+                    <span className="agency-demo-serp-title">{researchGuide.title} | {retailer.name}</span>
+                    <span className="agency-demo-serp-desc">
+                      Compare two Ford SUVs by seating, drivetrain and cargo space, then find one that
+                      fits your family in Cleveland.
                     </span>
                   </button>
                   {supportingResults.map((result) => (
@@ -2237,111 +2274,137 @@ export function AgencyShopperDemoClient() {
               ) : null}
             </div>
             {recapOpen && recapVehicle ? (
-              <section className="agency-demo-recap" aria-label="Journey recap">
-                <p className="agency-demo-recap-kicker">Availability click</p>
-                <button
-                  type="button"
-                  className="agency-demo-recap-back"
-                  onClick={() => {
-                    setRecapOpen(false)
-                    setAnnouncement(`Returned to ${recapVehicle.name}, stock ${recapVehicle.stock}.`)
-                  }}
+              <>
+                <section
+                  className={`agency-demo-recap${reportScope === 'last' ? ' is-last' : ''}${wipeTo ? ' is-wiping' : ''}`}
+                  aria-label="Journey recap"
                 >
-                  Back to vehicle
-                </button>
-                <h3>
-                  <em>“{QUERY}”</em>
-                </h3>
-                <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
-                <img
-                  src={recapVehicle.image}
-                  alt={recapVehicle.alt}
-                  width={recapVehicle.imageWidth}
-                  height={recapVehicle.imageHeight}
-                />
-                <p className="agency-demo-recap-model">
-                  {recapVehicle.name}
-                  <span>{recapVehicle.seating}</span>
-                </p>
-              </section>
+                  <p className="agency-demo-recap-kicker">
+                    {reportScope === 'last' ? 'Last click' : 'Availability click'}
+                  </p>
+                  <button
+                    type="button"
+                    className="agency-demo-recap-back"
+                    onClick={() => {
+                      setRecapOpen(false)
+                      setAnnouncement(`Returned to ${recapVehicle.name}, stock ${recapVehicle.stock}.`)
+                    }}
+                  >
+                    Back to vehicle
+                  </button>
+                  <h3>
+                    <em>
+                      {reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}
+                    </em>
+                  </h3>
+                  <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
+                  <img
+                    className={recapVehicle.id === 'white-compact' ? 'is-bronco' : 'is-explorer'}
+                    src={recapVehicle.image}
+                    alt={recapVehicle.alt}
+                    width={recapVehicle.imageWidth}
+                    height={recapVehicle.imageHeight}
+                  />
+                  <p className="agency-demo-recap-model">
+                    {recapVehicle.name}
+                    <span>{recapVehicle.seating}</span>
+                  </p>
+                </section>
+                {wipeTo ? (
+                  <>
+                    <section
+                      className={`agency-demo-recap is-outgoing${wipeTo === 'full' ? ' is-last' : ''}`}
+                      aria-hidden="true"
+                      inert
+                    >
+                      <p className="agency-demo-recap-kicker">
+                        {wipeTo === 'full' ? 'Last click' : 'Availability click'}
+                      </p>
+                      <h3>
+                        <em>{wipeTo === 'full' ? '“Check Availability”' : `“${QUERY}”`}</em>
+                      </h3>
+                      <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
+                      <img
+                        className={recapVehicle.id === 'white-compact' ? 'is-bronco' : 'is-explorer'}
+                        src={recapVehicle.image}
+                        alt=""
+                        width={recapVehicle.imageWidth}
+                        height={recapVehicle.imageHeight}
+                      />
+                      <p className="agency-demo-recap-model">
+                        {recapVehicle.name}
+                        <span>{recapVehicle.seating}</span>
+                      </p>
+                    </section>
+                    <div
+                      className={`agency-demo-seam${wipeTo === 'last' ? ' is-to-last' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </>
+                ) : null}
+              </>
             ) : null}
           </div>
         </div>
 
         <div className="agency-demo-aside">
-        <div
-          ref={calloutRef}
-          className={`agency-demo-callout${calloutBox.visible ? ' is-visible' : ''}`}
-        >
-          <p>{calloutCopy}</p>
-        </div>
         <aside
           className="agency-demo-measure"
           aria-labelledby="demo-measure-heading"
+          data-scene={sceneIndex}
         >
-          <div className="agency-demo-measure-head">
-            <p className="agency-demo-measure-kicker">Dealership intelligence</p>
-            <p className="agency-demo-measure-journey">Journey</p>
+          <div className="agency-demo-scene" aria-hidden="true">
+            <img src="/demo/cleveland.svg" alt="" />
           </div>
-          <p className="agency-demo-insight-kicker">{insight.kicker}</p>
-          <h3 id="demo-measure-heading">{insight.headline}</h3>
-          <p className="agency-demo-insight-copy">{insight.explanation}</p>
-          {stage === 'guide' && faqNote ? (
-            <p className="agency-demo-insight-faq">They opened “{faqNote}”.</p>
-          ) : null}
-
-          <div className="agency-demo-payoff-slot">
-            {viewingAvailability && selected ? (
-              <div className="agency-demo-payoff">
-                <p className="agency-demo-payoff-note">Availability click, not a submitted lead.</p>
-                <div className="agency-demo-payoff-actions">
-                  <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
-                    Review My Dealership →
-                  </a>
+          <div className="agency-demo-measure-head">
+            <p className="agency-demo-measure-kicker">Dealership view</p>
+            <p className="agency-demo-measure-journey">
+              0{sceneIndex + 1} <span>/ 05</span>
+            </p>
+          </div>
+          <div className="agency-demo-impact">
+            <p className="agency-demo-insight-kicker">{insight.kicker}</p>
+            <h3 id="demo-measure-heading">{insight.headline}</h3>
+            <p className="agency-demo-insight-copy">{insight.explanation}</p>
+            {stage === 'guide' && faqNote ? (
+              <p className="agency-demo-insight-faq">They opened “{faqNote}”.</p>
+            ) : null}
+            {reachedAvailability && snapshotVehicle ? (
+              <div className="agency-demo-report">
+                <div className="agency-demo-switch" role="group" aria-label="Compare reporting views">
+                  <button
+                    type="button"
+                    aria-pressed={reportScope === 'last'}
+                    onClick={() => revealReport('last')}
+                  >
+                    Last click
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={reportScope === 'full'}
+                    onClick={() => revealReport('full')}
+                  >
+                    Full journey
+                  </button>
                 </div>
-              </div>
-            ) : stage === 'vehicle' && selected ? (
-              <div className="agency-demo-payoff">
-                <div className="agency-demo-payoff-actions">
-                  <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
-                    Review My Dealership →
-                  </a>
-                </div>
-              </div>
-            ) : reachedAvailability ? (
-              <div className="agency-demo-payoff">
-                <p className="agency-demo-payoff-note">Availability click, not a submitted lead.</p>
-                <div className="agency-demo-payoff-actions">
-                  <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
-                    Review My Dealership →
-                  </a>
-                </div>
+                <p className="agency-demo-chain">
+                  {reportScope === 'full' ? (
+                    <>
+                      <span>{snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}</span>
+                      <span>Winter guide</span>
+                      <span>{snapshotFit}</span>
+                      <span>{snapshotVehicle.model}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{snapshotVehicle.stock}</span>
+                      <span>Availability click</span>
+                    </>
+                  )}
+                </p>
               </div>
             ) : null}
           </div>
-
-          {shown.vehicle && shownVehicle ? (
-            <figure className={`agency-demo-observed${fresh === 'vehicle' ? ' is-fresh' : ''}`}>
-              <img
-                src={shownVehicle.image}
-                alt=""
-                width={shownVehicle.imageWidth}
-                height={shownVehicle.imageHeight}
-              />
-              <figcaption>
-                <em>Vehicle in view</em>
-                <strong>{shownVehicle.stock}</strong>
-                <span>
-                  {shownVehicle.shortName} · {formatPrice(shownVehicle.price)}
-                </span>
-              </figcaption>
-            </figure>
-          ) : (
-            <div className="agency-demo-proof">
-              <small>{insight.evidenceLabel}</small>
-              <strong>{insight.evidence}</strong>
-            </div>
-          )}
 
           <ol className="agency-demo-journey" aria-label="Observed journey">
             {milestones.map((milestone) => {
@@ -2356,26 +2419,38 @@ export function AgencyShopperDemoClient() {
                   data-milestone={milestone.id}
                 >
                   <span className="agency-demo-journey-mark" aria-hidden="true">
-                    {complete && milestone.id !== 'discovery' ? <CheckIcon /> : null}
+                    {complete && milestone.id !== 'discovery' ? <CheckIcon /> : <StopIcon id={milestone.id} />}
                   </span>
-                  <div>
-                    <strong>{milestone.label}</strong>
-                    {detail ? <span>{detail}</span> : null}
-                  </div>
+                  <strong>{milestone.label}</strong>
+                  {detail ? <span className="sr-only">{detail}</span> : null}
                 </li>
               )
             })}
           </ol>
+
+          {reachedAvailability ? (
+            <div className="agency-demo-payoff">
+              <a href="#opportunity-review" className="agency-btn agency-demo-review" data-review-cta="journey">
+                Review My Dealership →
+              </a>
+            </div>
+          ) : null}
         </aside>
         </div>
       </div>
 
-      <p className="agency-demo-disclosure">
-        Interactive demonstration featuring a fictional Ford Demo dealership, simulated search
-        visibility and shopper activity. Search placement is not a verified ranking or referral.
-        Vehicle prices are reference base MSRP figures. No actual dealership leads or performance
-        results are represented.
-      </p>
+      <div className="agency-demo-foot">
+        <p className="agency-demo-help">
+          <i aria-hidden="true" />
+          {helpCopy}
+        </p>
+        <p className="agency-demo-disclosure">
+          Interactive demonstration featuring a fictional Ford Demo dealership, simulated search
+          visibility and shopper activity. Search placement is not a verified ranking or referral.
+          Vehicle prices are reference base MSRP figures. No actual dealership leads or performance
+          results are represented.
+        </p>
+      </div>
 
       <p id={liveId} className="sr-only" aria-live="polite">
         {announcement}

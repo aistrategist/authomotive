@@ -707,10 +707,17 @@
 }
 
 .agency-demo {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 6.5rem;
   overflow-anchor: none;
-  background: #efe8dc;
-  color: #16191b;
+  background: #f4f3ec;
+  color: #102521;
+}
+
+@media (max-width: 979px) {
+  .agency-demo {
+    scroll-margin-top: 5.5rem;
+    padding-top: 0.35rem;
+  }
 }
 
 /* Shopper demonstration styles live in agency-demo.css. */
