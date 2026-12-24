@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AgencyAiMarks } from '@/components/agency/agency-ai-marks'
 
 const groups = [
   {
@@ -64,9 +65,10 @@ export function AgencyOrganicIntro() {
         <div className="agency-intro-aside">
           <div className="agency-intro-body">
             <p>
-              We create exceptional automotive content designed to get your dealership discovered in
-              Google Search, AI Overviews and answers from platforms like ChatGPT.
+              We create exceptional automotive content designed to get your dealership discovered
+              across traditional search and the AI platforms your buyers use.
             </p>
+            <AgencyAiMarks />
             <p>
               Then we track how shoppers move from research to your inventory and use those insights
               to guide what we create next.
