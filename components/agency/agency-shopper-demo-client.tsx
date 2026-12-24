@@ -2876,6 +2876,10 @@ export function AgencyShopperDemoClient() {
                     <em>{reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}</em>
                   </h3>
                   <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
+                  <span
+                    className={`agency-demo-recap-ground${recapVehicle.id === 'white-compact' ? ' is-bronco' : ' is-explorer'}`}
+                    aria-hidden="true"
+                  />
                   <img
                     className={recapVehicle.id === 'white-compact' ? 'is-bronco' : 'is-explorer'}
                     src={recapVehicle.image}
@@ -2883,6 +2887,11 @@ export function AgencyShopperDemoClient() {
                     width={recapVehicle.imageWidth}
                     height={recapVehicle.imageHeight}
                   />
+                  <p className="agency-demo-recap-interest">
+                    <i aria-hidden="true" />
+                    <span>Buyer interest detected</span>
+                    <em>Availability checked · {recapVehicle.stock}</em>
+                  </p>
                   <p className="agency-demo-recap-model">
                     {recapVehicle.name}
                     <span>{recapVehicle.seating}</span>
@@ -2908,6 +2917,10 @@ export function AgencyShopperDemoClient() {
                         <em>{wipeTo === 'full' ? '“Check Availability”' : `“${QUERY}”`}</em>
                       </h3>
                       <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
+                      <span
+                        className={`agency-demo-recap-ground${recapVehicle.id === 'white-compact' ? ' is-bronco' : ' is-explorer'}`}
+                        aria-hidden="true"
+                      />
                       <img
                         className={recapVehicle.id === 'white-compact' ? 'is-bronco' : 'is-explorer'}
                         src={recapVehicle.image}
@@ -2915,6 +2928,11 @@ export function AgencyShopperDemoClient() {
                         width={recapVehicle.imageWidth}
                         height={recapVehicle.imageHeight}
                       />
+                      <p className="agency-demo-recap-interest">
+                        <i aria-hidden="true" />
+                        <span>Buyer interest detected</span>
+                        <em>Availability checked · {recapVehicle.stock}</em>
+                      </p>
                       <p className="agency-demo-recap-model">
                         {recapVehicle.name}
                         <span>{recapVehicle.seating}</span>

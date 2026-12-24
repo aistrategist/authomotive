@@ -1,7 +1,7 @@
 import { AgencyAbout } from '@/components/agency/agency-about'
 import { AgencyFooter } from '@/components/agency/agency-footer'
 import { AgencyHeader } from '@/components/agency/agency-header'
-import { AgencyHero } from '@/components/agency/agency-hero'
+import { AgencyHero, type HeroVariant } from '@/components/agency/agency-hero'
 import { AgencyOrganicIntro } from '@/components/agency/agency-organic-intro'
 import { AgencyReview } from '@/components/agency/agency-review'
 import { AgencyServices } from '@/components/agency/agency-services'
@@ -9,7 +9,7 @@ import { AgencyShopperDemo } from '@/components/agency/agency-shopper-demo'
 import '@/app/agency.css'
 import '@/app/agency-demo.css'
 
-export function AgencyHome() {
+export function AgencyHome({ heroVariant = 'photo' }: { heroVariant?: HeroVariant }) {
   return (
     <div className="agency">
       <a
@@ -20,7 +20,7 @@ export function AgencyHome() {
       </a>
       <AgencyHeader />
       <main id="main-content" className="agency-main">
-        <AgencyHero />
+        <AgencyHero variant={heroVariant} />
         <AgencyOrganicIntro />
         <AgencyShopperDemo />
         <AgencyServices />

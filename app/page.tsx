@@ -69,26 +69,39 @@ const structuredData = {
   ],
 }
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ hero?: string | string[] }>
+}) {
+  const heroParam = (await searchParams).hero
+  const heroVariant = heroParam === 'showroom' ? 'showroom' : 'photo'
+
   return (
     <>
-      <link
-        rel="preload"
-        as="image"
-        type="image/avif"
-        imageSrcSet="/hero/car-dealership-marketing-768.avif 768w, /hero/car-dealership-marketing-1024.avif 1024w, /hero/car-dealership-marketing-1440.avif 1440w, /hero/car-dealership-marketing-1838.avif 1838w"
-        imageSizes="100vw"
-        media="(min-width: 900px)"
-      />
-      <link
-        rel="preload"
-        as="image"
-        type="image/avif"
-        imageSrcSet="/hero/car-dealership-marketing-mobile-640.avif 640w, /hero/car-dealership-marketing-mobile-860.avif 860w, /hero/car-dealership-marketing-mobile-1066.avif 1066w"
-        imageSizes="100vw"
-        media="(max-width: 899px)"
-      />
-      <AgencyHome />
+      {heroVariant === 'showroom' ? (
+        <link rel="preload" as="image" href="/images/ford-explorer-active.webp" />
+      ) : (
+        <>
+          <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            imageSrcSet="/hero/car-dealership-marketing-768.avif 768w, /hero/car-dealership-marketing-1024.avif 1024w, /hero/car-dealership-marketing-1440.avif 1440w, /hero/car-dealership-marketing-1838.avif 1838w"
+            imageSizes="100vw"
+            media="(min-width: 900px)"
+          />
+          <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            imageSrcSet="/hero/car-dealership-marketing-mobile-640.avif 640w, /hero/car-dealership-marketing-mobile-860.avif 860w, /hero/car-dealership-marketing-mobile-1066.avif 1066w"
+            imageSizes="100vw"
+            media="(max-width: 899px)"
+          />
+        </>
+      )}
+      <AgencyHome heroVariant={heroVariant} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

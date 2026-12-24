@@ -2537,7 +2537,7 @@
 }
 
 /* Keep the surface opaque throughout the reveal. Only its contents enter. */
-.agency-demo-recap.is-entering:not(.is-outgoing):not(.is-wiping) > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model) {
+.agency-demo-recap.is-entering:not(.is-outgoing):not(.is-wiping) > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model, .agency-demo-recap-ground, .agency-demo-recap-interest) {
   animation: agency-demo-recap-in 0.38s ease-out both;
 }
 
@@ -2631,7 +2631,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .agency-demo-recap.is-entering:not(.is-outgoing) > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model) {
+  .agency-demo-recap.is-entering:not(.is-outgoing) > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model, .agency-demo-recap-ground, .agency-demo-recap-interest) {
     animation: none;
   }
 }
@@ -3566,8 +3566,12 @@
   }
 
   .agency-demo-recap img {
-    top: 44%;
-    height: 42%;
+    height: auto;
+  }
+
+  .agency-demo-recap-interest {
+    left: 4.4%;
+    bottom: 13.5%;
   }
 
   .agency-demo-recap-model span {
@@ -4203,7 +4207,7 @@
 }
 
 .agency-demo-recap.is-last img {
-  filter: grayscale(1) brightness(0.82);
+  filter: grayscale(1) brightness(0.82) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.38));
 }
 
 .agency-demo-recap-kicker {
@@ -4245,19 +4249,88 @@
   opacity: 0.64;
 }
 
-/* Frame the complete studio photo, with enough room for the model caption. */
-.agency-demo-recap img {
-  inset: 65% auto auto 50%;
+.agency-demo-recap-ground {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  width: min(62cqw, 42cqh);
+  height: min(7.2cqh, 2.4rem);
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 46%, transparent 74%);
   translate: -50% -50%;
-  width: min(84cqw, 55cqh);
+}
+
+.agency-demo-recap-ground.is-explorer {
+  top: 78.5%;
+  width: min(68cqw, 46cqh);
+}
+
+.agency-demo-recap-ground.is-bronco {
+  top: 80.5%;
+  width: min(64cqw, 44cqh);
+}
+
+.agency-demo-recap img {
+  inset: 67% auto auto 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  width: min(112cqw, 78cqh);
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: contain;
-  border-radius: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
   mask-image: none;
-  outline: 1px solid #ffffff47;
-  outline-offset: -1px;
-  box-shadow: 0 2px 0 2px #191b1d, 0 12px 24px #0006;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
+}
+
+.agency-demo-recap img.is-explorer {
+  top: 66.5%;
+  width: min(118cqw, 82cqh);
+}
+
+.agency-demo-recap img.is-bronco {
+  top: 68%;
+  width: min(108cqw, 76cqh);
+}
+
+.agency-demo-recap-interest {
+  position: absolute;
+  left: 5.2%;
+  bottom: 11.5%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 0.55rem minmax(0, 1fr);
+  gap: 0.08rem 0.45rem;
+  margin: 0;
+  color: #e8f7ef;
+  font-size: clamp(0.62rem, 1.7cqw, 0.78rem);
+  line-height: 1.25;
+}
+
+.agency-demo-recap-interest i {
+  grid-row: span 2;
+  align-self: center;
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: #84f4c2;
+  box-shadow: 0 0 0 3px rgba(132, 244, 194, 0.16);
+}
+
+.agency-demo-recap-interest span {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.agency-demo-recap-interest em {
+  grid-column: 2;
+  color: #c5d0d4;
+  font-style: normal;
+  font-weight: 500;
 }
 
 .agency-demo-recap-model {
@@ -4341,7 +4414,7 @@
   display: block;
 }
 
-.agency-demo-stage.is-paused .agency-demo-recap > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model),
+.agency-demo-stage.is-paused .agency-demo-recap > :is(h3, img, .agency-demo-recap-stock, .agency-demo-recap-model, .agency-demo-recap-ground, .agency-demo-recap-interest),
 .agency-demo-stage.is-paused .agency-demo-recap.is-outgoing,
 .agency-demo-stage.is-paused .agency-demo-seam,
 .agency-demo-stage.is-paused .agency-demo-chapter,
@@ -4629,7 +4702,7 @@
   background: #16181c;
 }
 
-.agency-demo-recap.is-wiping > :is(img, h3, .agency-demo-recap-stock, .agency-demo-recap-model) {
+.agency-demo-recap.is-wiping > :is(img, h3, .agency-demo-recap-stock, .agency-demo-recap-model, .agency-demo-recap-ground, .agency-demo-recap-interest) {
   animation: none;
 }
 
