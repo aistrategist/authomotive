@@ -1820,16 +1820,17 @@ export function AgencyShopperDemoClient() {
               Is this how your <em>marketing is measured?</em>
             </>
           ),
-          explanation: 'You see the final interaction. Which content helped bring the shopper there?',
+          explanation: 'You see the final interaction. But which content helped bring the shopper there?',
         }
       : {
           kicker: 'Connected journey',
           headline: (
             <>
-              See more of <em>what brought them here.</em>
+              Understand <em>what brought them here.</em>
             </>
           ),
-          explanation: "Don't just measure where the journey ends. Understand what helped drive it.",
+          explanation:
+            'Connect measurable research, inventory exploration and returning shopper activity to inform your next marketing decision. Know what works. Build on it.',
         }
     : stage === 'vehicle' && selected
       ? {
@@ -2944,15 +2945,6 @@ export function AgencyShopperDemoClient() {
                 {insight.explanation}
               </SwapCopy>
             </p>
-            {lastClick ? (
-              <button
-                type="button"
-                className="agency-demo-connect"
-                onClick={() => revealReport('full')}
-              >
-                See the connected journey
-              </button>
-            ) : null}
             {stage === 'guide' && faqNote ? (
               <p className="agency-demo-insight-faq">
                 <SwapCopy watch={faqNote} delay={0.08} duration={0.38}>
@@ -2975,7 +2967,7 @@ export function AgencyShopperDemoClient() {
                     aria-pressed={reportScope === 'full'}
                     onClick={() => revealReport('full')}
                   >
-                    Full journey
+                    {reportScope === 'last' ? 'See the connected journey' : 'Full journey'}
                   </button>
                 </div>
                 <dl className="agency-demo-report-path">

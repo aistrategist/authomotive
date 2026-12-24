@@ -3081,25 +3081,6 @@
   font-weight: 700;
 }
 
-.agency-demo-connect {
-  display: inline-flex;
-  margin: 0.55rem 0 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #a1f6cf;
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-}
-
-.agency-demo-connect:hover,
-.agency-demo-connect:focus-visible {
-  color: #d7ffe9;
-}
-
 .agency-demo-report {
   margin-top: 1rem;
 }
