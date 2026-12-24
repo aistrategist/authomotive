@@ -1,48 +1,85 @@
 const services = [
   {
-    title: 'Dealership SEO',
-    body: 'Search-ready authority work for the dealership website, so local shoppers can find the pages that answer their questions.',
+    n: '01',
+    label: 'Search & AI visibility',
+    title: 'Get discovered before they know your name.',
+    body: 'We identify the questions buyers are asking and optimize your dealership\'s presence across traditional search, AI-generated answers and local discovery.',
+    meta: 'SEO · AEO · GEO · Technical optimization',
     href: '/seo-services',
-    label: 'View Dealership SEO',
+    link: 'View Dealership SEO',
   },
   {
-    title: 'Buyer Research',
-    body: 'Research pages that help shoppers compare options and move from a question toward matching inventory.',
+    n: '02',
+    label: 'Automotive content',
+    title: 'Give shoppers something worth finding.',
+    body: 'We create original buying guides, model comparisons and vehicle research experiences designed around actual shopping decisions, with direct paths to relevant inventory.',
+    meta: 'Research hubs · Buying guides · Model comparisons',
     href: '/seo-services#authority-experiences',
-    label: 'View buyer research',
+    link: 'View buyer research',
   },
   {
-    title: 'Event Tracking',
-    body: 'Measurement of the buyer actions that matter, so the dealership can see what the website is actually doing.',
+    n: '03',
+    label: 'Local market presence',
+    title: 'Become more visible where you sell.',
+    body: 'We strengthen your Google Business Profile, identify local search opportunities and measure how nearby shoppers engage with your dealership.',
+    meta: 'Google Maps · Business Profiles · Local search',
+    href: '/seo-services',
+    link: 'View Dealership SEO',
+  },
+  {
+    n: '04',
+    label: 'Measurement & intelligence',
+    title: 'Know which work deserves more investment.',
+    body: 'We implement automotive event tracking and connect measurable research activity, inventory exploration and conversion events to inform your next marketing decision.',
+    meta: 'GA4 · GTM · ASC · Buyer journey measurement',
     href: '/seo-services#measurement',
-    label: 'View event tracking',
+    link: 'View event tracking',
+  },
+  {
+    n: '05',
+    label: 'Reporting & strategy',
+    title: 'Turn performance into a plan.',
+    body: 'Each month, we explain what\'s changing, what the evidence suggests and where your dealership should focus next.',
+    meta: 'Monthly reporting · Strategic review · Optimization priorities',
+    href: '/seo-services#reporting',
+    link: 'View reporting',
   },
 ] as const
 
 export function AgencyServices() {
   return (
-    <section id="services" className="agency-section" aria-labelledby="services-heading">
-      <div className="agency-section-inner">
-        <p className="agency-kicker" style={{ color: 'var(--ag-carbon)' }}>
-          Services
-        </p>
-        <h2 id="services-heading">Work that connects discovery, inventory, and proof.</h2>
-        <p className="agency-section-copy">
-          Authomotive works alongside the dealership website, agency, and technology providers you
-          already use, connecting discovery, inventory engagement, and measurement without replacing
-          the systems already in place.
-        </p>
-        <ul className="agency-service-list">
+    <section id="services" className="agency-services" aria-labelledby="services-heading">
+      <div className="agency-services-inner">
+        <header className="agency-services-intro">
+          <p className="agency-services-eyebrow">What we deliver</p>
+          <h2 id="services-heading">
+            <span>Built for dealerships.</span>
+            <em>Driven by buyer behavior.</em>
+          </h2>
+          <p className="agency-services-lede">
+            From search visibility to inventory engagement, we build and continually improve the
+            organic marketing experiences that help shoppers find and explore your vehicles.
+          </p>
+        </header>
+
+        <ol className="agency-services-list">
           {services.map((service) => (
-            <li key={service.title}>
+            <li key={service.n}>
+              <p className="agency-services-index">
+                <span>{service.n}</span>
+                <span aria-hidden="true">/</span>
+                <span>{service.label}</span>
+              </p>
               <h3>{service.title}</h3>
-              <p>{service.body}</p>
-              <a href={service.href} className="agency-text-link">
-                {service.label}
+              <p className="agency-services-body">{service.body}</p>
+              <p className="agency-services-meta">{service.meta}</p>
+              <a href={service.href} className="agency-services-link">
+                {service.link}
+                <span aria-hidden="true"> →</span>
               </a>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   )

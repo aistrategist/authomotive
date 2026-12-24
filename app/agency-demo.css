@@ -4418,6 +4418,7 @@
 
   .agency-demo-chapter {
     white-space: normal;
+    min-height: 2.14em;
     font-size: clamp(1.7rem, 6.85vw, 2.6rem);
   }
 

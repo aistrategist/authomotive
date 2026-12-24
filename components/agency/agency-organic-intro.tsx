@@ -55,18 +55,23 @@ export function AgencyOrganicIntro() {
         <div className="agency-intro-copy">
           <p className="agency-intro-eyebrow">Automotive SEO · AEO · GEO</p>
           <h2 id="organic-growth-heading">
-            <span>Exceptional content.</span>
-            <span>Measurable impact.</span>
-            <em>Smarter growth.</em>
+            <span>Your next buyer</span>
+            <span>is asking AI.</span>
+            <em>Will you show up?</em>
           </h2>
         </div>
 
         <div className="agency-intro-aside">
-          <p className="agency-intro-body">
-            We create automotive content built to earn visibility in Google and AI search. Then we
-            track how shoppers move from research to your inventory, using that intelligence to guide
-            what we create next.
-          </p>
+          <div className="agency-intro-body">
+            <p>
+              We create exceptional automotive content designed to get your dealership discovered in
+              Google Search, AI Overviews and answers from platforms like ChatGPT.
+            </p>
+            <p>
+              Then we track how shoppers move from research to your inventory and use those insights
+              to guide what we create next.
+            </p>
+          </div>
           <p className="agency-intro-close">Know what works. Do more of it.</p>
         </div>
       </div>

@@ -1916,7 +1916,7 @@ export function AgencyShopperDemoClient() {
             }
   const chapterVehicle = selected ?? shownVehicle
   const chapter = viewingAvailability
-    ? (['Same shopper.', 'Different intelligence.'] as const)
+    ? (['One shopper.', 'Two stories.'] as const)
     : stage === 'vehicle' && chapterVehicle
       ? (['They pick', `the ${chapterVehicle.model}.`] as const)
       : stage === 'inventory'
@@ -1983,7 +1983,7 @@ export function AgencyShopperDemoClient() {
             ? 1
             : 0
   const helpCopy = recapOpen
-    ? 'Same shopper. Same activity. Different intelligence.'
+    ? 'One shopper. Same activity. Two stories.'
     : tourMode !== 'idle'
       ? 'Select a yellow box to take over.'
       : stage === 'search'
