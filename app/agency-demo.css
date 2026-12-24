@@ -517,9 +517,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: center 58%;
-  background: #e7ebed;
+  object-fit: contain;
+  object-position: center;
+  background: #eef1f3;
 }
 
 .agency-demo-aio-source small,
@@ -623,9 +623,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: center 58%;
-  background: #e7ebed;
+  object-fit: contain;
+  object-position: center;
+  background: #eef1f3;
 }
 
 .agency-demo-serp-title {
@@ -760,8 +760,9 @@
   height: 100%;
   min-height: 12.4rem;
   max-height: 16rem;
-  object-fit: cover;
-  object-position: 38% 58%;
+  object-fit: contain;
+  object-position: center;
+  background: #1a2229;
 }
 
 .agency-demo-guide-hero-copy {
@@ -1084,13 +1085,14 @@
   display: block;
   width: 100%;
   height: auto;
-  background: #e7ebed;
-  object-fit: cover;
+  background: #eef1f3;
+  object-fit: contain;
+  object-position: center;
 }
 
 .agency-demo-compare img {
   aspect-ratio: 16 / 10;
-  object-position: center 58%;
+  object-position: center;
 }
 
 .agency-demo-compare figcaption {
@@ -1360,7 +1362,7 @@
 
 .agency-demo-listing-photo {
   aspect-ratio: 4 / 3;
-  object-position: center 58%;
+  object-position: center;
 }
 
 .agency-demo-listings h4 {
@@ -1435,8 +1437,8 @@
 .agency-demo-vdp-photo {
   aspect-ratio: 16 / 10;
   max-height: 20rem;
-  object-fit: cover;
-  object-position: center 56%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .agency-demo-vdp-more {
@@ -1609,8 +1611,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: center 58%;
+  object-fit: contain;
+  object-position: center;
+  background: #eef1f3;
 }
 
 .agency-demo-observed strong,
@@ -2347,7 +2350,8 @@
     position: absolute;
     inset: 0;
     min-height: 0;
-    object-position: center 47%;
+    object-fit: contain;
+    object-position: center;
   }
 
   .agency-demo-guide-lede {
@@ -3215,13 +3219,13 @@
   height: 44%;
   max-height: none;
   margin: 0;
-  object-fit: cover;
-  object-position: 40% 42%;
-  mask-image: linear-gradient(transparent 0, #000 10%, #000 88%, transparent 100%);
+  object-fit: contain;
+  object-position: center;
+  mask-image: none;
 }
 
 .agency-demo-recap img.is-bronco {
-  object-position: 44% 40%;
+  object-position: center;
 }
 
 .agency-demo-recap-model {
@@ -4241,7 +4245,7 @@
   opacity: 0.64;
 }
 
-/* Frame the complete lot photo, with enough room for the model caption. */
+/* Frame the complete studio photo, with enough room for the model caption. */
 .agency-demo-recap img {
   inset: 65% auto auto 50%;
   translate: -50% -50%;
@@ -4846,7 +4850,8 @@
   .agency-demo-guide-hero-visual img {
     min-height: 0;
     height: clamp(6rem, 33cqw, 10rem);
-    object-position: 50% 48%;
+    object-fit: contain;
+    object-position: center;
   }
   .agency-demo-room { padding: 0.8rem 1rem; }
   .agency-demo-room h4 { font-size: 1.12rem; line-height: 1.2; }

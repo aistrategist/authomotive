@@ -38,18 +38,17 @@ export const researchGuide = {
 export const imagery = {
   bronco: {
     src: '/images/ford-bronco-sport-big-bend.webp',
-    width: 1280,
-    height: 930,
-    alt: 'Oxford White Ford Bronco Sport Big Bend photographed in a late-winter parking lot.',
-    caption: 'Representative Bronco Sport Big Bend photography. Not a photograph of stock FD-1907.',
+    width: 1024,
+    height: 768,
+    alt: 'Oxford White Ford Bronco Sport Big Bend in a front three-quarter studio view.',
+    caption: 'Studio photography representing the Oxford White Bronco Sport Big Bend 4x4 listed as FD-1907.',
   },
   explorer: {
     src: '/images/ford-explorer-active.webp',
-    width: 1460,
-    height: 942,
-    alt: 'Gray Ford Explorer Active photographed from the front three-quarter view.',
-    caption:
-      'Representative Explorer Active photography. The simulated listing specifies Vapor Blue Metallic; this photograph shows a gray Explorer Active.',
+    width: 1024,
+    height: 768,
+    alt: 'Vapor Blue Metallic Ford Explorer Active in a front three-quarter studio view.',
+    caption: 'Studio photography representing the Vapor Blue Metallic Explorer Active 4WD listed as FD-1842.',
   },
 } as const
 
