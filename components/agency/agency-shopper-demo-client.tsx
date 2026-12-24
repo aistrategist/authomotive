@@ -437,7 +437,7 @@ function SwapCopy({
   children,
   className,
   delay = 0,
-  duration = 0.28,
+  duration = 0.22,
   as: Tag = 'span',
 }: {
   watch: string
@@ -475,11 +475,12 @@ function SwapCopy({
     const leaving = outgoingRef.current
     const wrap = wrapRef.current
     if (prefersReducedMotionNow()) {
+      if (incoming) gsap.set(incoming, { clearProps: 'opacity,visibility,transform' })
       setLayers((value) => (value.previous == null ? value : { ...value, previous: null }))
       return
     }
-    if (incoming) gsap.set(incoming, { autoAlpha: 0, y: 5 })
-    if (leaving) gsap.set(leaving, { autoAlpha: 1, y: 0 })
+    if (incoming) gsap.set(incoming, { autoAlpha: 0 })
+    if (leaving) gsap.set(leaving, { autoAlpha: 1 })
     if (wrap) wrap.style.minHeight = `${wrap.getBoundingClientRect().height}px`
   }, [layers.previous, layers.watch])
 
@@ -493,17 +494,18 @@ function SwapCopy({
         setLayers((value) => ({ ...value, previous: null }))
         return
       }
-      gsap.set(leaving, { autoAlpha: 1, y: 0 })
-      gsap.set(incoming, { autoAlpha: 0, y: 5 })
+      gsap.set(leaving, { autoAlpha: 1 })
+      gsap.set(incoming, { autoAlpha: 0 })
       const tl = gsap.timeline({
         onComplete: () => {
+          gsap.set(leaving, { autoAlpha: 0 })
+          gsap.set(incoming, { clearProps: 'opacity,visibility,transform' })
           if (wrap) wrap.style.minHeight = ''
-          gsap.set([incoming, leaving], { clearProps: 'opacity,visibility,transform' })
           setLayers((value) => ({ ...value, previous: null }))
         },
       })
-      tl.to(leaving, { autoAlpha: 0, y: -2, duration: 0.14, ease: 'power1.out' }, 0)
-      tl.to(incoming, { autoAlpha: 1, y: 0, duration, delay, ease: 'power2.out' }, 0.04)
+      tl.to(leaving, { autoAlpha: 0, duration: 0.16, ease: 'power1.out' }, 0)
+      tl.to(incoming, { autoAlpha: 1, duration, delay, ease: 'power2.out' }, 0.04)
       return () => {
         tl.kill()
       }
@@ -594,6 +596,7 @@ export function AgencyShopperDemoClient() {
   const [openFaq, setOpenFaq] = useState<string | null>(null)
   const [faqNote, setFaqNote] = useState<string | null>(null)
   const [recapOpen, setRecapOpen] = useState(false)
+  const [recapEntering, setRecapEntering] = useState(false)
   const [reportScope, setReportScope] = useState<ReportScope>('full')
   const [clickSnapshot, setClickSnapshot] = useState<ClickSnapshot | null>(null)
   const [wipeTo, setWipeTo] = useState<ReportScope | null>(null)
@@ -996,6 +999,10 @@ export function AgencyShopperDemoClient() {
     setWipeTo(null)
   }
 
+  function finishWipe(expected: ReportScope) {
+    setWipeTo((current) => (current === expected ? null : current))
+  }
+
   function revealReport(next: ReportScope) {
     if (next === reportScopeRef.current) return
     reportScopeRef.current = next
@@ -1004,13 +1011,9 @@ export function AgencyShopperDemoClient() {
       setReportScope(next)
       return
     }
+    setRecapEntering(false)
     setWipeTo(next)
     setReportScope(next)
-    wipeDelayRef.current?.kill()
-    wipeDelayRef.current = gsap.delayedCall(0.68, () => {
-      setWipeTo(null)
-      wipeDelayRef.current = null
-    })
   }
 
   function disarmAutoplay() {
@@ -1026,7 +1029,6 @@ export function AgencyShopperDemoClient() {
     // A manual takeover can end a paused tour while its report is still entering.
     if (tourModeRef.current === 'pause') {
       recapDelayRef.current?.resume()
-      wipeDelayRef.current?.resume()
     }
     tourRemainRef.current = 0
     setTourCue(null)
@@ -1124,6 +1126,7 @@ export function AgencyShopperDemoClient() {
       setWipeTo(null)
       recapDelayRef.current?.kill()
       recapDelayRef.current = null
+      setRecapEntering(!prefersReducedMotion())
       setRecapOpen(true)
     }
 
@@ -1233,6 +1236,7 @@ export function AgencyShopperDemoClient() {
     setGuideChoice(entry.guideChoice)
     setInventoryEdited(entry.inventoryEdited)
     setRecapOpen(false)
+    setRecapEntering(false)
     clearWipe()
     const nextAvailabilityOpen =
       entry.stage === 'vehicle' &&
@@ -1390,6 +1394,7 @@ export function AgencyShopperDemoClient() {
     if (pendingJourneyRef.current) cancelJourney()
     if (recapOpen) {
       setRecapOpen(false)
+      setRecapEntering(false)
       return
     }
     if (indexRef.current === 0) return
@@ -1422,6 +1427,7 @@ export function AgencyShopperDemoClient() {
   function reloadPage() {
     stopTour()
     setRecapOpen(false)
+    setRecapEntering(false)
     if (pendingJourneyRef.current) cancelJourney()
     const site = siteNode()
     if (site) site.scrollTop = 0
@@ -1450,6 +1456,7 @@ export function AgencyShopperDemoClient() {
     restoreScrollRef.current = false
     cancelJourney()
     setRecapOpen(false)
+    setRecapEntering(false)
     reportScopeRef.current = 'full'
     setReportScope('full')
     setClickSnapshot(null)
@@ -1648,7 +1655,6 @@ export function AgencyShopperDemoClient() {
     pointerTweenRef.current?.pause()
     timelineRef.current?.pause()
     recapDelayRef.current?.pause()
-    wipeDelayRef.current?.pause()
     tourModeRef.current = 'pause'
     setTourMode('pause')
     clockStampRef.current = 0
@@ -1658,7 +1664,6 @@ export function AgencyShopperDemoClient() {
     if (tourModeRef.current !== 'pause') return
     tourOriginRef.current = Date.now() - tourElapsedRef.current
     recapDelayRef.current?.resume()
-    wipeDelayRef.current?.resume()
     pointerTweenRef.current?.resume()
     tourModeRef.current = 'run'
     setTourMode('run')
@@ -2845,13 +2850,14 @@ export function AgencyShopperDemoClient() {
             {recapOpen && recapVehicle ? (
               <>
                 <section
-                  className={`agency-demo-recap${reportScope === 'last' ? ' is-last' : ''}${wipeTo ? ' is-wiping' : ''}`}
+                  className={`agency-demo-recap${reportScope === 'last' ? ' is-last' : ''}${wipeTo ? ' is-wiping' : ''}${recapEntering ? ' is-entering' : ''}`}
                   aria-label="Journey recap"
+                  onAnimationEnd={(event) => {
+                    if (event.animationName === 'agency-demo-recap-in') setRecapEntering(false)
+                  }}
                 >
                   <p className="agency-demo-recap-kicker">
-                    <SwapCopy watch={reportScope === 'last' ? 'Last click' : 'Connected journey'}>
-                      {reportScope === 'last' ? 'Last click' : 'Connected journey'}
-                    </SwapCopy>
+                    {reportScope === 'last' ? 'Last click' : 'Connected journey'}
                   </p>
                   <button
                     type="button"
@@ -2859,6 +2865,7 @@ export function AgencyShopperDemoClient() {
                     onClick={() => {
                       takeOverIfManual()
                       setRecapOpen(false)
+                      setRecapEntering(false)
                       window.requestAnimationFrame(() => stageHeadingRef.current?.focus({ preventScroll: true }))
                       setAnnouncement(`Returned to ${recapVehicle.name}, stock ${recapVehicle.stock}.`)
                     }}
@@ -2866,11 +2873,7 @@ export function AgencyShopperDemoClient() {
                     Back to vehicle
                   </button>
                   <h3>
-                    <em>
-                      <SwapCopy watch={reportScope === 'last' ? 'Check Availability' : QUERY}>
-                        {reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}
-                      </SwapCopy>
-                    </em>
+                    <em>{reportScope === 'last' ? '“Check Availability”' : `“${QUERY}”`}</em>
                   </h3>
                   <p className="agency-demo-recap-stock">{recapVehicle.stock}</p>
                   <img
@@ -2892,6 +2895,11 @@ export function AgencyShopperDemoClient() {
                       className={`agency-demo-recap is-outgoing${wipeTo === 'full' ? ' is-last' : ''}`}
                       aria-hidden="true"
                       inert
+                      onAnimationEnd={(event) => {
+                        if (event.target !== event.currentTarget) return
+                        if (!event.animationName.startsWith('agency-demo-wipe')) return
+                        if (wipeTo) finishWipe(wipeTo)
+                      }}
                     >
                       <p className="agency-demo-recap-kicker">
                         {wipeTo === 'full' ? 'Last click' : 'Connected journey'}
@@ -2958,7 +2966,7 @@ export function AgencyShopperDemoClient() {
             </p>
             {stage === 'guide' && faqNote ? (
               <p className="agency-demo-insight-faq">
-                <SwapCopy watch={faqNote} delay={0.08} duration={0.38}>
+                <SwapCopy watch={faqNote} delay={0.08} duration={0.28}>
                   They opened “{faqNote}”.
                 </SwapCopy>
               </p>
@@ -3078,7 +3086,7 @@ export function AgencyShopperDemoClient() {
       <div className="agency-demo-foot">
         <p className="agency-demo-help">
           <i aria-hidden="true" />
-          <SwapCopy watch={helpCopy} delay={0.08} duration={0.38}>
+          <SwapCopy watch={helpCopy} delay={0.08} duration={0.28}>
             {helpCopy}
           </SwapCopy>
         </p>
