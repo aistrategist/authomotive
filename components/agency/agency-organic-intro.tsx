@@ -2,7 +2,20 @@
 
 import { useState } from 'react'
 
-const platforms = ['Dealer Inspire', 'Dealer.com', 'DealerOn', 'Motive'] as const
+const platforms = [
+  'Dealer Inspire',
+  'Dealer.com',
+  'DealerOn',
+  'Motive',
+  'Google Analytics',
+  'Google Tag Manager',
+  'Google Search Console',
+  'Google Business Profile',
+  'ASC',
+  'MNTN',
+  'Microsoft Clarity',
+  'Meta',
+] as const
 
 function PlatformList({ hidden = false }: { hidden?: boolean }) {
   return (
@@ -44,7 +57,7 @@ export function AgencyOrganicIntro() {
 
       <div className="agency-intro-compat">
         <div className="agency-intro-compat-head">
-          <p id="platform-compat-heading">Built around the dealership website you already have</p>
+          <p id="platform-compat-heading">Built around your existing automotive marketing ecosystem</p>
           <button
             type="button"
             className="agency-intro-pause"
@@ -69,7 +82,7 @@ export function AgencyOrganicIntro() {
         </div>
 
         <p className="agency-intro-compat-note">
-          Your website. Your inventory. No migration required.
+          Your website. Your technology. More connected intelligence.
         </p>
       </div>
     </section>

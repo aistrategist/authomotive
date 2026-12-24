@@ -1088,7 +1088,7 @@
 .agency-intro-marquee-track {
   display: flex;
   width: max-content;
-  animation: agency-intro-marquee 38s linear infinite;
+  animation: agency-intro-marquee 112s linear infinite;
 }
 
 .agency-intro.is-paused .agency-intro-marquee-track,
@@ -1156,7 +1156,7 @@
   }
 
   .agency-intro-compat-head p {
-    max-width: 16.5rem;
+    max-width: 18.75rem;
   }
 }
 

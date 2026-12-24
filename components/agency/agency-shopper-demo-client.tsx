@@ -1814,22 +1814,22 @@ export function AgencyShopperDemoClient() {
   const insight = viewingAvailability
     ? lastClick
       ? {
-          kicker: 'Availability',
+          kicker: 'Last click',
           headline: (
             <>
-              They checked <em>availability.</em>
+              Is this how your <em>marketing is measured?</em>
             </>
           ),
-          explanation: 'One click tells you what they did. What brought them here?',
+          explanation: 'You see the final interaction. Which content helped bring the shopper there?',
         }
       : {
-          kicker: 'Availability',
+          kicker: 'Connected journey',
           headline: (
             <>
-              Your guide led <em>to {snapshotVehicle?.stock ?? insightVehicle?.stock ?? 'the stock number'}.</em>
+              See more of <em>what brought them here.</em>
             </>
           ),
-          explanation: 'Can your reporting connect this click to the page that earned the visit?',
+          explanation: "Don't just measure where the journey ends. Understand what helped drive it.",
         }
     : stage === 'vehicle' && selected
       ? {
@@ -1899,9 +1899,7 @@ export function AgencyShopperDemoClient() {
             }
   const chapterVehicle = selected ?? shownVehicle
   const chapter = viewingAvailability
-    ? lastClick
-      ? (['You see', 'one click.'] as const)
-      : (['See what', 'led to it.'] as const)
+    ? (['Same shopper.', 'Different intelligence.'] as const)
     : stage === 'vehicle' && chapterVehicle
       ? (['They pick', `the ${chapterVehicle.model}.`] as const)
       : stage === 'inventory'
@@ -1968,7 +1966,7 @@ export function AgencyShopperDemoClient() {
             ? 1
             : 0
   const helpCopy = recapOpen
-    ? 'Compare last click with the full journey.'
+    ? 'Same shopper. Same activity. Different intelligence.'
     : tourMode !== 'idle'
       ? 'Select a yellow box to take over.'
       : stage === 'search'
@@ -2839,8 +2837,8 @@ export function AgencyShopperDemoClient() {
                   aria-label="Journey recap"
                 >
                   <p className="agency-demo-recap-kicker">
-                    <SwapCopy watch={reportScope === 'last' ? 'Last click' : 'Availability click'}>
-                      {reportScope === 'last' ? 'Last click' : 'Availability click'}
+                    <SwapCopy watch={reportScope === 'last' ? 'Last click' : 'Connected journey'}>
+                      {reportScope === 'last' ? 'Last click' : 'Connected journey'}
                     </SwapCopy>
                   </p>
                   <button
@@ -2884,7 +2882,7 @@ export function AgencyShopperDemoClient() {
                       inert
                     >
                       <p className="agency-demo-recap-kicker">
-                        {wipeTo === 'full' ? 'Last click' : 'Availability click'}
+                        {wipeTo === 'full' ? 'Last click' : 'Connected journey'}
                       </p>
                       <h3>
                         <em>{wipeTo === 'full' ? '“Check Availability”' : `“${QUERY}”`}</em>
@@ -2946,6 +2944,15 @@ export function AgencyShopperDemoClient() {
                 {insight.explanation}
               </SwapCopy>
             </p>
+            {lastClick ? (
+              <button
+                type="button"
+                className="agency-demo-connect"
+                onClick={() => revealReport('full')}
+              >
+                See the connected journey
+              </button>
+            ) : null}
             {stage === 'guide' && faqNote ? (
               <p className="agency-demo-insight-faq">
                 <SwapCopy watch={faqNote} delay={0.08} duration={0.38}>
