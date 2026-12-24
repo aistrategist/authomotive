@@ -75,12 +75,30 @@ export default async function Home({
   searchParams: Promise<{ hero?: string | string[] }>
 }) {
   const heroParam = (await searchParams).hero
-  const heroVariant = heroParam === 'showroom' ? 'showroom' : 'photo'
+  const heroVariant =
+    heroParam === 'showroom' ? 'showroom' : heroParam === 'journey' ? 'journey' : 'photo'
 
   return (
     <>
       {heroVariant === 'showroom' ? (
         <link rel="preload" as="image" href="/images/ford-explorer-active.webp" />
+      ) : heroVariant === 'journey' ? (
+        <>
+          <link
+            rel="preload"
+            as="image"
+            type="image/webp"
+            href="/hero/search-journey-1024.webp"
+            media="(min-width: 900px)"
+          />
+          <link
+            rel="preload"
+            as="image"
+            type="image/webp"
+            href="/hero/search-journey-mobile-732.webp"
+            media="(max-width: 899px)"
+          />
+        </>
       ) : (
         <>
           <link
