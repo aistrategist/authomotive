@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import * as THREE from 'three'
+import { ENGINE_ART } from './engine-art'
 import { EngineScene } from './engine-scene'
 
 function canUseWebGL() {
@@ -19,6 +20,7 @@ export function EngineCanvas() {
   const hostRef = useRef<HTMLDivElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const scrollFade = useRef(1)
+  const copyRect = useRef({ minX: -10, minY: -10, maxX: -10, maxY: -10 })
   const [ready, setReady] = useState(false)
   const [supported, setSupported] = useState(true)
   const [compact, setCompact] = useState(false)
@@ -50,7 +52,25 @@ export function EngineCanvas() {
   useEffect(() => {
     const host = hostRef.current
     const hero = host?.closest('.agency-hero')
-    if (!(hero instanceof HTMLElement)) return
+    if (!(host instanceof HTMLElement) || !(hero instanceof HTMLElement)) return
+
+    const updateCopy = () => {
+      const copy = hero.querySelector('.agency-hero-copy')
+      const canvas = host.getBoundingClientRect()
+      if (!(copy instanceof HTMLElement) || canvas.width < 1 || canvas.height < 1) return
+      const rect = copy.getBoundingClientRect()
+      const camera = compact ? ENGINE_ART.camera.compact : ENGINE_ART.camera.desktop
+      const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.z
+      const halfW = halfH * (canvas.width / canvas.height)
+      const toWorldX = (clientX: number) => ((clientX - canvas.left) / canvas.width) * 2 * halfW - halfW
+      const toWorldY = (clientY: number) => (1 - ((clientY - canvas.top) / canvas.height) * 2) * halfH
+      copyRect.current = {
+        minX: toWorldX(rect.left) - 0.08,
+        maxX: toWorldX(rect.right) + 0.12,
+        minY: toWorldY(rect.bottom) - 0.06,
+        maxY: toWorldY(rect.top) + 0.08,
+      }
+    }
 
     const onPointer = (event: PointerEvent) => {
       const rect = hero.getBoundingClientRect()
@@ -65,6 +85,7 @@ export function EngineCanvas() {
       const rect = hero.getBoundingClientRect()
       const visibleRatio = Math.min(1, Math.max(0, rect.bottom / Math.max(rect.height, 1)))
       scrollFade.current = 0.35 + visibleRatio * 0.65
+      updateCopy()
     }
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio > 0.08),
@@ -76,20 +97,24 @@ export function EngineCanvas() {
     hero.addEventListener('pointermove', onPointer)
     hero.addEventListener('pointerleave', onLeave)
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', updateCopy)
     document.addEventListener('visibilitychange', onVisibility)
     onScroll()
+    updateCopy()
 
     return () => {
       observer.disconnect()
       hero.removeEventListener('pointermove', onPointer)
       hero.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', updateCopy)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [ready])
+  }, [compact, ready])
 
   const active = visible && !paused
   const frameloop = !supported ? 'never' : reduced ? 'demand' : active ? 'always' : 'never'
+  const camera = compact ? ENGINE_ART.camera.compact : ENGINE_ART.camera.desktop
 
   return (
     <div ref={hostRef} className="agency-hero-engine-stage">
@@ -102,10 +127,10 @@ export function EngineCanvas() {
             antialias: !compact,
             alpha: false,
             powerPreference: 'high-performance',
-            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMapping: THREE.NoToneMapping,
             outputColorSpace: THREE.SRGBColorSpace,
           }}
-          camera={{ position: [0, 0.02, compact ? 5.15 : 6.15], fov: compact ? 40 : 37, near: 0.1, far: 40 }}
+          camera={{ position: [0, camera.y, camera.z], fov: camera.fov, near: 0.1, far: 40 }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener(
               'webglcontextlost',
@@ -123,10 +148,16 @@ export function EngineCanvas() {
             paused={paused || !visible}
             pointer={pointer}
             scrollFade={scrollFade}
+            copyRect={copyRect}
           />
-          {!compact && !reduced ? (
+          {ENGINE_ART.bloom.enabled && !compact && !reduced ? (
             <EffectComposer multisampling={0}>
-              <Bloom luminanceThreshold={0.82} luminanceSmoothing={0.22} intensity={0.28} mipmapBlur />
+              <Bloom
+                luminanceThreshold={ENGINE_ART.bloom.threshold}
+                luminanceSmoothing={0.22}
+                intensity={ENGINE_ART.bloom.intensity}
+                mipmapBlur
+              />
             </EffectComposer>
           ) : null}
         </Canvas>

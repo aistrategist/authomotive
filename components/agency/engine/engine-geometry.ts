@@ -1,104 +1,16 @@
 import * as THREE from 'three'
+import { ENGINE_ART } from './engine-art'
 
-export type FinSpec = {
-  length: number
-  height: number
-  thickness: number
-  sweep: number
-  twist: number
-  taper: number
-  rise: number
-}
+export type FilamentFamily = 'primary' | 'secondary' | 'micro'
 
-export const FIN_SPECS: FinSpec[] = [
-  { length: 3.55, height: 0.58, thickness: 0.052, sweep: 0.38, twist: 0.14, taper: 0.52, rise: 0.1 },
-  { length: 3.32, height: 0.52, thickness: 0.048, sweep: 0.42, twist: 0.18, taper: 0.54, rise: 0.12 },
-  { length: 3.08, height: 0.47, thickness: 0.044, sweep: 0.44, twist: 0.22, taper: 0.56, rise: 0.13 },
-  { length: 2.82, height: 0.42, thickness: 0.04, sweep: 0.4, twist: 0.26, taper: 0.58, rise: 0.12 },
-  { length: 2.52, height: 0.36, thickness: 0.036, sweep: 0.34, twist: 0.3, taper: 0.6, rise: 0.1 },
-]
-
-function bendBlade(geometry: THREE.BufferGeometry, spec: FinSpec) {
-  const position = geometry.attributes.position
-  for (let i = 0; i < position.count; i += 1) {
-    const x = position.getX(i)
-    const y = position.getY(i)
-    const z = position.getZ(i)
-    const u = THREE.MathUtils.clamp(x / spec.length, 0, 1)
-    const sweep = spec.sweep * Math.sin(u * Math.PI)
-    const drop = spec.rise * u * u
-    const twist = spec.twist * u
-    const y2 = y + sweep - drop
-    const z2 = z * Math.cos(twist) - y2 * Math.sin(twist) * 0.28
-    position.setXYZ(i, x - spec.length * 0.46, y2, z2)
-  }
-  position.needsUpdate = true
-  geometry.computeVertexNormals()
-}
-
-export function createOpticalFinGeometry(spec: FinSpec, curveSegments = 36) {
-  const shape = new THREE.Shape()
-  const length = spec.length
-  const height = spec.height
-  shape.moveTo(0, -height * 0.22)
-  shape.bezierCurveTo(length * 0.18, height * 0.78, length * 0.62, height * 0.7, length, height * 0.08)
-  shape.bezierCurveTo(length * 0.7, -height * 0.04, length * 0.28, -height * 0.38, 0, -height * 0.22)
-
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: spec.thickness,
-    bevelEnabled: true,
-    bevelThickness: spec.thickness * 0.38,
-    bevelSize: spec.thickness * 0.28,
-    bevelSegments: 4,
-    curveSegments,
-    steps: 1,
-  })
-  geometry.translate(0, 0, -spec.thickness / 2)
-  bendBlade(geometry, spec)
-  return geometry
-}
-
-export function createChannelGeometry(spec: FinSpec) {
-  const curve = new THREE.CatmullRomCurve3(
-    Array.from({ length: 12 }, (_, index) => {
-      const u = index / 11
-      return new THREE.Vector3(
-        u * spec.length - spec.length * 0.46,
-        spec.sweep * Math.sin(u * Math.PI) - spec.rise * u * u + spec.height * (0.16 - u * 0.1),
-        Math.sin(spec.twist * u) * 0.03,
-      )
-    }),
-  )
-  return new THREE.TubeGeometry(curve, 72, spec.thickness * 0.16, 10, false)
-}
-
-export function createSpineGeometry() {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.62, -0.38, -0.02),
-    new THREE.Vector3(-0.82, -0.32, 0.01),
-    new THREE.Vector3(0.02, -0.22, 0.03),
-    new THREE.Vector3(0.86, -0.14, 0.02),
-    new THREE.Vector3(1.68, -0.08, -0.01),
-  ])
-  return new THREE.TubeGeometry(curve, 80, 0.03, 14, false)
-}
-
-export function createFocusGeometry() {
-  const shape = new THREE.Shape()
-  shape.moveTo(-0.18, 0)
-  shape.quadraticCurveTo(-0.05, 0.1, 0.14, 0.055)
-  shape.quadraticCurveTo(0.24, 0, 0.14, -0.055)
-  shape.quadraticCurveTo(-0.05, -0.1, -0.18, 0)
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.09,
-    bevelEnabled: true,
-    bevelThickness: 0.02,
-    bevelSize: 0.016,
-    bevelSegments: 3,
-    curveSegments: 20,
-  })
-  geometry.translate(0, 0, -0.045)
-  return geometry
+export type FormationFrame = {
+  u: number
+  position: THREE.Vector3
+  tangent: THREE.Vector3
+  normal: THREE.Vector3
+  binormal: THREE.Vector3
+  halfHeight: number
+  halfDepth: number
 }
 
 function hash(n: number) {
@@ -106,46 +18,155 @@ function hash(n: number) {
   return x - Math.floor(x)
 }
 
-export function createStrandCurve(index: number, total: number, dominant: boolean, compact: boolean) {
-  const t = total <= 1 ? 0.5 : index / (total - 1)
-  const startX = compact ? -2.6 : -4.35
-  const spreadY = dominant ? 0.72 : 1.15
-  const spreadZ = dominant ? 0.22 : 0.42
-  const y0 = -0.82 + (t - 0.5) * spreadY + (hash(index + 2.4) - 0.5) * (dominant ? 0.05 : 0.1)
-  const z0 = (hash(index + 7.1) - 0.5) * spreadZ
-  const midY = y0 * 0.55 - 0.08
-  const endX = compact ? 0.72 : 0.58
-
-  return new THREE.CatmullRomCurve3([
-    new THREE.Vector3(startX, y0, z0),
-    new THREE.Vector3(startX * 0.68, y0 * 0.9 - 0.04, z0 * 0.84),
-    new THREE.Vector3(startX * 0.34, midY, z0 * 0.52),
-    new THREE.Vector3(-0.35, midY * 0.4 - 0.02, z0 * 0.24),
-    new THREE.Vector3(0.22, 0.08, 0.02),
-    new THREE.Vector3(endX, 0.1, 0),
-  ])
+function lerpTable(table: ReadonlyArray<readonly [number, number]>, x: number) {
+  if (x <= table[0][0]) return table[0][1]
+  for (let i = 1; i < table.length; i += 1) {
+    if (x <= table[i][0]) {
+      const [x0, y0] = table[i - 1]
+      const [x1, y1] = table[i]
+      const t = (x - x0) / Math.max(x1 - x0, 1e-6)
+      return THREE.MathUtils.lerp(y0, y1, t)
+    }
+  }
+  return table[table.length - 1][1]
 }
 
-export function createRibbonGeometry(
-  curve: THREE.Curve<THREE.Vector3>,
-  width: number,
+export function screenToWorld(
+  x: number,
+  y: number,
+  aspect: number,
+  compact: boolean,
+) {
+  const camera = compact ? ENGINE_ART.camera.compact : ENGINE_ART.camera.desktop
+  const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.z
+  const halfW = halfH * aspect
+  return new THREE.Vector3((x * 2 - 1) * halfW, camera.y + (1 - y * 2) * halfH, 0)
+}
+
+export function createFormationSpine(compact: boolean, aspect: number) {
+  const source = compact ? ENGINE_ART.compactSpine : ENGINE_ART.spine
+  const points = source.map(([x, y], index) => {
+    const point = screenToWorld(x, y, aspect, compact)
+    const depth = Math.sin((index / Math.max(source.length - 1, 1)) * Math.PI) * (compact ? 0.08 : 0.14)
+    point.z = depth - 0.04
+    return point
+  })
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.35)
+  curve.arcLengthDivisions = compact ? 280 : 480
+  return curve
+}
+
+export function bandHalfHeight(u: number, compact: boolean, aspect: number) {
+  const screenX = THREE.MathUtils.lerp(-0.08, 1.08, u)
+  const band = lerpTable(ENGINE_ART.band, THREE.MathUtils.clamp(screenX, 0, 1))
+  const camera = compact ? ENGINE_ART.camera.compact : ENGINE_ART.camera.desktop
+  const fullH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.z
+  return Math.max(band * fullH * 0.5, compact ? 0.16 : 0.22)
+}
+
+export function buildFormationFrames(
+  curve: THREE.CatmullRomCurve3,
+  samples: number,
+  compact: boolean,
+  aspect: number,
+) {
+  const frames: FormationFrame[] = []
+  let tangent = curve.getTangentAt(0).normalize()
+  let normal = new THREE.Vector3(0, 1, 0)
+  normal.addScaledVector(tangent, -normal.dot(tangent)).normalize()
+  let binormal = new THREE.Vector3().crossVectors(tangent, normal).normalize()
+
+  for (let i = 0; i <= samples; i += 1) {
+    const u = i / samples
+    const nextTangent = curve.getTangentAt(u).normalize()
+    const axis = new THREE.Vector3().crossVectors(tangent, nextTangent)
+    const axisLength = axis.length()
+    if (axisLength > 1e-6) {
+      axis.multiplyScalar(1 / axisLength)
+      const angle = Math.acos(THREE.MathUtils.clamp(tangent.dot(nextTangent), -1, 1))
+      normal.applyAxisAngle(axis, angle)
+      binormal.applyAxisAngle(axis, angle)
+    }
+    tangent = nextTangent
+    normal.addScaledVector(tangent, -normal.dot(tangent)).normalize()
+    binormal.crossVectors(tangent, normal).normalize()
+    normal.crossVectors(binormal, tangent).normalize()
+
+    const roll = THREE.MathUtils.degToRad(ENGINE_ART.rollDeg) * Math.sin(u * Math.PI)
+    const cos = Math.cos(roll)
+    const sin = Math.sin(roll)
+    const rolledNormal = normal.clone().multiplyScalar(cos).addScaledVector(binormal, sin)
+    const rolledBinormal = binormal.clone().multiplyScalar(cos).addScaledVector(normal, -sin)
+    const halfHeight = bandHalfHeight(u, compact, aspect)
+
+    frames.push({
+      u,
+      position: curve.getPointAt(u),
+      tangent: tangent.clone(),
+      normal: rolledNormal,
+      binormal: rolledBinormal,
+      halfHeight,
+      halfDepth: halfHeight * ENGINE_ART.depthRatio,
+    })
+  }
+
+  return frames
+}
+
+function frameAt(frames: FormationFrame[], u: number) {
+  const scaled = THREE.MathUtils.clamp(u, 0, 1) * (frames.length - 1)
+  const index = Math.min(frames.length - 2, Math.floor(scaled))
+  const t = scaled - index
+  const a = frames[index]
+  const b = frames[index + 1]
+  return {
+    u,
+    position: a.position.clone().lerp(b.position, t),
+    tangent: a.tangent.clone().lerp(b.tangent, t).normalize(),
+    normal: a.normal.clone().lerp(b.normal, t).normalize(),
+    binormal: a.binormal.clone().lerp(b.binormal, t).normalize(),
+    halfHeight: THREE.MathUtils.lerp(a.halfHeight, b.halfHeight, t),
+    halfDepth: THREE.MathUtils.lerp(a.halfDepth, b.halfDepth, t),
+  }
+}
+
+function filamentSample(index: number, total: number, family: FilamentFamily) {
+  const t = total <= 1 ? 0.5 : index / (total - 1)
+  const jitter = (hash(index + (family === 'primary' ? 1.1 : family === 'secondary' ? 4.7 : 8.3)) - 0.5) * (family === 'micro' ? 0.08 : 0.035)
+  const centered = THREE.MathUtils.clamp((t - 0.5) * 2 + jitter, -1, 1)
+  const familyBias = family === 'primary' ? 0.72 : family === 'secondary' ? 0.9 : 1
+  const v = centered * familyBias
+  const ellipse = Math.sqrt(Math.max(0, 1 - v * v * 0.78))
+  const layer = family === 'primary' ? (index % 2 === 0 ? 0.42 : -0.28) : family === 'secondary' ? (index % 3 === 0 ? 0.86 : index % 3 === 1 ? -0.62 : 0.18) : hash(index + 2.4) * 1.6 - 0.8
+  const depth = layer * ellipse
+  const camber = (0.5 - Math.abs(centered)) * (family === 'primary' ? 0.1 : 0.05)
+  return { v, depth: depth + camber }
+}
+
+export function createFilamentGeometry(
+  frames: FormationFrame[],
+  index: number,
+  total: number,
+  family: FilamentFamily,
   segments: number,
 ) {
+  const sample = filamentSample(index, total, family)
+  const halfWidth = ENGINE_ART.widths[family]
   const positions: number[] = []
   const uvs: number[] = []
   const indices: number[] = []
-    const view = new THREE.Vector3(0.15, 0.08, 1).normalize()
 
   for (let i = 0; i <= segments; i += 1) {
-    const t = i / segments
-    const point = curve.getPointAt(t)
-    const tangent = curve.getTangentAt(t).normalize()
-    const side = new THREE.Vector3().crossVectors(tangent, view)
-    if (side.lengthSq() < 0.0001) side.set(0, 1, 0)
-    side.normalize().multiplyScalar(width)
-    positions.push(point.x + side.x, point.y + side.y, point.z + side.z)
-    positions.push(point.x - side.x, point.y - side.y, point.z - side.z)
-    uvs.push(t, 1, t, 0)
+    const u = i / segments
+    const frame = frameAt(frames, u)
+    const center = frame.position
+      .clone()
+      .addScaledVector(frame.normal, frame.halfHeight * sample.v)
+      .addScaledVector(frame.binormal, frame.halfDepth * sample.depth)
+    const side = frame.normal.clone().multiplyScalar(halfWidth)
+    positions.push(center.x + side.x, center.y + side.y, center.z + side.z)
+    positions.push(center.x - side.x, center.y - side.y, center.z - side.z)
+    uvs.push(u, 1, u, 0)
   }
 
   for (let i = 0; i < segments; i += 1) {
@@ -159,15 +180,4 @@ export function createRibbonGeometry(
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return geometry
-}
-
-export function createStrandGeometry(
-  index: number,
-  total: number,
-  dominant: boolean,
-  compact: boolean,
-  segments = 80,
-) {
-  const width = dominant ? 0.016 : 0.0055
-  return createRibbonGeometry(createStrandCurve(index, total, dominant, compact), width, segments)
 }
