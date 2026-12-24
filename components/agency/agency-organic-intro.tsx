@@ -2,28 +2,43 @@
 
 import { useState } from 'react'
 
-const platforms = [
-  'Dealer Inspire',
-  'Dealer.com',
-  'DealerOn',
-  'Motive',
-  'Google Analytics',
-  'Google Tag Manager',
-  'Google Search Console',
-  'Google Business Profile',
-  'ASC',
-  'MNTN',
-  'Microsoft Clarity',
-  'Meta',
+const groups = [
+  {
+    id: 'website',
+    label: 'Website platforms',
+    items: ['Dealer Inspire', 'Dealer.com', 'DealerOn', 'Motive'],
+  },
+  {
+    id: 'search',
+    label: 'Search & discovery',
+    items: ['Google Search Console', 'Google Business Profile'],
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics & measurement',
+    items: ['Google Analytics', 'Google Tag Manager', 'Microsoft Clarity', 'ASC'],
+  },
+  {
+    id: 'advertising',
+    label: 'Advertising',
+    items: ['MNTN', 'Meta'],
+  },
 ] as const
 
-function PlatformList({ hidden = false }: { hidden?: boolean }) {
+function PlatformSequence({ hidden = false }: { hidden?: boolean }) {
   return (
-    <ul className="agency-intro-platforms" aria-hidden={hidden || undefined}>
-      {platforms.map((platform) => (
-        <li key={`${hidden ? 'dup-' : ''}${platform}`}>{platform}</li>
+    <div className="agency-intro-seq" aria-hidden={hidden || undefined}>
+      {groups.map((group) => (
+        <div key={`${hidden ? 'dup-' : ''}${group.id}`} className={`agency-intro-group is-${group.id}`}>
+          <p className="agency-intro-cat">{group.label}</p>
+          <ul className="agency-intro-platforms">
+            {group.items.map((platform) => (
+              <li key={`${hidden ? 'dup-' : ''}${platform}`}>{platform}</li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   )
 }
 
@@ -38,7 +53,7 @@ export function AgencyOrganicIntro() {
     >
       <div className="agency-intro-inner">
         <div className="agency-intro-copy">
-          <p className="agency-intro-eyebrow">A more intelligent approach to automotive SEO</p>
+          <p className="agency-intro-eyebrow">Automotive SEO · AEO · GEO</p>
           <h2 id="organic-growth-heading">
             <span>Exceptional content.</span>
             <span>Measurable impact.</span>
@@ -48,20 +63,22 @@ export function AgencyOrganicIntro() {
 
         <div className="agency-intro-aside">
           <p className="agency-intro-body">
-            We create premium, AI-optimized automotive content designed to rank, measure how it
-            influences shopping activity, and use that intelligence to do more of what works.
+            We create automotive content built to earn visibility in Google and AI search. Then we
+            track how shoppers move from research to your inventory, using that intelligence to guide
+            what we create next.
           </p>
-          <p className="agency-intro-close">Better decisions. Not just better rankings.</p>
+          <p className="agency-intro-close">Know what works. Do more of it.</p>
         </div>
       </div>
 
       <div className="agency-intro-compat">
         <div className="agency-intro-compat-head">
-          <p id="platform-compat-heading">Built around your existing automotive marketing ecosystem</p>
+          <p id="platform-compat-heading">Works with the technology your dealership already uses</p>
           <button
             type="button"
             className="agency-intro-pause"
             aria-pressed={paused}
+            aria-label={paused ? 'Resume technology marquee' : 'Pause technology marquee'}
             onClick={() => setPaused((value) => !value)}
           >
             {paused ? 'Resume' : 'Pause'}
@@ -74,16 +91,14 @@ export function AgencyOrganicIntro() {
           aria-labelledby="platform-compat-heading"
         >
           <div className="agency-intro-marquee-track">
-            <PlatformList />
-            <PlatformList hidden />
-            <PlatformList hidden />
-            <PlatformList hidden />
+            <PlatformSequence />
+            <PlatformSequence hidden />
+            <PlatformSequence hidden />
+            <PlatformSequence hidden />
           </div>
         </div>
 
-        <p className="agency-intro-compat-note">
-          Your website. Your technology. More connected intelligence.
-        </p>
+        <p className="agency-intro-compat-note">Keep your website. Keep your tools. Get more from both.</p>
       </div>
     </section>
   )

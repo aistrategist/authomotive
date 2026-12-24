@@ -4882,3 +4882,181 @@
 .agency-demo-recap-back {
   z-index: 4;
 }
+
+/* Carbon 07.1 — stable reporting instrument and coordinated mode change. */
+@property --demo-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff783e;
+}
+
+.agency-demo-measure {
+  transition:
+    border-color 320ms ease,
+    box-shadow 320ms ease,
+    --demo-accent 320ms ease;
+}
+
+.agency-demo-measure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 100% 86%, #19433a88, transparent 70%),
+    linear-gradient(145deg, #21282a, #111517);
+  transition: opacity 320ms ease;
+}
+
+.agency-demo-stage.is-complete:not(.is-last-click) .agency-demo-measure {
+  background: linear-gradient(152deg, #26292e, #16181d 48%, #111317 84%);
+}
+
+.agency-demo-stage.is-complete:not(.is-last-click) .agency-demo-measure::after {
+  opacity: 1;
+}
+
+.agency-demo-switch button {
+  position: relative;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.agency-demo-switch-labels {
+  display: grid;
+  place-items: center;
+  min-height: 1.15em;
+}
+
+.agency-demo-switch-labels span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  white-space: nowrap;
+}
+
+.agency-demo-switch-labels span.is-on {
+  opacity: 1;
+}
+
+.agency-demo-insight-kicker,
+.agency-demo-measure h3,
+.agency-demo-measure h3 em,
+.agency-demo-insight-copy,
+.agency-demo-report-path dd,
+.agency-demo-measure-kicker svg {
+  transition: color 280ms ease;
+}
+
+.agency-demo-journey li,
+.agency-demo-journey li::before,
+.agency-demo-journey-mark {
+  transition:
+    opacity 280ms ease,
+    color 280ms ease,
+    filter 280ms ease,
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.agency-demo-stage.is-complete .agency-demo-impact {
+  display: grid;
+  align-content: start;
+  grid-template-rows: auto minmax(4.35rem, auto) minmax(2.55rem, auto) auto;
+}
+
+.agency-demo-stage.is-complete .agency-demo-insight-kicker {
+  grid-row: 1;
+}
+
+.agency-demo-stage.is-complete .agency-demo-measure h3 {
+  grid-row: 2;
+}
+
+.agency-demo-stage.is-complete .agency-demo-insight-copy {
+  grid-row: 3;
+}
+
+.agency-demo-stage.is-complete .agency-demo-report {
+  grid-row: 4;
+}
+
+.agency-demo-stage.is-complete .agency-demo-measure h3 {
+  min-height: 2.08em;
+}
+
+.agency-demo-stage.is-complete .agency-demo-measure h3 em {
+  display: block;
+}
+
+.agency-demo-stage.is-complete .agency-demo-insight-copy {
+  min-height: 2.78em;
+  text-wrap: pretty;
+}
+
+.agency-demo-report-path dd .agency-demo-swap,
+.agency-demo-insight-copy .agency-demo-swap,
+.agency-demo-insight-kicker .agency-demo-swap {
+  width: 100%;
+}
+
+.agency-demo-report-path > div {
+  min-height: 2.65rem;
+}
+
+.agency-demo-stage.is-complete .agency-demo-report {
+  margin-top: 0.7rem;
+}
+
+.agency-demo-stage.is-complete .agency-demo-journey {
+  margin-top: 0.95rem;
+}
+
+.agency-demo-stage.is-complete .agency-demo-payoff {
+  padding-top: 0.85rem;
+}
+
+.agency-demo-swap-in,
+.agency-demo-swap-out {
+  will-change: opacity, transform;
+}
+
+@media (max-width: 979px) {
+  .agency-demo-stage.is-complete .agency-demo-impact {
+    grid-template-rows: auto minmax(3.6rem, auto) minmax(2.4rem, auto) auto;
+  }
+
+  .agency-demo-switch-labels span {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+    padding-inline: 0.2rem;
+  }
+
+  .agency-demo-switch button {
+    min-height: 2.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agency-demo-measure,
+  .agency-demo-measure::after,
+  .agency-demo-switch button,
+  .agency-demo-switch-labels span,
+  .agency-demo-insight-kicker,
+  .agency-demo-measure h3,
+  .agency-demo-measure h3 em,
+  .agency-demo-insight-copy,
+  .agency-demo-report-path dd,
+  .agency-demo-measure-kicker svg,
+  .agency-demo-journey li,
+  .agency-demo-journey li::before,
+  .agency-demo-journey-mark {
+    transition: none;
+  }
+}

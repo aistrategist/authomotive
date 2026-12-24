@@ -115,7 +115,7 @@ const SIGNAL_TONES: Record<SignalKind, string> = {
 
 const QUERY = searchQuery
 const TOUR_HOLD_MS = 21000
-const TOUR_REVEAL_MS = 18000
+const TOUR_REVEAL_MS = 19200
 const TOUR_MARKS_MS = [2550, 6850, 10800, 14600] as const
 const TOUR_STAMPS_MS = [0, 3100, 7400, 11350, 15150, 21000] as const
 const TOUR_ACTIONS: TourAction[] = ['ai', 'three-row', 'explorer', 'availability']
@@ -437,7 +437,7 @@ function SwapCopy({
   children,
   className,
   delay = 0,
-  duration = 0.32,
+  duration = 0.28,
   as: Tag = 'span',
 }: {
   watch: string
@@ -450,64 +450,76 @@ function SwapCopy({
   const incomingRef = useRef<HTMLElement>(null)
   const outgoingRef = useRef<HTMLElement>(null)
   const wrapRef = useRef<HTMLElement>(null)
-  const watchRef = useRef(watch)
-  const childRef = useRef(children)
-  const [outgoing, setOutgoing] = useState<ReactNode>(null)
+  const currentRef = useRef(children)
+  const [layers, setLayers] = useState<{ watch: string; current: ReactNode; previous: ReactNode }>({
+    watch,
+    current: children,
+    previous: null,
+  })
 
-  if (watch === watchRef.current) {
-    childRef.current = children
+  if (watch === layers.watch) {
+    currentRef.current = children
+  } else {
+    const reduce = typeof window !== 'undefined' && prefersReducedMotionNow()
+    setLayers({
+      watch,
+      current: children,
+      previous: reduce ? null : currentRef.current,
+    })
+    currentRef.current = children
   }
 
   useLayoutEffect(() => {
-    if (watch === watchRef.current) return
-    const previous = childRef.current
-    watchRef.current = watch
-    childRef.current = children
+    if (layers.previous == null) return
+    const incoming = incomingRef.current
+    const leaving = outgoingRef.current
+    const wrap = wrapRef.current
     if (prefersReducedMotionNow()) {
-      setOutgoing(null)
+      setLayers((value) => (value.previous == null ? value : { ...value, previous: null }))
       return
     }
-    const wrap = wrapRef.current
+    if (incoming) gsap.set(incoming, { autoAlpha: 0, y: 5 })
+    if (leaving) gsap.set(leaving, { autoAlpha: 1, y: 0 })
     if (wrap) wrap.style.minHeight = `${wrap.getBoundingClientRect().height}px`
-    setOutgoing(previous)
-  }, [children, watch])
+  }, [layers.previous, layers.watch])
 
   useGSAP(
     () => {
-      if (outgoing == null) return
+      if (layers.previous == null) return
       const incoming = incomingRef.current
       const leaving = outgoingRef.current
       const wrap = wrapRef.current
       if (!incoming || !leaving) {
-        setOutgoing(null)
+        setLayers((value) => ({ ...value, previous: null }))
         return
       }
       gsap.set(leaving, { autoAlpha: 1, y: 0 })
-      gsap.set(incoming, { autoAlpha: 0, y: 6 })
+      gsap.set(incoming, { autoAlpha: 0, y: 5 })
       const tl = gsap.timeline({
         onComplete: () => {
           if (wrap) wrap.style.minHeight = ''
-          setOutgoing(null)
+          gsap.set([incoming, leaving], { clearProps: 'opacity,visibility,transform' })
+          setLayers((value) => ({ ...value, previous: null }))
         },
       })
-      tl.to(leaving, { autoAlpha: 0, y: -3, duration: 0.16, ease: 'power1.out' }, 0)
-      tl.to(incoming, { autoAlpha: 1, y: 0, duration, delay, ease: 'power2.out' }, 0)
+      tl.to(leaving, { autoAlpha: 0, y: -2, duration: 0.14, ease: 'power1.out' }, 0)
+      tl.to(incoming, { autoAlpha: 1, y: 0, duration, delay, ease: 'power2.out' }, 0.04)
       return () => {
         tl.kill()
       }
     },
-    { dependencies: [outgoing, delay, duration] },
+    { dependencies: [layers.previous, layers.watch, delay, duration] },
   )
 
   return (
     <Tag ref={wrapRef as never} className={`agency-demo-swap${className ? ` ${className}` : ''}`}>
-      {outgoing != null ? (
+      {layers.previous != null ? (
         <span ref={outgoingRef as never} className="agency-demo-swap-out" aria-hidden="true">
-          {outgoing}
+          {layers.previous}
         </span>
       ) : null}
       <span ref={incomingRef as never} className="agency-demo-swap-in">
-        {children}
+        {layers.previous != null ? layers.current : children}
       </span>
     </Tag>
   )
@@ -1817,20 +1829,19 @@ export function AgencyShopperDemoClient() {
           kicker: 'Last click',
           headline: (
             <>
-              Is this how your <em>marketing is measured?</em>
+              Is this all <em>you see?</em>
             </>
           ),
-          explanation: 'You see the final interaction. But which content helped bring the shopper there?',
+          explanation: 'The final interaction is visible. Which content helped drive it?',
         }
       : {
           kicker: 'Connected journey',
           headline: (
             <>
-              Understand <em>what brought them here.</em>
+              See what <em>led them here.</em>
             </>
           ),
-          explanation:
-            'Connect measurable research, inventory exploration and returning shopper activity to inform your next marketing decision. Know what works. Build on it.',
+          explanation: 'Connect research to inventory activity and see what’s worth building on.',
         }
     : stage === 'vehicle' && selected
       ? {
@@ -2941,7 +2952,7 @@ export function AgencyShopperDemoClient() {
               <SwapCopy watch={insightKey}>{insight.headline}</SwapCopy>
             </h3>
             <p className="agency-demo-insight-copy">
-              <SwapCopy watch={insight.explanation} delay={0.08} duration={0.38}>
+              <SwapCopy watch={insight.explanation} delay={0.04} duration={0.26}>
                 {insight.explanation}
               </SwapCopy>
             </p>
@@ -2965,16 +2976,20 @@ export function AgencyShopperDemoClient() {
                   <button
                     type="button"
                     aria-pressed={reportScope === 'full'}
+                    aria-label={reportScope === 'last' ? 'See the connected journey' : 'Full journey'}
                     onClick={() => revealReport('full')}
                   >
-                    {reportScope === 'last' ? 'See the connected journey' : 'Full journey'}
+                    <span className="agency-demo-switch-labels" aria-hidden="true">
+                      <span className={reportScope === 'last' ? 'is-on' : undefined}>See the connected journey</span>
+                      <span className={reportScope === 'full' ? 'is-on' : undefined}>Full journey</span>
+                    </span>
                   </button>
                 </div>
                 <dl className="agency-demo-report-path">
                   <div>
                     <dt>Discovery</dt>
                     <dd>
-                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'} delay={0.08} duration={0.38}>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'} delay={0.04} duration={0.24}>
                         {reportScope === 'last' ? '—' : snapshotPath === 'ai' ? 'AI answer' : 'Organic result'}
                       </SwapCopy>
                     </dd>
@@ -2982,7 +2997,7 @@ export function AgencyShopperDemoClient() {
                   <div>
                     <dt>Research</dt>
                     <dd>
-                      <SwapCopy watch={reportScope === 'last' ? '—' : 'Winter guide'} delay={0.08} duration={0.38}>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : 'Winter guide'} delay={0.04} duration={0.24}>
                         {reportScope === 'last' ? '—' : 'Winter guide'}
                       </SwapCopy>
                     </dd>
@@ -2990,7 +3005,7 @@ export function AgencyShopperDemoClient() {
                   <div>
                     <dt>Seating</dt>
                     <dd>
-                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotFit} delay={0.08} duration={0.38}>
+                      <SwapCopy watch={reportScope === 'last' ? '—' : snapshotFit} delay={0.04} duration={0.24}>
                         {reportScope === 'last' ? '—' : snapshotFit}
                       </SwapCopy>
                     </dd>
