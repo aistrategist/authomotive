@@ -19,7 +19,7 @@ const mobileJpg =
 
 export type HeroVariant = 'photo' | 'showroom' | 'journey'
 
-export function AgencyHero({ variant = 'photo' }: { variant?: HeroVariant }) {
+export function AgencyHero({ variant = 'journey' }: { variant?: HeroVariant }) {
   const showroom = variant === 'showroom'
   const journey = variant === 'journey'
 

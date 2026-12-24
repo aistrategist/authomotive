@@ -9,7 +9,7 @@ import { AgencyShopperDemo } from '@/components/agency/agency-shopper-demo'
 import '@/app/agency.css'
 import '@/app/agency-demo.css'
 
-export function AgencyHome({ heroVariant = 'photo' }: { heroVariant?: HeroVariant }) {
+export function AgencyHome({ heroVariant = 'journey' }: { heroVariant?: HeroVariant }) {
   return (
     <div className="agency">
       <a

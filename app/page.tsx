@@ -76,7 +76,7 @@ export default async function Home({
 }) {
   const heroParam = (await searchParams).hero
   const heroVariant =
-    heroParam === 'showroom' ? 'showroom' : heroParam === 'journey' ? 'journey' : 'photo'
+    heroParam === 'showroom' ? 'showroom' : heroParam === 'photo' ? 'photo' : 'journey'
 
   return (
     <>
