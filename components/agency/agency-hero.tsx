@@ -1,3 +1,4 @@
+import { AgencyHeroEngine } from '@/components/agency/agency-hero-engine'
 import { AgencyHeroJourney } from '@/components/agency/agency-hero-journey'
 import { AgencyHeroJourneyMotion } from '@/components/agency/agency-hero-journey-motion'
 import { AgencyHeroMotion } from '@/components/agency/agency-hero-motion'
@@ -17,19 +18,22 @@ const mobileWebp =
 const mobileJpg =
   '/hero/car-dealership-marketing-mobile-640.jpg 640w, /hero/car-dealership-marketing-mobile-860.jpg 860w, /hero/car-dealership-marketing-mobile-1066.jpg 1066w'
 
-export type HeroVariant = 'photo' | 'showroom' | 'journey'
+export type HeroVariant = 'photo' | 'showroom' | 'journey' | 'engine'
 
 export function AgencyHero({ variant = 'journey' }: { variant?: HeroVariant }) {
   const showroom = variant === 'showroom'
   const journey = variant === 'journey'
+  const engine = variant === 'engine'
 
   return (
     <section
       id="top"
-      className={`agency-hero${showroom ? ' is-showroom' : ''}${journey ? ' is-journey' : ''}`}
+      className={`agency-hero${showroom ? ' is-showroom' : ''}${journey ? ' is-journey' : ''}${engine ? ' is-engine' : ''}`}
       aria-labelledby="agency-hero-heading"
     >
-      {journey ? (
+      {engine ? (
+        <AgencyHeroEngine />
+      ) : journey ? (
         <AgencyHeroJourney />
       ) : showroom ? (
         <AgencyHeroShowroom />
@@ -57,7 +61,7 @@ export function AgencyHero({ variant = 'journey' }: { variant?: HeroVariant }) {
           <div className="agency-hero-grade" aria-hidden="true" />
         </>
       )}
-      {journey ? (
+      {engine ? null : journey ? (
         <AgencyHeroJourneyMotion />
       ) : showroom ? (
         <AgencyHeroShowroomMotion />

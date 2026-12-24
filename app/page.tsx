@@ -76,11 +76,17 @@ export default async function Home({
 }) {
   const heroParam = (await searchParams).hero
   const heroVariant =
-    heroParam === 'showroom' ? 'showroom' : heroParam === 'photo' ? 'photo' : 'journey'
+    heroParam === 'engine'
+      ? 'engine'
+      : heroParam === 'showroom'
+        ? 'showroom'
+        : heroParam === 'photo'
+          ? 'photo'
+          : 'journey'
 
   return (
     <>
-      {heroVariant === 'showroom' ? (
+      {heroVariant === 'engine' ? null : heroVariant === 'showroom' ? (
         <link rel="preload" as="image" href="/images/ford-explorer-active.webp" />
       ) : heroVariant === 'journey' ? (
         <>
