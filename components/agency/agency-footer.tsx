@@ -1,6 +1,6 @@
 'use client'
 
-import { AuthomotiveWordmark } from '@/components/authomotive-brand-svg'
+import { AuthomotiveLogo } from '@/components/agency/authomotive-logo'
 import { AgencyLink } from '@/components/agency/agency-link'
 import { siteConfig } from '@/lib/site-data'
 import { primaryNav, reviewCta } from '@/lib/site-nav'
@@ -19,7 +19,7 @@ export function AgencyFooter() {
       <div className="agency-footer-inner">
         <div>
           <AgencyLink href="/" className="agency-logo" aria-label="Authomotive home">
-            <AuthomotiveWordmark palette="agency" />
+            <AuthomotiveLogo variant="dark" />
           </AgencyLink>
           <p style={{ margin: '1rem 0 0', maxWidth: '22rem', color: 'var(--ag-on-forest)', lineHeight: 1.6 }}>
             {siteConfig.tagline}

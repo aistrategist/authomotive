@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#061B20"/>
-  <path
-    fill="#8FBCF5"
-    transform="translate(6.2 5.4) scale(0.392)"
-    d="M0 52.56L18.58 0.72L28.08 0.72L11.02 52.56ZM38.02 52.56L21.02 0.72L30.96 0.72L49.54 52.56ZM9.79 32.47L38.88 32.47L38.88 41.11L9.79 41.11Z"
-  />
+  <rect width="32" height="32" fill="#0A0D11"/>
+  <g transform="translate(4.55 7.55) scale(0.172) translate(-0.5 -1)">
+    <g transform="matrix(1 0 -.215 1 22 1)">
+      <path fill="#FF792F" fill-rule="evenodd" d="M0 100 67 0H101L133 100H101L95 79 41 88 33 100ZM44 65H91L81 27 58 62Z"/>
+    </g>
+  </g>
 </svg>

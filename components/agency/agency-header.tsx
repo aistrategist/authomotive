@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
-import { AuthomotiveWordmark } from '@/components/authomotive-brand-svg'
+import { AuthomotiveLogo } from '@/components/agency/authomotive-logo'
 import { AgencyLink } from '@/components/agency/agency-link'
 import { isNavActive, isServicesActive, primaryNav, reviewCta } from '@/lib/site-nav'
 import '@/app/agency.css'
@@ -146,7 +146,7 @@ export function AgencyHeader() {
     >
       <div className="agency-header-bar">
         <AgencyLink href="/" className="agency-logo" aria-label="Authomotive home">
-          <AuthomotiveWordmark palette="agency" />
+          <AuthomotiveLogo variant="light" />
         </AgencyLink>
 
         <nav aria-label="Primary" className="agency-nav">
@@ -178,7 +178,9 @@ export function AgencyHeader() {
                     }}
                   >
                     {item.label}
-                    <span aria-hidden="true">▾</span>
+                    <svg className="agency-nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2.4 4.3 6 8l3.6-3.7" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </button>
                   {servicesOpen ? (
                     <ul id={menuId} className="agency-drop-panel">
@@ -244,7 +246,7 @@ export function AgencyHeader() {
             >
               <div className="agency-nav-sheet-bar">
                 <span className="agency-logo">
-                  <AuthomotiveWordmark palette="agency" />
+                  <AuthomotiveLogo variant="light" />
                 </span>
                 <button type="button" className="agency-menu-btn" onClick={closeMenu}>
                   <span className="sr-only">Close menu</span>

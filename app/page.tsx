@@ -38,6 +38,7 @@ const structuredData = {
       '@id': `${siteUrl}/#organization`,
       name: 'Authomotive',
       url: siteUrl,
+      logo: `${siteUrl}/brand/authomotive-light.svg`,
       slogan: siteConfig.tagline,
       founder: {
         '@type': 'Person',
