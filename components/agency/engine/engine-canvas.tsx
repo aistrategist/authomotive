@@ -35,7 +35,7 @@ export function EngineCanvas() {
       setCompact(compactMq.matches)
       setReduced(reducedMq.matches)
       const weak = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
-      setDpr(Math.min(window.devicePixelRatio || 1, compactMq.matches || weak ? 1.25 : 1.75))
+      setDpr(Math.min(window.devicePixelRatio || 1, compactMq.matches || weak ? 1.35 : 2))
     }
     sync()
     compactMq.addEventListener('change', sync)
@@ -105,7 +105,7 @@ export function EngineCanvas() {
             toneMapping: THREE.ACESFilmicToneMapping,
             outputColorSpace: THREE.SRGBColorSpace,
           }}
-          camera={{ position: [0.12, 0.06, compact ? 5.6 : 4.85], fov: compact ? 36 : 30, near: 0.1, far: 30 }}
+          camera={{ position: [0, 0.02, compact ? 5.15 : 6.15], fov: compact ? 40 : 37, near: 0.1, far: 40 }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener(
               'webglcontextlost',
@@ -126,7 +126,7 @@ export function EngineCanvas() {
           />
           {!compact && !reduced ? (
             <EffectComposer multisampling={0}>
-              <Bloom luminanceThreshold={0.78} luminanceSmoothing={0.18} intensity={0.32} mipmapBlur />
+              <Bloom luminanceThreshold={0.82} luminanceSmoothing={0.22} intensity={0.28} mipmapBlur />
             </EffectComposer>
           ) : null}
         </Canvas>

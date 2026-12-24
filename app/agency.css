@@ -1061,9 +1061,9 @@
 
 .agency-hero-engine-foundation {
   background:
-    radial-gradient(ellipse 46% 58% at 74% 48%, rgba(255, 121, 46, 0.16), transparent 62%),
-    radial-gradient(ellipse 38% 42% at 82% 36%, rgba(128, 85, 246, 0.12), transparent 70%),
-    linear-gradient(90deg, #07090d 0%, #07090d 38%, #0b0e16 100%);
+    radial-gradient(ellipse 70% 62% at 68% 50%, rgba(255, 121, 46, 0.14), transparent 68%),
+    radial-gradient(ellipse 54% 48% at 86% 38%, rgba(128, 85, 246, 0.1), transparent 72%),
+    linear-gradient(90deg, #07090d 0%, #080b12 48%, #0b0e16 100%);
 }
 
 .agency-hero-engine-stage canvas {
@@ -1074,8 +1074,8 @@
 
 .agency-hero-engine-grade {
   background:
-    linear-gradient(90deg, rgba(7, 9, 13, 0.82) 0%, rgba(7, 9, 13, 0.38) 34%, transparent 54%),
-    linear-gradient(180deg, rgba(7, 9, 13, 0.28) 0%, transparent 24%, transparent 78%, rgba(7, 9, 13, 0.4) 100%);
+    linear-gradient(90deg, rgba(7, 9, 13, 0.74) 0%, rgba(7, 9, 13, 0.32) 32%, transparent 52%),
+    linear-gradient(180deg, rgba(7, 9, 13, 0.22) 0%, transparent 22%, transparent 80%, rgba(7, 9, 13, 0.36) 100%);
   pointer-events: none;
 }
 
@@ -1135,18 +1135,18 @@
     inset: auto;
     order: 2;
     width: 100%;
-    height: 20.5rem;
-    margin-top: -0.2rem;
+    height: 18.75rem;
+    margin-top: 0.35rem;
   }
 
   .agency-hero.is-engine .agency-hero-inner {
     min-height: 0;
-    padding-bottom: 0.35rem;
+    padding-bottom: 0.2rem;
     background: #07090d;
   }
 
   .agency-hero.is-engine .agency-hero-engine-grade {
-    background: linear-gradient(180deg, #07090d 0%, rgba(7, 9, 13, 0.28) 22%, transparent 48%);
+    background: linear-gradient(180deg, #07090d 0%, rgba(7, 9, 13, 0.22) 18%, transparent 42%);
   }
 
   .agency-hero.is-engine::after {
