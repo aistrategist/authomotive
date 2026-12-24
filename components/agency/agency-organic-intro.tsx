@@ -60,18 +60,19 @@ export function AgencyOrganicIntro() {
             <span>is asking AI.</span>
             <em>Will you show up?</em>
           </h2>
+          <AgencyAiMarks />
         </div>
 
         <div className="agency-intro-aside">
+          <p className="agency-intro-lead">Be part of the answer.</p>
           <div className="agency-intro-body">
             <p>
               We create exceptional automotive content designed to get your dealership discovered
-              across traditional search and the AI platforms your buyers use.
+              across Google Search and the AI platforms your buyers use.
             </p>
-            <AgencyAiMarks />
             <p>
-              Then we track how shoppers move from research to your inventory and use those insights
-              to guide what we create next.
+              We connect that content to your inventory, measure what shoppers do next and use those
+              insights to guide your next investment.
             </p>
           </div>
           <p className="agency-intro-close">Know what works. Do more of it.</p>

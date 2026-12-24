@@ -37,17 +37,31 @@ const platforms = [
   },
 ] as const
 
-export function AgencyAiMarks() {
+export function AgencyAiMarks({
+  className,
+  decorative = false,
+}: {
+  className?: string
+  decorative?: boolean
+}) {
   return (
-    <ul className="agency-intro-ai" aria-label="AI discovery platforms">
+    <ul
+      className={`agency-intro-ai${className ? ` ${className}` : ''}`}
+      aria-label={decorative ? undefined : 'AI discovery platforms'}
+      aria-hidden={decorative || undefined}
+    >
       {platforms.map((platform) => (
         <li key={platform.id}>
-          <span className="agency-intro-ai-mark" tabIndex={0} title={platform.name}>
+          <span
+            className="agency-intro-ai-mark"
+            tabIndex={decorative ? undefined : 0}
+            title={decorative ? undefined : platform.name}
+          >
             <img src={platform.src} alt="" width={26} height={26} />
             {'lockup' in platform ? (
               <span className="agency-intro-ai-lockup">{platform.lockup}</span>
             ) : null}
-            <span className="agency-intro-ai-name">{platform.name}</span>
+            {decorative ? null : <span className="agency-intro-ai-name">{platform.name}</span>}
           </span>
         </li>
       ))}

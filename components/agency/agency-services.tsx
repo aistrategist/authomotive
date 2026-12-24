@@ -1,5 +1,5 @@
 import { AgencyServicesShowcase } from '@/components/agency/agency-services-showcase'
-import { ServiceVisual, type ServiceId } from '@/components/agency/agency-service-visuals'
+import { SERVICE_HEADLINES, ServiceVisual, type ServiceId } from '@/components/agency/agency-service-visuals'
 
 const services = [
   {
@@ -52,21 +52,7 @@ const services = [
 export function AgencyServices() {
   return (
     <section id="services" className="agency-services" aria-labelledby="services-heading">
-      <AgencyServicesShowcase
-        intro={
-          <header className="agency-services-intro">
-            <p className="agency-services-eyebrow">What we deliver</p>
-            <h2 id="services-heading">
-              <span>Built for dealerships.</span>
-              <em>Driven by buyer behavior.</em>
-            </h2>
-            <p className="agency-services-lede">
-              From search visibility to inventory engagement, we build and continually improve the
-              organic marketing experiences that help shoppers find and explore your vehicles.
-            </p>
-          </header>
-        }
-      >
+      <AgencyServicesShowcase>
         <ol className="agency-services-list">
           {services.map((service) => (
             <li key={service.n} data-service={service.n}>
@@ -74,6 +60,10 @@ export function AgencyServices() {
                 <span>{service.n}</span>
                 <span aria-hidden="true">/</span>
                 <span>{service.label}</span>
+              </p>
+              <p className="agency-services-mobile-headline">
+                <span>{SERVICE_HEADLINES[service.n][0]}</span>
+                <em>{SERVICE_HEADLINES[service.n][1]}</em>
               </p>
               <h3>{service.title}</h3>
               <p className="agency-services-body">{service.body}</p>
@@ -83,7 +73,7 @@ export function AgencyServices() {
               <p className="agency-services-meta">{service.meta}</p>
               <a href={service.href} className="agency-services-link">
                 {service.link}
-                <span aria-hidden="true"> →</span>
+                <span aria-hidden="true">→</span>
               </a>
             </li>
           ))}
