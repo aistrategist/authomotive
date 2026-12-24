@@ -69,63 +69,10 @@ const structuredData = {
   ],
 }
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ hero?: string | string[] }>
-}) {
-  const heroParam = (await searchParams).hero
-  const heroVariant =
-    heroParam === 'engine'
-      ? 'engine'
-      : heroParam === 'showroom'
-        ? 'showroom'
-        : heroParam === 'photo'
-          ? 'photo'
-          : 'journey'
-
+export default function Home() {
   return (
     <>
-      {heroVariant === 'engine' ? null : heroVariant === 'showroom' ? (
-        <link rel="preload" as="image" href="/images/ford-explorer-active.webp" />
-      ) : heroVariant === 'journey' ? (
-        <>
-          <link
-            rel="preload"
-            as="image"
-            type="image/webp"
-            href="/hero/search-journey-1024.webp"
-            media="(min-width: 900px)"
-          />
-          <link
-            rel="preload"
-            as="image"
-            type="image/webp"
-            href="/hero/search-journey-mobile-732.webp"
-            media="(max-width: 899px)"
-          />
-        </>
-      ) : (
-        <>
-          <link
-            rel="preload"
-            as="image"
-            type="image/avif"
-            imageSrcSet="/hero/car-dealership-marketing-768.avif 768w, /hero/car-dealership-marketing-1024.avif 1024w, /hero/car-dealership-marketing-1440.avif 1440w, /hero/car-dealership-marketing-1838.avif 1838w"
-            imageSizes="100vw"
-            media="(min-width: 900px)"
-          />
-          <link
-            rel="preload"
-            as="image"
-            type="image/avif"
-            imageSrcSet="/hero/car-dealership-marketing-mobile-640.avif 640w, /hero/car-dealership-marketing-mobile-860.avif 860w, /hero/car-dealership-marketing-mobile-1066.avif 1066w"
-            imageSizes="100vw"
-            media="(max-width: 899px)"
-          />
-        </>
-      )}
-      <AgencyHome heroVariant={heroVariant} />
+      <AgencyHome />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
