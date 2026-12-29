@@ -52,42 +52,21 @@ export function AgencyOrganicIntro() {
       className={`agency-intro${paused ? ' is-paused' : ''}`}
       aria-labelledby="organic-growth-heading"
     >
-      <div className="agency-intro-inner">
-        <div className="agency-intro-copy">
-          <p className="agency-intro-eyebrow">Automotive SEO · AEO · GEO</p>
-          <h2 id="organic-growth-heading">
-            <span>
-              Get discovered
-              <br />
-              in AI search.
-            </span>
-            <em>
-              Get shoppers to
-              <br />
-              your inventory.
-            </em>
-          </h2>
-          <AgencyAiMarks />
-        </div>
-
-        <div className="agency-intro-aside">
-          <div className="agency-intro-body">
-            <p>
-              We create automotive buying guides and model comparisons designed to earn visibility in
-              Google Search and AI-generated answers.
-            </p>
-            <p>
-              Then we connect that content to your available vehicles and track which pages lead
-              shoppers to inventory, vehicle details and availability checks.
-            </p>
-          </div>
-          <p className="agency-intro-close">See which content drives shoppers to your vehicles.</p>
-        </div>
-      </div>
-
       <div className="agency-intro-compat">
-        <div className="agency-intro-compat-head">
-          <p id="platform-compat-heading">Works with the technology your dealership already uses</p>
+        <div className="agency-intro-compat-bar">
+          <p id="platform-compat-heading">Works with your existing dealership technology.</p>
+          <div
+            className="agency-intro-marquee"
+            role="group"
+            aria-labelledby="platform-compat-heading"
+          >
+            <div className="agency-intro-marquee-track">
+              <PlatformSequence />
+              <PlatformSequence hidden />
+              <PlatformSequence hidden />
+              <PlatformSequence hidden />
+            </div>
+          </div>
           <button
             type="button"
             className="agency-intro-pause"
@@ -98,21 +77,36 @@ export function AgencyOrganicIntro() {
             {paused ? 'Resume' : 'Pause'}
           </button>
         </div>
+      </div>
 
-        <div
-          className="agency-intro-marquee"
-          role="group"
-          aria-labelledby="platform-compat-heading"
-        >
-          <div className="agency-intro-marquee-track">
-            <PlatformSequence />
-            <PlatformSequence hidden />
-            <PlatformSequence hidden />
-            <PlatformSequence hidden />
-          </div>
+      <div className="agency-intro-inner">
+        <div className="agency-intro-copy">
+          <p className="agency-intro-eyebrow">Automotive SEO · AI Search Visibility</p>
+          <h2 id="organic-growth-heading">
+            <span>Get found before</span>{' '}
+            <em>they know your name.</em>
+          </h2>
         </div>
 
-        <p className="agency-intro-compat-note">Keep your website. Keep your tools. Get more from both.</p>
+        <div className="agency-intro-aside">
+          <p className="agency-intro-support">Become part of the answer.</p>
+          <div className="agency-intro-body">
+            <p>
+              We create automotive buying guides and model comparisons that help your dealership
+              appear in Google Search and AI-generated answers.
+            </p>
+            <p>
+              Then we connect that content to your inventory and measure which pages lead shoppers to
+              vehicle views and availability checks.
+            </p>
+          </div>
+          <p className="agency-intro-close">Know what works. Build on it.</p>
+        </div>
+      </div>
+
+      <div className="agency-intro-discovery">
+        <p className="agency-intro-discovery-label">Where shoppers are asking questions</p>
+        <AgencyAiMarks signature />
       </div>
     </section>
   )
