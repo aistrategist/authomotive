@@ -53,29 +53,31 @@ export function AgencyOrganicIntro() {
       aria-labelledby="organic-growth-heading"
     >
       <div className="agency-intro-compat">
-        <div className="agency-intro-compat-bar">
-          <p id="platform-compat-heading">Works with your existing dealership technology.</p>
-          <div
-            className="agency-intro-marquee"
-            role="group"
-            aria-labelledby="platform-compat-heading"
-          >
-            <div className="agency-intro-marquee-track">
-              <PlatformSequence />
-              <PlatformSequence hidden />
-              <PlatformSequence hidden />
-              <PlatformSequence hidden />
+        <div className="agency-intro-compat-inner">
+          <div className="agency-intro-compat-bar">
+            <p id="platform-compat-heading">Works with your existing dealership technology.</p>
+            <div
+              className="agency-intro-marquee"
+              role="group"
+              aria-labelledby="platform-compat-heading"
+            >
+              <div className="agency-intro-marquee-track">
+                <PlatformSequence />
+                <PlatformSequence hidden />
+                <PlatformSequence hidden />
+                <PlatformSequence hidden />
+              </div>
             </div>
+            <button
+              type="button"
+              className="agency-intro-pause"
+              aria-pressed={paused}
+              aria-label={paused ? 'Resume technology marquee' : 'Pause technology marquee'}
+              onClick={() => setPaused((value) => !value)}
+            >
+              {paused ? 'Resume' : 'Pause'}
+            </button>
           </div>
-          <button
-            type="button"
-            className="agency-intro-pause"
-            aria-pressed={paused}
-            aria-label={paused ? 'Resume technology marquee' : 'Pause technology marquee'}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? 'Resume' : 'Pause'}
-          </button>
         </div>
       </div>
 
@@ -96,8 +98,8 @@ export function AgencyOrganicIntro() {
               appear in Google Search and AI-generated answers.
             </p>
             <p>
-              Then we connect that content to your inventory and measure which pages lead shoppers to
-              vehicle views and availability checks.
+              We connect those guides to your inventory, track which ones lead to vehicle views and
+              availability checks, and use that insight to decide what to create next.
             </p>
           </div>
           <p className="agency-intro-close">Know what works. Build on it.</p>
@@ -105,8 +107,10 @@ export function AgencyOrganicIntro() {
       </div>
 
       <div className="agency-intro-discovery">
-        <p className="agency-intro-discovery-label">Where shoppers are asking questions</p>
-        <AgencyAiMarks signature />
+        <div className="agency-intro-discovery-inner">
+          <p className="agency-intro-discovery-label">Where shoppers are asking questions</p>
+          <AgencyAiMarks signature />
+        </div>
       </div>
     </section>
   )

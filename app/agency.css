@@ -2455,3 +2455,469 @@
     display: none;
   }
 }
+
+/* Carbon 15 — introduction surfaces, review close, footer */
+
+.agency-intro {
+  background: #f6f0e6;
+}
+
+.agency-intro-compat {
+  max-width: none;
+  padding-inline: 0;
+  background: #1c2226;
+}
+
+.agency-intro-compat-inner,
+.agency-intro-discovery-inner {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.agency-intro-compat-bar {
+  min-height: 4.15rem;
+  padding: 0.62rem 0;
+  border-bottom: 0;
+}
+
+.agency-intro-compat-bar > p,
+.agency-intro-pause {
+  color: #c5ced4;
+}
+
+.agency-intro-pause:hover,
+.agency-intro-pause:focus-visible {
+  color: #f6f0e6;
+}
+
+.agency-intro-pause:focus-visible {
+  outline-color: #f47732;
+}
+
+.agency-intro-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.agency-intro-group + .agency-intro-group {
+  border-left-color: #3a434a;
+}
+
+.agency-intro-cat {
+  color: #9aa6ae;
+}
+
+.agency-intro-group.is-website .agency-intro-cat {
+  color: #d7dee3;
+}
+
+.agency-intro-group.is-search .agency-intro-cat {
+  color: #9eb6d4;
+}
+
+.agency-intro-group.is-analytics .agency-intro-cat {
+  color: #e0a07a;
+}
+
+.agency-intro-group.is-advertising .agency-intro-cat {
+  color: #c3b0d6;
+}
+
+.agency-intro-platforms li {
+  color: #f3f5f6;
+}
+
+.agency-intro-inner {
+  background: #f6f0e6;
+}
+
+.agency-intro-discovery {
+  max-width: none;
+  padding: 0;
+  background: #fffcf7;
+  border-top: 1px solid #eadfce;
+}
+
+.agency-intro-discovery-inner {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.95rem;
+}
+
+.agency-intro-discovery-list img {
+  width: 27px;
+  height: 27px;
+}
+
+.agency-intro-discovery-list li[data-platform='chatgpt'] img,
+.agency-intro-discovery-list li[data-platform='grok'] img {
+  width: 25px;
+  height: 25px;
+}
+
+.agency-intro-discovery-list li[data-platform='gemini'] img,
+.agency-intro-discovery-list li[data-platform='copilot'] img {
+  width: 29px;
+  height: 29px;
+}
+
+@media (min-width: 768px) {
+  .agency-intro-compat-inner,
+  .agency-intro-discovery-inner {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .agency-intro-compat-bar {
+    min-height: 4.35rem;
+    padding: 0.55rem 0;
+  }
+
+  .agency-intro-discovery-list img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .agency-intro-compat-inner,
+  .agency-intro-discovery-inner {
+    padding-inline: 2.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .agency-intro-discovery-inner {
+    grid-template-columns: 12.4rem minmax(0, 1fr);
+    align-items: center;
+    min-height: 4.4rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+.agency-review {
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: 6rem;
+  background:
+    radial-gradient(ellipse 42% 58% at 12% 28%, #f4773224, transparent 62%),
+    radial-gradient(ellipse 50% 40% at 88% 80%, #ffffff08, transparent 70%),
+    #101416;
+  color: #f6f0e6;
+}
+
+.agency-review-inner {
+  display: grid;
+  gap: 2rem;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 3.4rem 1.25rem 3.1rem;
+}
+
+.agency-review .agency-kicker {
+  color: #f47732;
+}
+
+.agency-review h2 {
+  margin: 0.55rem 0 0;
+  max-width: 16.5ch;
+  color: #f6f0e6;
+  font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+  font-weight: 540;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+
+.agency-review h2 em {
+  color: #f47732;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.agency-review-lede {
+  max-width: 28rem;
+  margin: 1rem 0 0;
+  color: #c5ced4;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.agency-review-topics {
+  display: grid;
+  gap: 0;
+  margin: 1.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agency-review-topics li {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.7rem;
+  padding: 0.78rem 0;
+  border-top: 1px solid #ffffff14;
+}
+
+.agency-review-topics span {
+  color: #f47732;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.agency-review-topics strong {
+  display: block;
+  color: #f6f0e6;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.agency-review-topics p {
+  margin: 0.18rem 0 0;
+  color: #b8c2c8;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.agency-review-founder {
+  display: grid;
+  gap: 0.12rem;
+  margin: 1.2rem 0 0;
+}
+
+.agency-review-founder strong {
+  color: #f6f0e6;
+  font-size: 0.95rem;
+}
+
+.agency-review-founder span {
+  color: #9aa6ae;
+  font-size: 0.82rem;
+}
+
+.agency-review .agency-form {
+  padding: 1.45rem 1.3rem 1.35rem;
+  border: 1px solid #eadfce;
+  border-radius: 18px;
+  background: #fffcf7;
+  box-shadow: 0 18px 40px #00000038;
+}
+
+.agency-form-heading {
+  margin: 0 0 0.2rem;
+  color: #16191b;
+  font-size: 1.28rem;
+  font-weight: 580;
+  letter-spacing: -0.03em;
+}
+
+.agency-review .agency-form form {
+  gap: 0.95rem;
+}
+
+.agency-review .agency-form label,
+.agency-review .agency-concern legend {
+  color: #1c2226;
+  font-size: 0.84rem;
+}
+
+.agency-form-optional {
+  color: #6d6258;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.agency-review .agency-form input,
+.agency-review .agency-form textarea {
+  min-height: 3rem;
+  border: 1px solid #d9cfc2;
+  border-radius: 10px;
+  background: #fff;
+  color: #16191b;
+  font-size: 1rem;
+}
+
+.agency-review .agency-form input:focus-visible,
+.agency-review .agency-form textarea:focus-visible,
+.agency-concern-tile:focus-within {
+  outline: 2px solid #f47732;
+  outline-offset: 2px;
+}
+
+.agency-review .agency-form [aria-invalid='true'] {
+  border-color: #c4531d;
+}
+
+.agency-review .agency-field-error {
+  color: #9a3d16;
+}
+
+.agency-concern {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.agency-concern legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.agency-concern-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.agency-concern-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.55rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #d9cfc2;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.agency-concern-tile input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.agency-concern-tile span {
+  color: #1c2226;
+  font-size: 0.84rem;
+  font-weight: 560;
+}
+
+.agency-concern-tile:has(input:checked) {
+  border-color: #f47732;
+  background: #fff4ec;
+  box-shadow: inset 0 0 0 1px #f47732;
+}
+
+.agency-notes-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8a4a28;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agency-notes [hidden] {
+  display: none;
+}
+
+.agency-review-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 3.05rem;
+  border: 0;
+  border-radius: 10px;
+  background: #f47732;
+  color: #16110d;
+  font-weight: 680;
+}
+
+.agency-review-submit:hover {
+  background: #e56a28;
+}
+
+.agency-review .agency-form-consent,
+.agency-review .agency-form-note {
+  color: #5c564e;
+}
+
+.agency-review .agency-form-error {
+  border-color: #f4773288;
+  color: #7a2e10;
+  background: #fff4ec;
+}
+
+.agency-review .agency-success h3 {
+  color: #16191b;
+}
+
+@media (min-width: 768px) {
+  .agency-review-inner {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .agency-review-inner {
+    grid-template-columns: minmax(0, 0.45fr) minmax(0, 0.55fr);
+    align-items: start;
+    gap: 2.6rem;
+    padding: 3.6rem 2.25rem 3.3rem;
+  }
+}
+
+.agency-footer {
+  background: #101416;
+  border-top: 1px solid #ffffff12;
+}
+
+.agency-footer-inner {
+  gap: 1.6rem;
+  max-width: 1320px;
+  padding: 2.1rem 1.25rem 1.5rem;
+}
+
+.agency-footer-brand p {
+  margin: 0.75rem 0 0;
+  max-width: 22rem;
+  color: #b8c2c8;
+  line-height: 1.55;
+}
+
+.agency-footer-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem 1.5rem;
+}
+
+.agency-footer-nav p {
+  margin: 0 0 0.55rem;
+  color: #8b969e;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agency-footer-nav a {
+  display: block;
+  margin-top: 0.38rem;
+}
+
+.agency-footer-nav a:hover {
+  color: #f6f0e6;
+}
+
+.agency-footer-copy {
+  padding-top: 1.05rem;
+  border-top-color: #ffffff14;
+  color: #8b969e;
+}
+
+@media (min-width: 768px) {
+  .agency-footer-inner {
+    grid-template-columns: 1.15fr 1fr;
+    padding-inline: 2rem;
+  }
+}

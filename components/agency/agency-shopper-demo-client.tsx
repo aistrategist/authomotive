@@ -366,6 +366,103 @@ function TileIcon({ id }: { id: string }) {
   )
 }
 
+function LocationIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M8 14.2s4.4-3.5 4.4-6.6A4.4 4.4 0 0 0 3.6 7.6C3.6 10.7 8 14.2 8 14.2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <circle cx="8" cy="7.5" r="1.45" fill="none" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  )
+}
+
+function FiveSeatIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="11" cy="9.2" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="21" cy="9.2" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M6.4 22.4c.5-3.4 2.4-5.2 4.6-5.2s4.1 1.8 4.6 5.2M16.4 22.4c.5-3.4 2.4-5.2 4.6-5.2s4.1 1.8 4.6 5.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path d="M5 25.2h22" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function ThreeRowIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="8.4" cy="8.4" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.45" />
+      <circle cx="16" cy="8.4" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.45" />
+      <circle cx="23.6" cy="8.4" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.45" />
+      <path
+        d="M4.6 20.6c.4-2.8 1.9-4.3 3.8-4.3s3.4 1.5 3.8 4.3M12.2 20.6c.4-2.8 1.9-4.3 3.8-4.3s3.4 1.5 3.8 4.3M19.8 20.6c.4-2.8 1.9-4.3 3.8-4.3s3.4 1.5 3.8 4.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.45"
+      />
+      <path d="M4.2 24.6h23.6" fill="none" stroke="currentColor" strokeWidth="1.45" />
+    </svg>
+  )
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 8h9.2M8.6 4.4 12.4 8 8.6 11.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function SpecIcon({ id }: { id: 'drivetrain' | 'engine' | 'horsepower' | 'transmission' | 'seating' }) {
+  if (id === 'drivetrain') {
+    return (
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="6.2" cy="13.4" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="13.8" cy="13.4" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M3.4 10.2 5.6 6.4h8.8l2.2 3.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    )
+  }
+  if (id === 'engine') {
+    return (
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M4.2 8.2h8.4v6.2H4.2V8.2Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M12.6 10.2h2.4v3.2h-2.4M7.2 8.2V6.2h3.2v2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    )
+  }
+  if (id === 'horsepower') {
+    return (
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 3.6 11.4 8h4.4l-3.5 2.6 1.3 4.4L10 12.4 6.4 15l1.3-4.4L4.2 8h4.4L10 3.6Z" fill="none" stroke="currentColor" strokeWidth="1.35" />
+      </svg>
+    )
+  }
+  if (id === 'transmission') {
+    return (
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="6.1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 6.4V10l2.6 1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="7.2" cy="7.2" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="12.8" cy="7.2" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.35" />
+      <path d="M4.2 14.6c.4-2.2 1.6-3.3 3-3.3s2.6 1.1 3 3.3M9.8 14.6c.4-2.2 1.6-3.3 3-3.3s2.6 1.1 3 3.3" fill="none" stroke="currentColor" strokeWidth="1.35" />
+    </svg>
+  )
+}
+
 function discoveryLabel(path: DiscoveryPath | null) {
   if (path === 'ai') return 'AI citation'
   if (path === 'organic') return 'Organic result'
@@ -539,34 +636,32 @@ function DealerMasthead({
   return (
     <header className="agency-demo-dealer-bar">
       <div className="agency-demo-dealer-identity">
+        <span className="agency-demo-fd" aria-hidden="true">
+          {retailer.monogram}
+        </span>
         <div>
           <p className="agency-demo-site-name">{retailer.name}</p>
-          <p className="agency-demo-site-market">{retailer.tagline}</p>
+          <p className="agency-demo-site-market">
+            <LocationIcon />
+            {retailer.marketShort}
+          </p>
         </div>
-        <p className="agency-demo-dealer-meta">
-          <span>{retailer.market}</span>
-          <span>Explore Ford models</span>
-        </p>
       </div>
       <nav aria-label="Dealership">
-        {active === 'inventory' || active === 'vehicle' ? (
-          <span className="is-active">New Vehicles</span>
-        ) : (
-          <button type="button" onClick={onInventory}>
-            New Vehicles
-          </button>
-        )}
-        <span>Pre-Owned</span>
         {active === 'research' ? (
-          <span className="is-active">Model Research</span>
+          <span className="is-active">Research</span>
         ) : (
           <button type="button" onClick={onResearch}>
-            Model Research
+            Research
           </button>
         )}
-        <span>Finance</span>
-        <span>Service & Parts</span>
-        <span>About</span>
+        {active === 'inventory' || active === 'vehicle' ? (
+          <span className="is-active">Inventory</span>
+        ) : (
+          <button type="button" onClick={onInventory}>
+            Inventory
+          </button>
+        )}
       </nav>
     </header>
   )
@@ -1985,10 +2080,10 @@ export function AgencyShopperDemoClient() {
   const helpCopy = recapOpen
     ? 'One shopper. Same activity. Two stories.'
     : tourMode !== 'idle'
-      ? 'Select a yellow box to take over.'
+      ? 'Select a marked result to take over.'
       : stage === 'search'
-        ? 'Choose a yellow box to begin.'
-        : 'Follow the yellow boxes.'
+        ? 'Choose a marked result to begin.'
+        : 'Follow the marked actions.'
 
   useLayoutEffect(() => {
     const frame = frameRef.current
@@ -2309,7 +2404,10 @@ export function AgencyShopperDemoClient() {
                 <section className="agency-demo-search" aria-labelledby="demo-search-heading">
                   <div className="agency-demo-search-brand">
                     <strong>search.</strong>
-                    <span>Cleveland, OH</span>
+                    <span>
+                      <LocationIcon />
+                      Cleveland, Ohio
+                    </span>
                   </div>
                   <div className="agency-demo-search-bar">
                     <SearchIcon />
@@ -2318,12 +2416,10 @@ export function AgencyShopperDemoClient() {
                     </p>
                   </div>
                   <div className="agency-demo-search-tabs" aria-hidden="true">
-                    <span>AI Mode</span>
                     <span className="is-active">All</span>
                     <span>Images</span>
                     <span>Shopping</span>
                     <span>News</span>
-                    <span>More</span>
                   </div>
                   <h3 ref={stageHeadingRef} tabIndex={-1} id="demo-search-heading" className="sr-only">
                     Search results
@@ -2336,30 +2432,50 @@ export function AgencyShopperDemoClient() {
                         AI Overview
                       </p>
                       <p>
-                        For Cleveland winters, Ford Demo compares the <strong>five-seat Bronco Sport</strong>{' '}
-                        and <strong>three-row Explorer</strong>.
+                        For Cleveland families shopping for a winter-ready SUV, the{' '}
+                        <strong>Ford Bronco Sport</strong> offers <strong>five-passenger</strong>{' '}
+                        versatility, while the <strong>Ford Explorer</strong> provides{' '}
+                        <strong>three-row seating</strong> for larger families.
                       </p>
-                      <button
-                        type="button"
-                        className={`agency-demo-aio-source is-entry${tourCue === 'ai' ? ' is-tour-cue' : ''}`}
-                        data-tour="ai"
-                        onClick={(event) => openGuide('ai', event)}
-                      >
-                        <span className="agency-demo-monogram" aria-hidden="true">
-                          {retailer.monogram}
-                        </span>
-                        <span>
-                          <small>{retailer.domain}</small>
-                          <span className="agency-demo-entry-title">Best Family SUVs for Cleveland Winters</span>
-                        </span>
-                        <strong className="agency-demo-your-site">Your site</strong>
-                      </button>
                       <div className="agency-demo-publishers">
                         <span>Other sources</span>
                         <span>Edmunds</span>
                         <span>Car and Driver</span>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      className={`agency-demo-aio-source is-entry${tourCue === 'ai' ? ' is-tour-cue' : ''}`}
+                      data-tour="ai"
+                      onClick={(event) => openGuide('ai', event)}
+                    >
+                      <span className="agency-demo-aio-thumbs" aria-hidden="true">
+                        <img
+                          src={imagery.explorer.src}
+                          alt=""
+                          width={imagery.explorer.width}
+                          height={imagery.explorer.height}
+                        />
+                        <img
+                          src={imagery.bronco.src}
+                          alt=""
+                          width={imagery.bronco.width}
+                          height={imagery.bronco.height}
+                        />
+                      </span>
+                      <span className="agency-demo-aio-cite">
+                        <span className="agency-demo-aio-cite-id">
+                          <span className="agency-demo-monogram" aria-hidden="true">
+                            {retailer.monogram}
+                          </span>
+                          <small>
+                            {retailer.name} · {retailer.domain}
+                          </small>
+                        </span>
+                        <span className="agency-demo-entry-title">Best Family SUVs for Cleveland Winters</span>
+                        <strong className="agency-demo-your-site">Your site</strong>
+                      </span>
+                    </button>
                   </section>
 
                   <button
@@ -2380,8 +2496,8 @@ export function AgencyShopperDemoClient() {
                     </span>
                     <span className="agency-demo-serp-title">{researchGuide.title} | {retailer.name}</span>
                     <span className="agency-demo-serp-desc">
-                      Compare two Ford SUVs by seating, drivetrain and cargo space, then find one that
-                      fits your family in Cleveland.
+                      Compare two Ford SUVs by <b>seating</b>, drivetrain and cargo space, then find one
+                      that fits your family for <b>Cleveland winters</b>.
                     </span>
                   </button>
                   {supportingResults.map((result) => (
@@ -2410,7 +2526,7 @@ export function AgencyShopperDemoClient() {
                     onInventory={openInventory}
                   />
                   <p className="agency-demo-crumb">
-                    <span>Home / Model Research / Winter SUVs</span>
+                    <span>Home / Research / Winter SUVs</span>
                   </p>
                   <div className="agency-demo-guide-hero">
                     <div className="agency-demo-guide-hero-copy">
@@ -2422,6 +2538,14 @@ export function AgencyShopperDemoClient() {
                     </div>
                     <figure className="agency-demo-guide-hero-visual">
                       <img
+                        className="is-explorer"
+                        src={imagery.explorer.src}
+                        alt={imagery.explorer.alt}
+                        width={imagery.explorer.width}
+                        height={imagery.explorer.height}
+                      />
+                      <img
+                        className="is-bronco"
                         src={imagery.bronco.src}
                         alt={imagery.bronco.alt}
                         width={imagery.bronco.width}
@@ -2431,23 +2555,32 @@ export function AgencyShopperDemoClient() {
                   </div>
                   <section className="agency-demo-room" aria-labelledby="demo-room-heading">
                     <h4 id="demo-room-heading">{researchGuide.roomHeading}</h4>
-                    <p>{researchGuide.roomCopy}</p>
                     <div className="agency-demo-room-choices">
                       <button
                         type="button"
-                        className="agency-demo-site-btn is-primary is-lead"
+                        className="agency-demo-choice is-lead"
                         data-tour="five-seat"
                         onClick={(event) => shopFromGuide('five-seat', event)}
                       >
-                        {researchGuide.fiveSeatsCta}
+                        <FiveSeatIcon />
+                        <span>
+                          <strong>{researchGuide.fiveSeatsCta}</strong>
+                          <em>Bronco Sport</em>
+                        </span>
+                        <ArrowIcon />
                       </button>
                       <button
                         type="button"
-                        className={`agency-demo-site-btn is-primary is-lead${tourCue === 'three-row' ? ' is-tour-cue' : ''}`}
+                        className={`agency-demo-choice is-lead${tourCue === 'three-row' ? ' is-tour-cue' : ''}`}
                         data-tour="three-row"
                         onClick={(event) => shopFromGuide('three-row', event)}
                       >
-                        {researchGuide.threeRowsCta}
+                        <ThreeRowIcon />
+                        <span>
+                          <strong>{researchGuide.threeRowsCta}</strong>
+                          <em>Explorer</em>
+                        </span>
+                        <ArrowIcon />
                       </button>
                     </div>
                     <button
@@ -2585,14 +2718,17 @@ export function AgencyShopperDemoClient() {
                     onInventory={openInventory}
                   />
                   <p className="agency-demo-crumb">
-                    <span>Home / New Vehicles / 4WD SUVs</span>
+                    <span>Home / Inventory / 4WD SUVs</span>
                   </p>
                   <div className="agency-demo-vsrp-head">
                     <div>
                       <h3 ref={stageHeadingRef} tabIndex={-1}>
                         New Ford 4x4 & 4WD SUVs
                       </h3>
-                      <p>Find the right fit for your family.</p>
+                      <p>
+                        {visibleVehicles.length} matching vehicle
+                        {visibleVehicles.length === 1 ? '' : 's'}
+                      </p>
                     </div>
                   </div>
                   <div className="agency-demo-vsrp-layout">
@@ -2694,24 +2830,26 @@ export function AgencyShopperDemoClient() {
                         </label>
                       </div>
                       {visibleVehicles.length ? (
-                        <ul className="agency-demo-listings">
+                        <ul className={`agency-demo-listings${visibleVehicles.length === 1 ? ' is-single' : ''}`}>
                           {visibleVehicles.map((vehicle) => (
                             <li key={vehicle.id}>
-                              <img
-                                className="agency-demo-listing-photo"
-                                src={vehicle.image}
-                                alt={vehicle.alt}
-                                width={vehicle.imageWidth}
-                                height={vehicle.imageHeight}
-                                loading="lazy"
-                                decoding="async"
-                              />
+                              <div className="agency-demo-listing-stage">
+                                <img
+                                  className="agency-demo-listing-photo"
+                                  src={vehicle.image}
+                                  alt={vehicle.alt}
+                                  width={vehicle.imageWidth}
+                                  height={vehicle.imageHeight}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </div>
                               <div className="agency-demo-listing-copy">
                                 <p className="agency-demo-stock">{vehicle.condition}</p>
                                 <h4>{vehicle.name}</h4>
                                 <p>{vehicle.color}</p>
                                 <p>
-                                  {vehicle.engine} · {vehicle.seating}
+                                  {vehicle.seating} · {vehicle.drivetrain}
                                 </p>
                                 <p className="agency-demo-stock">Stock {vehicle.stock}</p>
                               </div>
@@ -2748,21 +2886,12 @@ export function AgencyShopperDemoClient() {
                   />
                   <p className="agency-demo-crumb">
                     <button type="button" onClick={(event) => openInventory(event)}>
-                      New Vehicles
+                      Inventory
                     </button>
                     <span>
                       {' '}
                       / {selected.model} / {selected.trim}
                     </span>
-                  </p>
-                  <p className="agency-demo-stock">
-                    {selected.condition} · Stock {selected.stock}
-                  </p>
-                  <h3 ref={stageHeadingRef} tabIndex={-1}>
-                    {selected.name}
-                  </h3>
-                  <p className="agency-demo-vdp-meta">
-                    {selected.color} · {selected.engine} · {selected.seating}
                   </p>
                   <div className="agency-demo-vdp-layout">
                     <figure className="agency-demo-vdp-visual">
@@ -2777,11 +2906,18 @@ export function AgencyShopperDemoClient() {
                       <figcaption>{selected.photoCaption}</figcaption>
                     </figure>
                     <div className="agency-demo-vdp-buy">
+                      <p className="agency-demo-stock">
+                        {selected.condition} · Stock {selected.stock}
+                      </p>
+                      <h3 ref={stageHeadingRef} tabIndex={-1}>
+                        {selected.year} {selected.make} {selected.model}
+                      </h3>
+                      <p className="agency-demo-vdp-meta">
+                        {selected.trim} · {selected.drivetrain}
+                      </p>
+                      <p className="agency-demo-vdp-meta">{selected.color}</p>
                       <p className="agency-demo-price-label">Base MSRP*</p>
                       <p className="agency-demo-price">{formatPrice(selected.price)}</p>
-                      <p className="agency-demo-availability">
-                        Stock {selected.stock} · {selected.condition}
-                      </p>
                       <p className="agency-demo-price-note">
                         Destination {formatPrice(selected.destination)} is extra. {selected.colorNote}{' '}
                         Options and taxes are extra. This is a reference price, not a dealership offer.
@@ -2793,7 +2929,7 @@ export function AgencyShopperDemoClient() {
                         onClick={(event) => checkAvailability(event)}
                         disabled={availabilityOpen}
                       >
-                        {availabilityOpen ? 'Availability clicked' : 'Check Availability →'}
+                        {availabilityOpen ? 'Availability clicked' : 'Check Availability'}
                       </button>
                       {availabilityOpen ? (
                         <div className="agency-demo-availability-card" role="status">
@@ -2804,27 +2940,48 @@ export function AgencyShopperDemoClient() {
                           <p>This is an availability-interest action, not a submitted lead.</p>
                         </div>
                       ) : null}
-                      <h4>Vehicle details</h4>
-                      <dl className="agency-demo-specs">
-                        <div>
-                          <dt>Drivetrain</dt>
-                          <dd>{selected.drivetrain}</dd>
-                        </div>
-                        <div>
-                          <dt>Engine</dt>
-                          <dd>{selected.engine}</dd>
-                        </div>
-                        <div>
-                          <dt>Transmission</dt>
-                          <dd>{selected.transmission}</dd>
-                        </div>
-                        <div>
-                          <dt>Seating</dt>
-                          <dd>{selected.seating}</dd>
-                        </div>
-                      </dl>
                     </div>
                   </div>
+                  <section className="agency-demo-vdp-specs" aria-label="Vehicle details">
+                    <h4>Vehicle details</h4>
+                    <dl className="agency-demo-specs">
+                      <div>
+                        <dt>
+                          <SpecIcon id="drivetrain" />
+                          Drivetrain
+                        </dt>
+                        <dd>{selected.drivetrain}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <SpecIcon id="engine" />
+                          Engine
+                        </dt>
+                        <dd>{selected.engine}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <SpecIcon id="horsepower" />
+                          Horsepower
+                        </dt>
+                        <dd>{selected.horsepower}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <SpecIcon id="transmission" />
+                          Transmission
+                        </dt>
+                        <dd>{selected.transmission}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <SpecIcon id="seating" />
+                          Seating
+                        </dt>
+                        <dd>{selected.seating}</dd>
+                      </div>
+                    </dl>
+                  </section>
                   <section className="agency-demo-vdp-more">
                     <ul className="agency-demo-vdp-highlights">
                       {selected.highlights.map((item) => (

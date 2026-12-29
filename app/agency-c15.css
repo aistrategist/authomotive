@@ -1,0 +1,951 @@
+/* Carbon 15 — flagship shopper experience. Loaded after agency-demo.css. */
+
+.agency-demo-inner {
+  max-width: 1520px;
+}
+
+.agency-demo-site {
+  container-type: inline-size;
+  container-name: dealer-site;
+}
+
+@media (min-width: 980px) {
+  .agency-demo-frame {
+    grid-template-columns: minmax(0, 1.98fr) minmax(312px, 0.96fr);
+    gap: clamp(0.85rem, 1.25vw, 1.35rem);
+  }
+}
+
+@media (min-width: 980px) and (max-height: 810px) {
+  .agency-demo-frame {
+    grid-template-columns: minmax(0, 1.86fr) minmax(300px, 1fr);
+  }
+}
+
+.agency-demo-help i {
+  border-color: #c9a24a;
+  background: #f8f1dc;
+}
+
+/* Search */
+.agency-demo-search {
+  padding: 0.52rem 0.95rem 0.85rem;
+  background: #fff;
+  color: #1f2328;
+}
+
+.agency-demo-search-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.42rem;
+}
+
+.agency-demo-search-brand strong {
+  color: #1a1f22;
+  font-size: 1.08rem;
+  font-weight: 620;
+  letter-spacing: -0.05em;
+}
+
+.agency-demo-search-brand span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: #5f6b73;
+  font-size: 0.72rem;
+}
+
+.agency-demo-search-brand svg {
+  width: 0.78rem;
+  height: 0.78rem;
+}
+
+.agency-demo-search-bar {
+  display: grid;
+  grid-template-columns: 1.05rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 2.35rem;
+  padding: 0.38rem 0.9rem;
+  border: 1px solid #d8dee4;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(32, 33, 36, 0.06), 0 6px 16px rgba(32, 33, 36, 0.04);
+}
+
+.agency-demo-search-tabs {
+  gap: 1.05rem;
+  margin-top: 0.5rem;
+  padding-bottom: 0.32rem;
+  font-size: 0.76rem;
+}
+
+.agency-demo-aio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(16.4rem, 0.98fr);
+  gap: 0.62rem;
+  margin-top: 0.48rem;
+  padding: 0.58rem 0.68rem 0.62rem;
+  border: 1px solid #d5e3f4;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, #e8f1ff 0%, transparent 58%),
+    linear-gradient(180deg, #f4f8fd 0%, #eef4fb 100%);
+}
+
+.agency-demo-aio-kicker {
+  color: #2f4f86;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.agency-demo-aio-main > p {
+  margin: 0.38rem 0 0;
+  color: #243140;
+  font-size: 0.84rem;
+  line-height: 1.46;
+}
+
+.agency-demo-aio-main strong {
+  color: #142033;
+  font-weight: 680;
+}
+
+.agency-demo-publishers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin-top: 0.55rem;
+  color: #6a7680;
+  font-size: 0.68rem;
+}
+
+.agency-demo-aio-source.is-entry,
+.agency-demo-serp.is-entry {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.62rem 0.7rem 0.66rem;
+  border: 1.5px solid #c9a24a;
+  border-radius: 10px;
+  background: color-mix(in srgb, #fff8e8 72%, #fff);
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+
+.agency-demo-aio-source.is-entry::before,
+.agency-demo-serp.is-entry::before,
+.agency-demo-aio-source.is-entry::after,
+.agency-demo-serp.is-entry::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: #b0892e;
+  border-style: solid;
+}
+
+.agency-demo-aio-source.is-entry::before,
+.agency-demo-serp.is-entry::before {
+  top: 4px;
+  left: 4px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.agency-demo-aio-source.is-entry::after,
+.agency-demo-serp.is-entry::after {
+  right: 4px;
+  bottom: 4px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.agency-demo-aio-source.is-entry {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.38rem;
+  align-items: stretch;
+  margin: 0;
+  padding: 0.42rem 0.46rem 0.48rem;
+  text-align: left;
+}
+
+.agency-demo-aio-thumbs {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  align-items: end;
+  min-height: 3.35rem;
+  padding: 0.18rem 0.35rem 0.08rem;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 88%, #9aa8b833, transparent 70%),
+    linear-gradient(180deg, #f7fafc, #e8eef4);
+}
+
+.agency-demo-aio-thumbs img {
+  display: block;
+  width: 100%;
+  height: 3.35rem;
+  object-fit: contain;
+  object-position: center bottom;
+  background: transparent;
+  filter: drop-shadow(0 6px 8px #1b283833);
+}
+
+.agency-demo-aio-cite {
+  display: grid;
+  gap: 0.16rem;
+}
+
+.agency-demo-aio-cite-id {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.agency-demo-aio-source .agency-demo-monogram,
+.agency-demo-serp .agency-demo-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 4px;
+  background: #0b1d34;
+  color: #fff;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.agency-demo-aio-source small,
+.agency-demo-serp-source small {
+  color: #5f6b73;
+  font-size: 0.66rem;
+}
+
+.agency-demo-entry-title {
+  color: #16324f;
+  font-size: 0.82rem;
+  font-weight: 620;
+  line-height: 1.28;
+}
+
+.agency-demo-your-site {
+  position: static;
+  inset: auto;
+  justify-self: start;
+  padding: 0;
+  background: transparent;
+  color: #8a5a12;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.agency-demo-serp.is-entry {
+  display: grid;
+  gap: 0.16rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.72rem 0.55rem;
+}
+
+.agency-demo-serp-title {
+  color: #1a4fd6;
+  font-size: 0.98rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.agency-demo-serp-desc {
+  color: #3c4650;
+  font-size: 0.8rem;
+  line-height: 1.42;
+}
+
+.agency-demo-serp-desc b {
+  color: #1c2430;
+  font-weight: 680;
+}
+
+.agency-demo-serp-quiet {
+  margin-top: 0.72rem;
+  padding-top: 0.1rem;
+}
+
+.agency-demo-aio-source.is-tour-cue,
+.agency-demo-serp.is-entry.is-tour-cue,
+.agency-demo-choice.is-tour-cue,
+.agency-demo-site-btn.is-tour-cue {
+  box-shadow: 0 0 0 2px #c9a24a55, inset 0 0 0 1px #fff8;
+}
+
+@container dealer-site (max-width: 640px) {
+  .agency-demo-aio {
+    grid-template-columns: 1fr;
+  }
+
+  .agency-demo-aio-source.is-entry {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dealer system */
+.agency-demo-guide,
+.agency-demo-inventory,
+.agency-demo-vdp {
+  --dealer-navy: #0b1d34;
+  --dealer-blue: #165ddb;
+  --dealer-ink: #142136;
+  --dealer-muted: #52627a;
+  --dealer-surface: #ffffff;
+  --dealer-glacier: #f2f5f9;
+  --dealer-line: #dbe3ed;
+  min-height: 100%;
+  background: var(--dealer-surface);
+  color: var(--dealer-ink);
+}
+
+.agency-demo-dealer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 3.05rem;
+  padding: 0.42rem 0.95rem;
+  background: var(--dealer-navy);
+  color: #fff;
+}
+
+.agency-demo-dealer-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0;
+}
+
+.agency-demo-fd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid #ffffff3d;
+  border-radius: 6px;
+  background: #132844;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 740;
+  letter-spacing: 0.06em;
+}
+
+.agency-demo-site-name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.agency-demo-site-market {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  margin: 0.04rem 0 0;
+  color: #c5d0dc;
+  font-size: 0.64rem;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.agency-demo-site-market svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.agency-demo-dealer-bar nav {
+  display: flex;
+  gap: 0.15rem;
+  padding: 0;
+  background: transparent;
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+}
+
+.agency-demo-dealer-bar nav button,
+.agency-demo-dealer-bar nav .is-active {
+  min-height: 1.85rem;
+  padding: 0.28rem 0.62rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #d5dee8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agency-demo-dealer-bar nav .is-active {
+  background: #ffffff14;
+  color: #fff;
+  cursor: default;
+}
+
+.agency-demo-dealer-bar nav button:hover,
+.agency-demo-dealer-bar nav button:focus-visible {
+  color: #fff;
+  background: #ffffff10;
+}
+
+.agency-demo-crumb {
+  margin: 0;
+  padding: 0.38rem 0.95rem 0;
+  color: var(--dealer-muted);
+  font-size: 0.68rem;
+}
+
+.agency-demo-guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  margin: 0.4rem 0.85rem 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 80% 70% at 78% 78%, #c5d4e655, transparent 62%),
+    linear-gradient(180deg, #eef3f8 0%, #e4edf5 100%);
+  color: var(--dealer-ink);
+}
+
+.agency-demo-guide-hero-copy {
+  padding: 0.85rem 0.95rem 0.9rem;
+}
+
+.agency-demo-guide-hero-copy p:first-child,
+.agency-demo-guide-kicker {
+  color: #3d5d82;
+}
+
+.agency-demo-guide-hero-copy h3,
+.agency-demo-guide h3,
+.agency-demo-inventory h3,
+.agency-demo-vdp h3 {
+  color: var(--dealer-ink);
+  font-size: clamp(1.22rem, 2.4cqw, 1.72rem);
+  line-height: 1.05;
+}
+
+.agency-demo-guide-lede {
+  max-width: 22rem;
+  margin: 0.4rem 0 0;
+  color: var(--dealer-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.agency-demo-guide-hero-visual {
+  position: relative;
+  min-height: 8.6rem;
+  background: transparent;
+}
+
+.agency-demo-guide-hero-visual img {
+  position: absolute;
+  bottom: 0.15rem;
+  display: block;
+  width: auto;
+  height: 92%;
+  max-height: 9.4rem;
+  min-height: 0;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 10px 12px #1b283838);
+}
+
+.agency-demo-guide-hero-visual img.is-explorer {
+  right: 28%;
+  z-index: 1;
+  height: 96%;
+}
+
+.agency-demo-guide-hero-visual img.is-bronco {
+  right: 2%;
+  z-index: 2;
+  height: 82%;
+}
+
+.agency-demo-room {
+  padding: 0.7rem 0.95rem 0.35rem;
+}
+
+.agency-demo-room h4 {
+  margin: 0;
+  color: var(--dealer-ink);
+  font-size: 0.98rem;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+
+.agency-demo-room-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.agency-demo-choice {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.35rem;
+  padding: 0.48rem 0.62rem;
+  border: 1px solid var(--dealer-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--dealer-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.agency-demo-choice svg:first-child {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--dealer-blue);
+}
+
+.agency-demo-choice svg:last-child {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--dealer-muted);
+  transition: transform 160ms ease;
+}
+
+.agency-demo-choice strong,
+.agency-demo-choice em {
+  display: block;
+}
+
+.agency-demo-choice strong {
+  font-size: 0.84rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.agency-demo-choice em {
+  margin-top: 0.08rem;
+  color: var(--dealer-muted);
+  font-size: 0.7rem;
+  font-style: normal;
+}
+
+.agency-demo-choice:hover,
+.agency-demo-choice:focus-visible {
+  border-color: #165ddb88;
+  background: #f7faff;
+}
+
+.agency-demo-choice:hover svg:last-child,
+.agency-demo-choice:focus-visible svg:last-child {
+  transform: translateX(3px);
+}
+
+.agency-demo-choice:focus-visible {
+  outline: 2px solid var(--dealer-blue);
+  outline-offset: 2px;
+}
+
+.agency-demo-room .agency-demo-text-action {
+  margin-top: 0.42rem;
+}
+
+.agency-demo-guide-answer,
+.agency-demo-consider,
+.agency-demo-guide-compare,
+.agency-demo-faq,
+.agency-demo-guide-close {
+  padding-inline: 0.95rem;
+}
+
+.agency-demo-guide-answer h4,
+.agency-demo-consider h4,
+.agency-demo-guide-compare h4,
+.agency-demo-faq h4,
+.agency-demo-guide-close h4 {
+  color: var(--dealer-ink);
+  letter-spacing: -0.03em;
+}
+
+.agency-demo-consider-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.agency-demo-consider-icon {
+  color: var(--dealer-blue);
+}
+
+.agency-demo-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.agency-demo-compare figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--dealer-line);
+  border-radius: 10px;
+  background: var(--dealer-glacier);
+}
+
+.agency-demo-compare img {
+  display: block;
+  width: 100%;
+  height: 7.2rem;
+  object-fit: contain;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 88%, #9aa8b82e, transparent 70%),
+    var(--dealer-glacier);
+}
+
+.agency-demo-faq-item {
+  border-bottom: 1px solid var(--dealer-line);
+}
+
+.agency-demo-faq-item button {
+  color: var(--dealer-ink);
+}
+
+.agency-demo-site-btn.is-primary,
+.agency-demo-site-btn.is-convert {
+  border: 0;
+  border-radius: 8px;
+  background: var(--dealer-blue);
+  color: #fff;
+}
+
+.agency-demo-site-btn.is-convert {
+  min-height: 2.55rem;
+  font-weight: 680;
+}
+
+/* Inventory */
+.agency-demo-vsrp-head {
+  padding: 0.45rem 0.95rem 0.2rem;
+}
+
+.agency-demo-vsrp-head p {
+  margin: 0.18rem 0 0;
+  color: var(--dealer-muted);
+  font-size: 0.78rem;
+}
+
+.agency-demo-vsrp-layout {
+  display: grid;
+  grid-template-columns: 10.4rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.45rem 0.95rem 0.9rem;
+}
+
+.agency-demo-filter-panel {
+  padding: 0.55rem 0.6rem 0.65rem;
+  border: 1px solid var(--dealer-line);
+  border-radius: 10px;
+  background: var(--dealer-glacier);
+}
+
+.agency-demo-listings {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agency-demo-listings li {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 0.9fr) minmax(0, 1.1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.55rem;
+  border: 1px solid var(--dealer-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.agency-demo-listings.is-single li {
+  grid-template-columns: minmax(12rem, 1.15fr) minmax(0, 1fr) auto;
+  padding: 0.75rem;
+}
+
+.agency-demo-listing-stage {
+  display: grid;
+  place-items: end center;
+  min-height: 6.4rem;
+  padding: 0.35rem 0.3rem 0.15rem;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 90%, #9aa8b833, transparent 70%),
+    var(--dealer-glacier);
+}
+
+.agency-demo-listings.is-single .agency-demo-listing-stage {
+  min-height: 8.4rem;
+}
+
+.agency-demo-listing-photo {
+  display: block;
+  width: 100%;
+  height: 6.1rem;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #1b283830);
+}
+
+.agency-demo-listings.is-single .agency-demo-listing-photo {
+  height: 8rem;
+}
+
+.agency-demo-listing-copy .agency-demo-stock:first-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.15rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  background: #e8eef8;
+  color: #165ddb;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.agency-demo-listing-copy h4 {
+  margin: 0.12rem 0 0.2rem;
+  color: var(--dealer-ink);
+  font-size: 0.92rem;
+  letter-spacing: -0.03em;
+}
+
+.agency-demo-listing-copy p,
+.agency-demo-stock {
+  margin: 0.08rem 0 0;
+  color: var(--dealer-muted);
+  font-size: 0.74rem;
+}
+
+.agency-demo-price {
+  color: var(--dealer-ink);
+  font-size: 1.05rem;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+
+@container dealer-site (max-width: 720px) {
+  .agency-demo-vsrp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .agency-demo-listings li,
+  .agency-demo-listings.is-single li {
+    grid-template-columns: minmax(7.2rem, 0.85fr) minmax(0, 1fr);
+  }
+
+  .agency-demo-listing-action {
+    grid-column: 1 / -1;
+  }
+}
+
+/* VDP */
+.agency-demo-vdp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(12.5rem, 0.88fr);
+  gap: 0.8rem;
+  padding: 0.45rem 0.95rem 0.4rem;
+}
+
+.agency-demo-vdp-visual {
+  display: grid;
+  place-items: end center;
+  min-height: 12.4rem;
+  margin: 0;
+  padding: 0.6rem 0.5rem 0.35rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 88%, #8ea0b440, transparent 72%),
+    linear-gradient(180deg, #f7fafc 0%, #e6eef5 100%);
+}
+
+.agency-demo-vdp-photo {
+  display: block;
+  width: 100%;
+  max-height: 13.2rem;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 16px #1b283840);
+}
+
+.agency-demo-vdp-visual figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.agency-demo-vdp-buy h3 {
+  margin: 0.2rem 0 0;
+}
+
+.agency-demo-vdp-meta {
+  margin: 0.18rem 0 0;
+  color: var(--dealer-muted);
+  font-size: 0.8rem;
+}
+
+.agency-demo-vdp-specs {
+  padding: 0.35rem 0.95rem 0.9rem;
+}
+
+.agency-demo-specs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.45rem 0 0;
+}
+
+.agency-demo-specs div {
+  padding: 0.48rem 0.5rem;
+  border: 1px solid var(--dealer-line);
+  border-radius: 8px;
+  background: var(--dealer-glacier);
+}
+
+.agency-demo-specs dt {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: var(--dealer-muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agency-demo-specs dt svg {
+  width: 0.82rem;
+  height: 0.82rem;
+  color: var(--dealer-blue);
+}
+
+.agency-demo-specs dd {
+  margin: 0.16rem 0 0;
+  color: var(--dealer-ink);
+  font-size: 0.78rem;
+  font-weight: 620;
+}
+
+@container dealer-site (max-width: 680px) {
+  .agency-demo-guide-hero,
+  .agency-demo-vdp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .agency-demo-guide-hero-visual {
+    min-height: 7.4rem;
+  }
+
+  .agency-demo-specs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 980px) and (max-height: 820px) {
+  .agency-demo-search {
+    padding-top: 0.38rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .agency-demo-aio {
+    margin-top: 0.34rem;
+    padding-top: 0.42rem;
+    padding-bottom: 0.44rem;
+  }
+
+  .agency-demo-aio-thumbs,
+  .agency-demo-aio-thumbs img {
+    min-height: 2.85rem;
+    height: 2.85rem;
+  }
+
+  .agency-demo-serp.is-entry {
+    margin-top: 0.28rem;
+    padding-top: 0.36rem;
+    padding-bottom: 0.38rem;
+  }
+
+  .agency-demo-search-brand {
+    margin-bottom: 0.28rem;
+  }
+
+  .agency-demo-search-tabs {
+    margin-top: 0.36rem;
+  }
+}
+
+@container dealer-site (max-width: 640px) {
+  .agency-demo-search {
+    padding: 0.28rem 0.7rem 0.48rem;
+  }
+
+  .agency-demo-search-brand {
+    margin-bottom: 0.28rem;
+  }
+
+  .agency-demo-search-tabs {
+    margin-top: 0.32rem;
+  }
+
+  .agency-demo-aio {
+    gap: 0.26rem;
+    margin-top: 0.26rem;
+    padding: 0.34rem 0.5rem 0.36rem;
+  }
+
+  .agency-demo-aio-main > p {
+    font-size: 0.8rem;
+    line-height: 1.36;
+  }
+
+  .agency-demo-publishers {
+    margin-top: 0.12rem;
+  }
+
+  .agency-demo-aio-kicker {
+    margin: 0;
+  }
+
+  .agency-demo-aio-source.is-entry {
+    padding: 0.34rem 0.38rem 0.38rem;
+    gap: 0.28rem;
+  }
+
+  .agency-demo-aio-thumbs,
+  .agency-demo-aio-thumbs img {
+    min-height: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .agency-demo-entry-title {
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agency-demo-choice,
+  .agency-demo-choice svg:last-child {
+    transition: none;
+  }
+}

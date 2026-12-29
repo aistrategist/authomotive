@@ -17,7 +17,7 @@ export const searchAddress = 'search.example/search?q=best+family+suvs+for+cleve
 export const researchGuide = {
   kicker: 'Ford model research',
   title: 'Best Family SUVs for Cleveland Winters',
-  lede: 'From snowy commutes to weekend getaways, find the Ford SUV that fits your family.',
+  lede: 'Compare two winter-ready Ford SUVs and find the right fit for your family.',
   shopCta: 'Shop New 4x4 & 4WD SUVs',
   roomHeading: 'How much room does your family need?',
   roomCopy:
