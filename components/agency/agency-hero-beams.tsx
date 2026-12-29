@@ -16,32 +16,32 @@ function canUseWebGL() {
   }
 }
 
-export function AgencyHeroBeams() {
+export function AgencyHeroBeams({
+  paused = false,
+  reduced = false,
+  onTogglePause,
+}: {
+  paused?: boolean
+  reduced?: boolean
+  onTogglePause?: () => void
+}) {
   const [ready, setReady] = useState(false)
   const [supported, setSupported] = useState(true)
   const [compact, setCompact] = useState(false)
-  const [reduced, setReduced] = useState(false)
-  const [paused, setPaused] = useState(false)
   const [dpr, setDpr] = useState(1)
 
   useEffect(() => {
     setSupported(canUseWebGL())
     const compactMq = window.matchMedia('(max-width: 899px)')
-    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const sync = () => {
       setCompact(compactMq.matches)
-      setReduced(reducedMq.matches)
       const weak = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
       setDpr(Math.min(window.devicePixelRatio || 1, compactMq.matches || weak ? 1.25 : 1.75))
     }
     sync()
     compactMq.addEventListener('change', sync)
-    reducedMq.addEventListener('change', sync)
     setReady(true)
-    return () => {
-      compactMq.removeEventListener('change', sync)
-      reducedMq.removeEventListener('change', sync)
-    }
+    return () => compactMq.removeEventListener('change', sync)
   }, [])
 
   const handleUnavailable = useCallback(() => {
@@ -90,7 +90,7 @@ export function AgencyHeroBeams() {
           className="agency-hero-beams-pause"
           aria-pressed={paused}
           aria-label={paused ? 'Resume hero animation' : 'Pause hero animation'}
-          onClick={() => setPaused((value) => !value)}
+          onClick={onTogglePause}
         >
           {paused ? 'Resume' : 'Pause'}
         </button>

@@ -1,10 +1,9 @@
-import { AgencyHeroBeams } from '@/components/agency/agency-hero-beams'
+import { AgencyHeroShell } from '@/components/agency/agency-hero-shell'
 
 export function AgencyHero() {
   return (
     <section id="top" className="agency-hero is-beams" aria-labelledby="agency-hero-heading">
-      <AgencyHeroBeams />
-      <div className="agency-hero-inner">
+      <AgencyHeroShell>
         <div className="agency-hero-copy">
           <p className="agency-kicker">Automotive digital marketing</p>
           <h1 id="agency-hero-heading">
@@ -28,7 +27,7 @@ export function AgencyHero() {
           </div>
           <p className="agency-hero-note">Works with your existing dealership website.</p>
         </div>
-      </div>
+      </AgencyHeroShell>
     </section>
   )
 }
