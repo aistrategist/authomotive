@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@animate-ui/react/primitives/buttons/button'
+import { carbon } from './carbon-motion'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -84,8 +86,10 @@ export function AgencyHeroBeams({
         />
       ) : null}
       <div className="agency-hero-beams-grade" aria-hidden="true" />
-      {!reduced && supported ? (
-        <button
+      {!reduced && ready ? (
+        <Button
+          hoverScale={1}
+          tapScale={carbon.press}
           type="button"
           className="agency-hero-beams-pause"
           aria-pressed={paused}
@@ -93,7 +97,7 @@ export function AgencyHeroBeams({
           onClick={onTogglePause}
         >
           {paused ? 'Resume' : 'Pause'}
-        </button>
+        </Button>
       ) : null}
     </div>
   )

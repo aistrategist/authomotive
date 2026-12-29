@@ -1,3 +1,4 @@
+import { CarbonLink } from './carbon-motion'
 import { AgencyHeroShell } from '@/components/agency/agency-hero-shell'
 
 export function AgencyHero() {
@@ -14,16 +15,13 @@ export function AgencyHero() {
             </span>
           </h1>
           <p className="agency-lede">
-            We help dealerships get discovered on Google, Maps and AI search, guide shoppers to
-            inventory, and measure the actions that matter.
+            We help dealerships get discovered on Google, Maps and AI search, guide shoppers to inventory, and
+            measure the actions that matter.
           </p>
           <div className="agency-actions">
-            <a href="#opportunity-review" className="agency-btn" data-review-cta="hero">
+            <CarbonLink href="#opportunity-review" className="agency-btn" data-review-cta="hero">
               Request My Opportunity Review
-            </a>
-            <a href="#shopper-demo" className="agency-btn-secondary">
-              See It in Action →
-            </a>
+            </CarbonLink>
           </div>
           <p className="agency-hero-note">Works with your existing dealership website.</p>
         </div>

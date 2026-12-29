@@ -1,5 +1,8 @@
 'use client'
 
+import { Button } from '@animate-ui/react/primitives/buttons/button'
+import { carbon } from './carbon-motion'
+
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
@@ -159,7 +162,7 @@ export function AgencyHeader() {
                   ref={dropRef}
                   className="agency-drop"
                 >
-                  <button
+                  <Button hoverScale={1} tapScale={carbon.press}
                     ref={servicesBtnRef}
                     type="button"
                     className="agency-nav-button"
@@ -181,7 +184,7 @@ export function AgencyHeader() {
                     <svg className="agency-nav-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                       <path d="M2.4 4.3 6 8l3.6-3.7" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  </button>
+                  </Button>
                   {servicesOpen ? (
                     <ul id={menuId} className="agency-drop-panel">
                       {item.children.map((child) => (
@@ -220,7 +223,7 @@ export function AgencyHeader() {
           </svg>
         </AgencyLink>
 
-        <button
+        <Button hoverScale={1} tapScale={carbon.press}
           ref={triggerRef}
           type="button"
           className="agency-menu-btn"
@@ -232,7 +235,7 @@ export function AgencyHeader() {
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-        </button>
+        </Button>
       </div>
 
       {mounted && menuOpen
@@ -248,12 +251,12 @@ export function AgencyHeader() {
                 <span className="agency-logo">
                   <AuthomotiveLogo variant="light" />
                 </span>
-                <button type="button" className="agency-menu-btn" onClick={closeMenu}>
+                <Button hoverScale={1} tapScale={carbon.press} type="button" className="agency-menu-btn" onClick={closeMenu}>
                   <span className="sr-only">Close menu</span>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
-                </button>
+                </Button>
               </div>
               <nav aria-label="Mobile">
                 <AgencyLink
@@ -263,14 +266,14 @@ export function AgencyHeader() {
                 >
                   Home
                 </AgencyLink>
-                <button
+                <Button hoverScale={1} tapScale={carbon.press}
                   type="button"
                   className="agency-mobile-services"
                   aria-expanded={mobileServicesOpen}
                   onClick={() => setMobileServicesOpen((open) => !open)}
                 >
                   Services
-                </button>
+                </Button>
                 {mobileServicesOpen ? (
                   <div className="agency-mobile-children">
                     {services.map((child) => (

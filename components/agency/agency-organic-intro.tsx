@@ -1,5 +1,8 @@
 'use client'
 
+import { Button } from '@animate-ui/react/primitives/buttons/button'
+import { carbon } from './carbon-motion'
+
 import { useState } from 'react'
 import { AgencyAiMarks } from '@/components/agency/agency-ai-marks'
 
@@ -68,7 +71,7 @@ export function AgencyOrganicIntro() {
                 <PlatformSequence hidden />
               </div>
             </div>
-            <button
+            <Button hoverScale={1} tapScale={carbon.press}
               type="button"
               className="agency-intro-pause"
               aria-pressed={paused}
@@ -76,7 +79,7 @@ export function AgencyOrganicIntro() {
               onClick={() => setPaused((value) => !value)}
             >
               {paused ? 'Resume' : 'Pause'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

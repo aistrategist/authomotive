@@ -1,3 +1,4 @@
+import { CarbonLink } from './carbon-motion'
 import { AgencyServicesShowcase } from '@/components/agency/agency-services-showcase'
 import { SERVICE_HEADLINES, ServiceVisual, type ServiceId } from '@/components/agency/agency-service-visuals'
 
@@ -71,10 +72,10 @@ export function AgencyServices() {
                 <ServiceVisual id={service.n} />
               </div>
               <p className="agency-services-meta">{service.meta}</p>
-              <a href={service.href} className="agency-services-link">
+              <CarbonLink href={service.href} className="agency-services-link">
                 {service.link}
                 <span aria-hidden="true">→</span>
-              </a>
+              </CarbonLink>
             </li>
           ))}
         </ol>

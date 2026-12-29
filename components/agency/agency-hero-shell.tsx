@@ -16,6 +16,7 @@ export function AgencyHeroShell({ children }: { children: ReactNode }) {
     sync()
     mq.addEventListener('change', sync)
     const onVis = () => setHidden(document.hidden)
+    onVis()
     document.addEventListener('visibilitychange', onVis)
     const hero = document.getElementById('top')
     const observer = hero

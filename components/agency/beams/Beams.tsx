@@ -518,7 +518,7 @@ export const Beams = ({
     };
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const colorCache = new Map<string, number[]>();
     const toLinear = (value: string): number[] => {
       const cached = colorCache.get(value);
@@ -540,7 +540,7 @@ export const Beams = ({
     const pointer = { x: 0, y: 0, inside: false };
     const state = {
       clock: 0,
-      intro: settingsRef.current.intro && !reduce ? 0 : 1,
+      intro: settingsRef.current.intro && !motionPreference?.matches ? 0 : 1,
       reach: 0,
       x: 0,
       y: 0,
@@ -638,12 +638,18 @@ export const Beams = ({
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const moving = !s.paused && !reduce;
-      if (moving) state.clock += dt * s.speed;
-      if (!s.intro || reduce) state.intro = 1;
+      const reduce = motionPreference?.matches ?? false;
+      if (s.paused || reduce) {
+        last = 0;
+        if (!s.intro || reduce) state.intro = 1;
+        render();
+        return;
+      }
+      state.clock += dt * s.speed;
+      if (!s.intro) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
 
-      const engaged = s.mouseInteraction && pointer.inside && !reduce;
+      const engaged = s.mouseInteraction && pointer.inside;
       if (engaged && state.reach < 0.01) {
         state.x = pointer.x;
         state.y = pointer.y;
@@ -659,12 +665,7 @@ export const Beams = ({
       state.lightY = clamp((along / (view.height * 0.5)) * 3, -4, 4);
       render();
 
-      const settling =
-        state.intro < 1 ||
-        Math.abs((engaged ? 1 : 0) - state.reach) > 0.002 ||
-        Math.abs(pointer.x - state.x) + Math.abs(pointer.y - state.y) > 0.3;
-      if (moving || settling) raf = requestAnimationFrame(frame);
-      else last = 0;
+      raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
@@ -691,6 +692,7 @@ export const Beams = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (settingsRef.current.paused || motionPreference?.matches) return;
       const rect = container.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
@@ -699,6 +701,7 @@ export const Beams = ({
     };
 
     const onPointerLeave = () => {
+      if (settingsRef.current.paused || motionPreference?.matches) return;
       pointer.inside = false;
       wake();
     };

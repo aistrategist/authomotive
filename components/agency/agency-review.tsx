@@ -1,5 +1,10 @@
 'use client'
 
+import { Button } from '@animate-ui/react/primitives/buttons/button'
+import { carbon } from './carbon-motion'
+
+import { ReviewNotes } from './carbon-controls'
+
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { finalCta } from '@/lib/site-data'
 import { submitOpportunityReview, type ReviewRequest } from '@/lib/submit-review'
@@ -35,7 +40,6 @@ const reviewTopics = [
 export function AgencyReview() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [notesOpen, setNotesOpen] = useState(false)
   const submittingRef = useRef(false)
   const successHeadingRef = useRef<HTMLHeadingElement>(null)
   const errorRegionRef = useRef<HTMLDivElement>(null)
@@ -264,23 +268,7 @@ export function AgencyReview() {
                 ) : null}
               </fieldset>
 
-              <div className="agency-notes">
-                <button
-                  type="button"
-                  className="agency-notes-toggle"
-                  aria-expanded={notesOpen}
-                  aria-controls="review-notes-panel"
-                  onClick={() => setNotesOpen((open) => !open)}
-                >
-                  Add more context (optional)
-                </button>
-                <div id="review-notes-panel" hidden={!notesOpen}>
-                  <label htmlFor="review-notes">
-                    Additional details
-                    <textarea id="review-notes" name="notes" rows={4} />
-                  </label>
-                </div>
-              </div>
+              <ReviewNotes />
 
               {status === 'error' ? (
                 <div ref={errorRegionRef} role="alert" tabIndex={-1} className="agency-form-error">
@@ -294,10 +282,10 @@ export function AgencyReview() {
                 </p>
               ) : null}
 
-              <button type="submit" className="agency-btn agency-review-submit" disabled={status === 'submitting'} aria-busy={status === 'submitting'}>
+              <Button hoverScale={1} tapScale={carbon.press} type="submit" className="agency-btn agency-review-submit" disabled={status === 'submitting'} aria-busy={status === 'submitting'}>
                 {status === 'submitting' ? 'Sending…' : finalCta.submitLabel}
                 <span aria-hidden="true">→</span>
-              </button>
+              </Button>
               <p className="agency-form-consent">{finalCta.consent}</p>
             </form>
           )}

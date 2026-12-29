@@ -1,5 +1,7 @@
 'use client'
 
+import { ServiceCount } from './carbon-controls'
+
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   SERVICE_HEADLINES,
@@ -86,7 +88,7 @@ export function AgencyServicesShowcase({ children }: { children: ReactNode }) {
         <header className="agency-services-intro">
           <p className="agency-services-eyebrow">
             <span>What we deliver</span>
-            <span className="agency-services-count">{active} / 05</span>
+            <ServiceCount active={active} />
           </p>
           <h2 id="services-heading" className="agency-sr-only">
             What we deliver
