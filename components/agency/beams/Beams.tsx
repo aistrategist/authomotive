@@ -90,6 +90,8 @@ uniform float uCamera;
 uniform vec4 uPointer;
 uniform vec2 uFocus;
 uniform float uCompact;
+uniform float uClock;
+uniform float uTravel;
 out vec4 outColor;
 
 const float PI = 3.141592653589793;
@@ -187,11 +189,12 @@ vec4 glint(float lane, vec2 local, float across) {
   float along = local.y / uWave - laneHash(lane) * 18.0;
   float step = 0.012;
   float slope = (cnoise(vec3(0.0, along + step, uTime)) - cnoise(vec3(0.0, along - step, uTime))) / (2.0 * step);
-  slope *= 0.11 * uDepth;
+  slope *= 0.168 * uDepth;
   float spin = laneHash(lane + 0.37);
-  float bevel = mix(-0.62, 0.58, smoothstep(0.04, 0.96, across));
-  float tilt = bevel + ((spin - 0.5) * 0.12 + sin(uTime * 0.42 + spin * 6.2831) * 0.018) * uTwist;
-  vec3 normal = normalize(vec3(tilt, -slope * 0.65, 1.0));
+  float bevel = mix(-0.78, 0.72, smoothstep(0.03, 0.97, across));
+  float ambientTilt = sin(uClock * 0.46 + spin * 6.2831) * 0.048;
+  float tilt = bevel + ((spin - 0.5) * 0.16 + ambientTilt) * uTwist;
+  vec3 normal = normalize(vec3(tilt, -slope * 0.74, 1.0));
   vec3 view = normalize(vec3(-local, uCamera));
   float nv = max(dot(normal, view), 0.0001);
   vec3 light = normalize(uLight);
@@ -202,13 +205,19 @@ vec4 glint(float lane, vec2 local, float across) {
   vec3 fillHalf = normalize(fill + view);
   float fillLobe = lobe(max(dot(normal, fillHalf), 0.0), max(dot(normal, fill), 0.0), nv, max(dot(view, fillHalf), 0.0), min(1.0, uRough + 0.28));
   core += uFill * fillLobe;
-  float ridge = smoothstep(0.62, 0.9, across) * smoothstep(1.0, 0.9, across);
-  core += ridge * (0.18 + 0.55 * ndotl);
-  float plane = mix(0.28, 1.0, smoothstep(0.0, 0.38, across)) * mix(1.0, 0.46, smoothstep(0.7, 1.0, across));
-  float facing = (0.22 + 0.78 * ndotl) * plane;
-  float fresnel = pow(1.0 - nv, 3.2);
-  float seam = smoothstep(0.0, 0.045, across) * smoothstep(1.0, 0.955, across);
-  facing *= mix(0.18, 1.0, seam);
+  float ridge = smoothstep(0.58, 0.88, across) * smoothstep(1.0, 0.88, across);
+  core += ridge * (0.22 + 0.68 * ndotl);
+  float plane = mix(0.22, 1.0, smoothstep(0.0, 0.34, across)) * mix(1.0, 0.38, smoothstep(0.68, 1.0, across));
+  float facing = (0.18 + 0.82 * ndotl) * plane;
+  float fresnel = pow(1.0 - nv, 3.05);
+  float seam = smoothstep(0.0, 0.058, across) * smoothstep(1.0, 0.942, across);
+  facing *= mix(0.07, 1.0, seam);
+  float travelY = mix(-uView.y * 0.52, uView.y * 0.52, clamp(uTravel, 0.0, 1.0));
+  float band = exp(-pow((local.y - travelY) / max(uView.y * 0.27, 148.0), 2.0));
+  float neighbor = 0.7 + 0.3 * laneHash(lane + 4.1);
+  core *= (0.2 + 1.72 * band) * neighbor;
+  core += ridge * band * (0.48 + 0.62 * ndotl);
+  facing *= 0.5 + 0.68 * band;
   return vec4(core, facing, fresnel, fillLobe);
 }
 
@@ -330,9 +339,9 @@ void main() {
   vec3 base = mix(carbon, mix(graphite, obsidian, clamp(diffuse, 0.0, 1.0)), 0.22 + 0.78 * reveal);
   base *= mix(0.78, 1.34, clamp(diffuse, 0.0, 1.0));
   vec3 light = uColor * (radiance * 0.58 + bloom * uGlow) * uGain;
-  light += copper * radiance * 0.36 * uGain;
-  light += uColor * hot * hot * 0.05 * uGain;
-  light += violet * fresnel * 0.028 * reveal;
+  light += copper * radiance * 0.5 * uGain;
+  light += uColor * hot * hot * 0.055 * uGain;
+  light += violet * fresnel * 0.042 * reveal;
   light *= uPresence * reveal;
   vec3 mapped = toSrgb(acesFilmic(light));
   vec3 color = base + mapped * 0.92;
@@ -557,7 +566,7 @@ export const Beams = ({
       gl.uniform2f(f.uView, view.width, view.height);
       gl.uniform2f(f.uScale, view.width / target.width, view.height / target.height);
       gl.uniform2f(f.uTurn, Math.cos(angle), Math.sin(angle));
-      gl.uniform1f(f.uTime, (state.clock * 0.12) % 289);
+      gl.uniform1f(f.uTime, (state.clock * 0.54) % 289);
       gl.uniform1f(f.uWidth, s.beamWidth);
       gl.uniform1f(f.uWave, s.waveLength);
       gl.uniform1f(f.uDepth, s.depth);
@@ -569,20 +578,30 @@ export const Beams = ({
       const pointerY = view.height > 0 ? state.y / view.height : 0.42;
       const focusX = s.compact ? 0.74 : 0.79;
       const focusY = s.compact ? 0.7 : 0.5;
+      const ambientX = Math.sin(state.clock * 0.37) * 0.64;
+      const ambientY = Math.cos(state.clock * 0.29) * 0.5;
+      const travelWave = 0.5 + 0.5 * Math.sin(state.clock * ((Math.PI * 2) / 13) + 0.92);
+      const travel = clamp(
+        travelWave + (pointerY - 0.5) * 0.5 * reach + (pointerX - 0.78) * 0.22 * reach,
+        0.04,
+        0.96
+      );
       gl.uniform3f(
         f.uLight,
-        3.6 + (pointerX - 0.78) * 2.4 * reach,
-        2.4 + sweep + state.lightY * reach * 0.42,
+        3.6 + ambientX + (pointerX - 0.78) * 4.4 * reach,
+        2.4 + sweep + ambientY + state.lightY * reach * 0.82,
         10
       );
       gl.uniform1f(f.uCamera, view.height * 1.866);
       gl.uniform4f(f.uPointer, state.x, view.height - state.y, reach, Math.max(view.height, view.width) * 0.28);
       gl.uniform2f(
         f.uFocus,
-        focusX + (pointerX - focusX) * 0.22 * reach,
-        focusY + (pointerY - focusY) * 0.16 * reach
+        focusX + (pointerX - focusX) * 0.55 * reach,
+        focusY + (pointerY - focusY) * 0.42 * reach
       );
       gl.uniform1f(f.uCompact, s.compact ? 1 : 0);
+      gl.uniform1f(f.uClock, state.clock);
+      gl.uniform1f(f.uTravel, travel);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.generateMipmap(gl.TEXTURE_2D);

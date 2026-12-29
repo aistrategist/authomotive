@@ -1887,10 +1887,10 @@
 
 .agency-intro-inner {
   display: grid;
-  gap: 1.35rem;
+  gap: 1.2rem;
   max-width: 1320px;
   margin-inline: auto;
-  padding: 2.45rem 1.25rem 1.45rem;
+  padding: 2.15rem 1.25rem 1.25rem;
 }
 
 .agency-intro-eyebrow {
@@ -1904,11 +1904,13 @@
 
 .agency-intro h2 {
   margin: 0;
+  max-width: 12.5ch;
   color: #16191b;
-  font-size: clamp(2.05rem, 3.8vw, 3.15rem);
-  font-weight: 500;
+  font-size: clamp(2.15rem, 3.7vw, 3.28rem);
+  font-weight: 560;
   letter-spacing: -0.055em;
-  line-height: 0.96;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 .agency-intro h2 span,
@@ -1916,8 +1918,13 @@
   display: block;
 }
 
+.agency-intro h2 span {
+  color: #101416;
+  font-weight: 620;
+}
+
 .agency-intro h2 em {
-  margin-top: 0.06em;
+  margin-top: 0.08em;
   color: #f47732;
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
@@ -1928,8 +1935,9 @@
 .agency-intro-aside {
   display: grid;
   align-content: start;
-  gap: 0.85rem;
-  max-width: 32.5rem;
+  gap: 0.95rem;
+  max-width: 34rem;
+  padding-top: 0.15rem;
 }
 
 .agency-intro-lead {
@@ -1944,10 +1952,10 @@
 
 .agency-intro-body {
   margin: 0;
-  max-width: 31.5rem;
+  max-width: 33.5rem;
   color: #3a4044;
-  font-size: clamp(1rem, 1.28vw, 1.1rem);
-  line-height: 1.58;
+  font-size: clamp(1rem, 1.22vw, 1.08rem);
+  line-height: 1.55;
 }
 
 .agency-intro-body p {
@@ -1960,14 +1968,14 @@
 }
 
 .agency-intro-copy .agency-intro-ai {
-  margin-top: 1.05rem;
+  margin-top: 1.15rem;
 }
 
 .agency-intro-ai {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.85rem 1.15rem;
+  gap: 0.78rem 1.05rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1985,9 +1993,20 @@
 
 .agency-intro-ai-mark img {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
   object-fit: contain;
+}
+
+.agency-intro-ai-mark[data-platform='chatgpt'] img,
+.agency-intro-ai-mark[data-platform='grok'] img {
+  width: 23px;
+  height: 23px;
+}
+
+.agency-intro-ai-mark[data-platform='overviews'] img {
+  width: 24px;
+  height: 24px;
 }
 
 .agency-intro-ai-lockup {
@@ -2043,10 +2062,10 @@
 }
 
 .agency-intro-close {
-  margin: 0;
+  margin: 0.15rem 0 0;
   color: #16191b;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.08rem, 1.5vw, 1.26rem);
+  font-size: clamp(1.08rem, 1.45vw, 1.24rem);
   font-style: italic;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -2236,10 +2255,14 @@
 
 @media (min-width: 1024px) {
   .agency-intro-inner {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
     align-items: start;
-    gap: 2.6rem;
-    padding: 2.45rem 2.25rem 1.45rem;
+    gap: 2.8rem 3.1rem;
+    padding: 2.2rem 2.25rem 1.2rem;
+  }
+
+  .agency-intro-aside {
+    padding-top: 1.85rem;
   }
 
   .agency-intro-compat {

@@ -403,7 +403,7 @@ function visibleInSite(site: HTMLElement, node: Element | null) {
   if (!(node instanceof HTMLElement)) return false
   const siteRect = site.getBoundingClientRect()
   const rect = node.getBoundingClientRect()
-  return rect.bottom > siteRect.top + 12 && rect.top < siteRect.bottom - 12
+  return rect.top >= siteRect.top + 8 && rect.bottom <= siteRect.bottom - 8
 }
 
 const POINTER_TIP = { x: 3, y: 2 }

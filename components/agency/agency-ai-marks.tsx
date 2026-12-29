@@ -54,10 +54,11 @@ export function AgencyAiMarks({
         <li key={platform.id}>
           <span
             className="agency-intro-ai-mark"
+            data-platform={platform.id}
             tabIndex={decorative ? undefined : 0}
             title={decorative ? undefined : platform.name}
           >
-            <img src={platform.src} alt="" width={26} height={26} />
+            <img src={platform.src} alt="" width={25} height={25} />
             {'lockup' in platform ? (
               <span className="agency-intro-ai-lockup">{platform.lockup}</span>
             ) : null}

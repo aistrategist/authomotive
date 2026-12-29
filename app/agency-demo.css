@@ -1374,7 +1374,7 @@
   line-height: 1.2;
 }
 
-@container (min-width: 875px) {
+@container (min-width: 680px) {
   .agency-demo-listings li {
     grid-template-columns: 12.4rem minmax(11rem, 1fr) 9.6rem;
     align-items: start;
@@ -3805,24 +3805,25 @@
 }
 
 .agency-demo-laptop {
-  --demo-edge: 4.25%;
+  --demo-edge: 1.35%;
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: 1fr 19px;
+  grid-template-rows: auto auto;
   min-height: 0;
-  height: 100%;
+  height: auto;
+  padding-bottom: 1.15rem;
 }
 
 .agency-demo-laptop::before {
   content: "";
   position: absolute;
-  inset: auto 0 -3% 0;
-  height: 12%;
+  inset: auto 4% -0.15rem 4%;
+  height: 1.35rem;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 51% 30% at 50% 67%, #000 36%, #000b 68%, transparent),
-    radial-gradient(ellipse 48% 44% at 50% 67%, #a4adbf44, transparent);
+    radial-gradient(ellipse 58% 70% at 50% 42%, #000c 18%, #0007 52%, transparent 78%),
+    radial-gradient(ellipse 46% 80% at 50% 48%, #9aa3b333, transparent 72%);
   z-index: -1;
 }
 
@@ -3830,68 +3831,89 @@
   position: relative;
   margin: 0 var(--demo-edge);
   min-height: 0;
-  border-radius: 22px 22px 7px 7px;
-  background: linear-gradient(134deg, #8b919b 0%, #e1e3e5 15%, #5e666d 36%, #d0d3d8 67%, #54595d 97%);
-  box-shadow: 0 0 0 1px #040506, 0 17px 42px #0007;
+  border-radius: 16px 16px 6px 6px;
+  background: linear-gradient(145deg, #9aa1aa 0%, #d7dbe0 18%, #6a727a 42%, #c5cad0 72%, #5c636a 100%);
+  box-shadow:
+    0 0 0 1px #1a1d21,
+    inset 0 1px 0 #ffffff55,
+    0 14px 28px #0006;
 }
 
 .agency-demo-lid::before {
   content: "";
   position: absolute;
-  inset: 1.6px;
-  border-radius: 21px 21px 6px 6px;
-  background: linear-gradient(130deg, #121418, #020304 46%, #0d1013);
-  box-shadow: inset 0 0 0 2px #1b1e22;
+  inset: 1.4px;
+  border-radius: 15px 15px 5px 5px;
+  background: linear-gradient(160deg, #16191d, #07090b 48%, #101317);
+  box-shadow: inset 0 0 0 1.5px #1c2025;
 }
 
 .agency-demo-lid::after {
   content: "";
   position: absolute;
   top: 6px;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
+  left: calc(50% - 2.5px);
+  z-index: 2;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 66% 35%, #899eca, #304157 24%, #101625 48%, #151a22);
+  background: radial-gradient(circle at 66% 35%, #8aa0c8, #304157 24%, #101625 48%, #151a22);
   box-shadow: 0 0 0 1px #292f34;
 }
 
 .agency-demo-browser {
-  position: absolute;
-  inset: 17px 12px 16px;
-  /* Let the lid insets define the screen, including on short laptops. */
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: auto;
   height: auto;
+  margin: 15px 10px 16px;
+  aspect-ratio: 16 / 10;
   min-height: 0;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border: 0;
-  border-radius: 9px 9px 3px 3px;
-  box-shadow: 0 0 0 1px #000;
+  border-radius: 7px 7px 3px 3px;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #0a0c0e;
   background: #fff;
 }
 
 .agency-demo-deck {
   position: relative;
-  height: 18px;
-  margin-top: -1px;
-  border-radius: 2px 2px 4.5% 4.5% / 2px 2px 13px 13px;
+  height: 27px;
+  margin: -1px 0 0;
+  border-radius: 0 0 12px 12px / 0 0 16px 16px;
   background:
-    linear-gradient(to bottom, #fff9 0, #fff2 8%, #0001 30%, #0003 52%, #0009 62%, #000c 90%, #0008),
-    linear-gradient(90deg, #555e68, #e6e9ed 0.65%, #79828b 1.3%, #c1c6cd 2.5%, #e8edf3 14%, #b3bbc2 46%, #e2e6e9 86%, #bfc4cf 98%, #6c737c 98.65%, #e3e9ed 99.2%, #656a71);
-  box-shadow: 0 6px 8px -4px #000;
+    linear-gradient(to bottom, #f4f6f8cc 0, #d5dbe1 11%, #9aa3ab 28%, #6d757d 52%, #3d4349 78%, #1c2024 100%),
+    linear-gradient(90deg, #5b646d, #dfe4e8 1.1%, #8b949c 2.2%, #c5ccd3 8%, #e7ebef 18%, #b7bec6 48%, #e4e8ec 84%, #c3c9d0 97.4%, #6d757c);
+  box-shadow:
+    inset 0 1px 0 #ffffff73,
+    0 8px 10px -6px #000a;
+}
+
+.agency-demo-deck::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 5px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(to bottom, #1a1d21, #3a4046 70%, #6a727a);
+  box-shadow: inset 0 1px 1px #0008;
 }
 
 .agency-demo-deck i {
   position: absolute;
-  left: 43.3%;
-  right: 43.3%;
+  left: 44.2%;
+  right: 44.2%;
   top: 0;
-  height: 7px;
-  border-radius: 0 0 9px 9px;
-  background: linear-gradient(90deg, #686b72, #b2bac2 9%, #ced3d9 49%, #b0b8c2 91%, #646971);
-  box-shadow: inset 0 2px 2px #0004, 0 1px #fff7;
+  height: 8px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #6a7078, #c5ccd3 12%, #e4e8ec 50%, #c0c7ce 88%, #676e76);
+  box-shadow: inset 0 2px 2px #0005, 0 1px #fff6;
 }
 
 .agency-demo-browser-bar {
@@ -4880,7 +4902,7 @@
   .agency-demo-filter-panel > p { display: none; }
 }
 
-@container (width < 875px) {
+@container (width < 680px) {
   .agency-demo-vsrp-results > :is(.agency-demo-filters, .agency-demo-listings) {
     margin-inline: 0;
   }
@@ -5133,5 +5155,228 @@
   .agency-demo-journey li::before,
   .agency-demo-journey-mark {
     transition: none;
+  }
+}
+
+/* Carbon 13 — independent 16:10 laptop geometry and chapter recomposition. */
+@media (min-width: 980px) {
+  .agency-demo-frame {
+    height: auto;
+    min-height: 0;
+    align-items: start;
+    --demo-fit: auto;
+  }
+
+  .agency-demo-shopper,
+  .agency-demo-laptop,
+  .agency-demo-lid,
+  .agency-demo-browser {
+    height: auto;
+    min-height: 0;
+  }
+
+  .agency-demo-aside,
+  .agency-demo-measure {
+    height: auto;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .agency-demo-measure {
+    min-height: 100%;
+    padding-bottom: 0.9rem;
+  }
+
+  .agency-demo-measure h3 {
+    font-size: clamp(1.62rem, 2.5vw, 2.35rem);
+  }
+
+  .agency-demo-insight-kicker {
+    margin-top: 0.95rem;
+  }
+
+  .agency-demo-insight-copy,
+  .agency-demo-insight-faq {
+    margin-top: 0.62rem;
+    font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+  }
+
+  .agency-demo-browser-bar {
+    padding-block: 0.22rem;
+  }
+
+  .agency-demo-site {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .agency-demo-search {
+    padding: 0.38rem 0.82rem 0.62rem;
+  }
+
+  .agency-demo-search-brand {
+    margin-bottom: 0.28rem;
+  }
+
+  .agency-demo-search-bar {
+    padding: 0.36rem 0.78rem;
+  }
+
+  .agency-demo-search-tabs {
+    margin-top: 0.42rem;
+    padding-bottom: 0.28rem;
+  }
+
+  .agency-demo-aio {
+    gap: 0.46rem;
+    margin-top: 0.42rem;
+  }
+
+  .agency-demo-dealer-identity {
+    padding: 0.52rem 0.95rem 0.36rem;
+  }
+
+  .agency-demo-dealer-bar nav {
+    padding: 0.34rem 0.95rem 0.4rem;
+  }
+
+  .agency-demo-guide-hero-copy {
+    padding: 0.72rem 0.95rem 0.8rem;
+  }
+
+  .agency-demo-guide-hero-copy h3 {
+    font-size: clamp(1.18rem, 2.1vw, 1.55rem);
+  }
+
+  .agency-demo-guide-hero-visual img {
+    min-height: 7.4rem;
+    max-height: 9.6rem;
+  }
+
+  .agency-demo-listings li {
+    padding: 0.58rem 0;
+    gap: 0.72rem;
+  }
+
+  .agency-demo-vdp-layout {
+    margin-top: 0.55rem;
+    gap: 0.75rem;
+  }
+
+  .agency-demo-vdp-photo {
+    max-height: 13.6rem;
+  }
+
+  .agency-demo-recap h3 {
+    top: 12.5%;
+    left: 4.6%;
+    right: auto;
+    width: 44%;
+    text-align: left;
+    font-size: clamp(1.02rem, 2.8cqw, 1.48rem);
+  }
+
+  .agency-demo-recap-stock {
+    top: 30%;
+    left: 4.6%;
+    right: auto;
+    width: 46%;
+    text-align: left;
+    font-size: min(10.8cqw, 17.5cqh);
+  }
+
+  .agency-demo-recap img,
+  .agency-demo-recap img.is-explorer,
+  .agency-demo-recap img.is-bronco {
+    top: 54%;
+    left: 68%;
+    width: min(58cqw, 86cqh);
+    height: auto;
+  }
+
+  .agency-demo-recap-ground,
+  .agency-demo-recap-ground.is-explorer,
+  .agency-demo-recap-ground.is-bronco {
+    top: 78%;
+    left: 68%;
+    width: min(42cqw, 52cqh);
+  }
+
+  .agency-demo-recap-interest {
+    left: 4.6%;
+    bottom: 15.5%;
+    max-width: 36%;
+  }
+
+  .agency-demo-recap-model {
+    left: 4.6%;
+    right: auto;
+    width: 38%;
+    bottom: 6.4%;
+    text-align: left;
+    font-size: clamp(0.82rem, 2.1cqw, 1.05rem);
+  }
+
+  .agency-demo-recap-model span {
+    display: block;
+    margin: 0.12rem 0 0;
+  }
+
+  .agency-demo-recap img,
+  .agency-demo-recap img.is-explorer,
+  .agency-demo-recap img.is-bronco {
+    left: 70%;
+    width: min(54cqw, 82cqh);
+  }
+
+  .agency-demo-recap-interest {
+    bottom: 18.8%;
+  }
+
+  .agency-demo-recap-model {
+    bottom: 5.2%;
+  }
+}
+
+@container (max-height: 450px) {
+  .agency-demo-recap-interest {
+    bottom: 24%;
+    max-width: 44%;
+  }
+
+  .agency-demo-recap-model {
+    width: 48%;
+    bottom: 5.4%;
+    font-size: clamp(0.74rem, 2.2cqw, 0.92rem);
+  }
+
+  .agency-demo-recap img,
+  .agency-demo-recap img.is-explorer,
+  .agency-demo-recap img.is-bronco {
+    top: 56%;
+    left: 73%;
+    width: min(48cqw, 70cqh);
+  }
+}
+
+@media (min-width: 980px) and (max-height: 865px) {
+  .agency-demo-frame {
+    height: auto;
+    --demo-fit: auto;
+  }
+}
+
+@media (max-width: 979px) {
+  .agency-demo-laptop {
+    padding-bottom: 0;
+  }
+
+  .agency-demo-browser {
+    position: absolute;
+    inset: 7px;
+    margin: 0;
+    aspect-ratio: auto;
   }
 }
